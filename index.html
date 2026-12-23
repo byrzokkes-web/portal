@@ -1,0 +1,3734 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ökkeş Boyraz — Matematik &amp; Geometri Çalışma Alanı</title>
+  <style>
+    /* =========================================================================
+       TASARIM DEĞİŞKENLERİ — AÇIK KÂĞIT/DEFTER TEMASI (VARSAYILAN) & GECE MODU
+       ========================================================================= */
+    :root {
+      --bg-page: #f6f5f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efede6;
+      --bg-hover: #e7e4da;
+      --text-main: #18212f;
+      --text-muted: #526074;
+      --border: #d9d5c8;
+      --border-strong: #b8b2a0;
+
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+
+      --success: #047857;
+      --success-soft: #d1fae5;
+
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+
+      --anim-accent: #6d28d9;
+      --anim-soft: #ede9fe;
+
+      --konu-accent: #3730a3;
+      --konu-soft: #e0e7ff;
+
+      --etk-accent: #0f766e;
+      --etk-soft: #ccfbf1;
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.1);
+      --font-scale: 1;
+    }
+
+    body.dark-theme {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-subtle: #273449;
+      --bg-hover: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-strong: #475569;
+
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.22);
+
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.2);
+
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.2);
+
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.2);
+
+      --anim-accent: #a78bfa;
+      --anim-soft: rgba(139, 92, 246, 0.22);
+
+      --konu-accent: #818cf8;
+      --konu-soft: rgba(99, 102, 241, 0.22);
+
+      --etk-accent: #2dd4bf;
+      --etk-soft: rgba(20, 184, 166, 0.22);
+    }
+
+    body.board-mode {
+      --font-scale: 1.15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       ÜST ÇUBUK (HEADER)
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       GENEL BİLEŞENLER (DÜĞMELER, KARTLAR, FORMLAR, ROZETLER)
+       ========================================================================= */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 18px 42px;
+    }
+
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      padding: 28px 26px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+    .btn-danger:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-anim { background: var(--anim-soft); border-color: var(--anim-accent); color: var(--anim-accent); }
+    .btn-anim:hover:not(:disabled) { background: var(--anim-accent); color: #ffffff; }
+    .btn-ghost { border-color: transparent; background: transparent; }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-subtle); }
+    .btn-active-toggle {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-muted { background: var(--bg-subtle); color: var(--text-muted); }
+    .badge-anim { background: var(--anim-soft); color: var(--anim-accent); }
+    .badge-konu { background: var(--konu-soft); color: var(--konu-accent); }
+    .badge-etk { background: var(--etk-soft); color: var(--etk-accent); }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .input, .textarea, .select-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .input:focus, .textarea:focus, .select-input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .select-input.compact {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .alert-error { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+    .alert-info { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary); }
+    .alert-success { background: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* =========================================================================
+       ANA SAYFA (DUYURU, KALDIĞIN YER, PUANSIZ EKSİK ÖZETİ, KONULAR)
+       ========================================================================= */
+    .announcement-bar {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .home-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 14px;
+    }
+
+    .topic-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* =========================================================================
+       KONU EKRANI & 3 BAŞLIK SEKMESİ
+       ========================================================================= */
+    .topic-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* =========================================================================
+       BÖLÜM / SORU GEÇİŞ ŞERİDİ VE ÇİFT MOD TAHTA KONTROL ÇUBUĞU
+       ========================================================================= */
+    .question-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 10px 14px;
+    }
+
+    .question-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .q-pill {
+      min-width: 38px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .q-pill.type-konu { border-color: var(--konu-accent); background: var(--konu-soft); color: var(--konu-accent); }
+    .q-pill.type-etkinlik { border-color: var(--etk-accent); background: var(--etk-soft); color: var(--etk-accent); }
+    .q-pill.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .q-pill.status-Anladim { box-shadow: inset 0 -3px 0 var(--success); }
+    .q-pill.status-Tam_Oturmadi { box-shadow: inset 0 -3px 0 var(--warning); }
+    .q-pill.status-Takildim { box-shadow: inset 0 -3px 0 var(--danger); }
+    .anim-star { font-size: 0.78rem; color: var(--anim-accent); }
+    .q-pill.active .anim-star { color: #fde68a; }
+
+    .board-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-subtle);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .draw-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px var(--border-strong);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .color-dot.active {
+      box-shadow: 0 0 0 2.5px var(--primary);
+      transform: scale(1.12);
+    }
+
+    /* =========================================================================
+       TEK DOSYA HTML KONU PAKETİ SAHNESİ + ŞEFFAF 7 SINIFLI TAHTA KATMANI
+       ========================================================================= */
+    .paket-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(540px, 74vh, 840px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow: hidden;
+    }
+
+    .paket-iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #ffffff;
+      z-index: 1;
+    }
+
+    .paket-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .paket-canvas.passthrough {
+      pointer-events: none;
+      cursor: default;
+    }
+
+    .paket-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(246, 245, 240, 0.9);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    body.dark-theme .paket-loading {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .board-readonly-banner {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      z-index: 15;
+      background: rgba(24, 33, 47, 0.82);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       KLASİK TEKLİ TAHTA & 2 BÖLMELİ SAHNE (İSTEĞE BAĞLI GERİYE UYUMLULUK)
+       ========================================================================= */
+    .stage-split-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow: hidden;
+    }
+
+    .stage-split-wrap.has-side { grid-template-columns: 1.2fr 0.8fr; }
+    .stage-split-wrap.has-side.equal-split { grid-template-columns: 1fr 1fr; }
+
+    @media (max-width: 960px) {
+      .stage-split-wrap.has-side,
+      .stage-split-wrap.has-side.equal-split { grid-template-columns: 1fr; }
+    }
+
+    .board-stage {
+      position: relative;
+      min-height: 500px;
+      background: #ffffff;
+      background-image: radial-gradient(#d8dee9 1px, transparent 1px);
+      background-size: 22px 22px;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .question-text-box {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 15px;
+      color: #18212f;
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      pointer-events: none;
+    }
+
+    .question-image {
+      position: relative;
+      z-index: 2;
+      display: block;
+      max-width: min(100%, 720px);
+      max-height: 440px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .board-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .board-canvas.readonly { cursor: default; }
+
+    .anim-corner-trigger {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      box-shadow: var(--shadow-md);
+    }
+
+    .side-anim-panel {
+      display: flex;
+      flex-direction: column;
+      border-left: 2px solid var(--border);
+      background: var(--bg-surface);
+      min-height: 500px;
+    }
+
+    .side-anim-header {
+      padding: 10px 14px;
+      background: var(--anim-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .side-anim-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 440px;
+    }
+
+    .side-anim-iframe {
+      width: 100%;
+      flex: 1;
+      min-height: 440px;
+      border: 0;
+      background: #ffffff;
+    }
+
+    .side-anim-note {
+      padding: 18px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.65;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    /* =========================================================================
+       SORU ALTI EKSİK TAKİBİ & CEVAP ÇUBUĞU (PUANSIZ, YARGISIZ)
+       ========================================================================= */
+    .question-footer {
+      margin-top: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tracking-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .track-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .track-btn.selected-Anladim { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .track-btn.selected-Tam_Oturmadi { background: var(--warning); border-color: var(--warning); color: #ffffff; }
+    .track-btn.selected-Takildim { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+
+    /* =========================================================================
+       ÖĞRETMEN PANELİ & SÜRÜKLE-BIRAK PAKET ALANI
+       ========================================================================= */
+    .teacher-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .paket-drop-zone {
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      padding: 26px 18px;
+      text-align: center;
+      background: var(--primary-soft);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .paket-drop-zone:hover, .paket-drop-zone.dragover {
+      background: var(--bg-surface);
+      border-color: var(--success);
+      transform: translateY(-1px);
+    }
+
+    .paket-status-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .paste-zone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      background: var(--bg-subtle);
+      cursor: pointer;
+    }
+
+    .paste-preview {
+      max-width: 100%;
+      max-height: 200px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       MODALLAR VE TOAST BİLDİRİMLERİ
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.58);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px;
+    }
+
+    .modal-card.modal-wide {
+      max-width: 960px;
+      height: min(86vh, 760px);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: #18212f;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       ÜST ÇUBUK (OTURUM AÇILINCA GÖRÜNÜR)
+       ========================================================================= -->
+  <header id="app-header" class="app-header hidden no-print">
+    <div class="brand" id="btn-brand-home" title="Ana Sayfaya Dön">
+      <div class="brand-mark">ÖB</div>
+      <div>
+        <div>Ökkeş Boyraz</div>
+        <div style="font-size: 0.74rem; font-weight: 600; color: var(--text-muted);">Matematik &amp; Geometri Çalışma Alanı</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span id="header-user-badge" class="badge badge-primary"></span>
+
+      <select id="header-class-select" class="select-input compact hidden" title="Sınıf Değiştir (7 Sınıf)"></select>
+      <button id="btn-teacher-panel" class="btn btn-primary btn-sm hidden">Öğretmen Paneli</button>
+
+      <button id="btn-board-mode" class="btn btn-sm" title="Akıllı Tahta İçin Yazı ve Düğmeleri Büyüt">Tahta Modu</button>
+      <button id="btn-theme-toggle" class="btn btn-sm" title="Açık / Gece Teması">Gece Modu</button>
+      <button id="btn-open-pw-modal" class="btn btn-sm">Şifremi Değiştir</button>
+      <button id="btn-logout" class="btn btn-ghost btn-sm">Çıkış</button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       EKRAN 1: İLK BAĞLANTI (GOOGLE APPS SCRIPT URL TANIMLAMA)
+       ========================================================================= -->
+  <section id="view-setup" class="auth-shell hidden">
+    <div class="auth-card">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+        <div class="brand-mark">ÖB</div>
+        <div>
+          <h2 style="font-size: 1.15rem;">1. Adım: Google API Adresini Bağla</h2>
+          <p style="font-size: 0.84rem; color: var(--text-muted);">Faz 1'de kopyaladığınız Web Uygulaması bağlantısını bir kez yapıştırın.</p>
+        </div>
+      </div>
+
+      <div id="setup-alert" class="alert hidden"></div>
+
+      <div class="field">
+        <label for="setup-api-url">Apps Script Web Uygulaması URL'si</label>
+        <input id="setup-api-url" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <button id="btn-test-save-api" class="btn btn-primary" style="width: 100%; padding: 11px;">Bağlantıyı Test Et ve Kaydet</button>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 12px;">
+        İpucu: GitHub'da yayınlamadan önce bu adresi kodun içindeki <code>VARSAYILAN_API_URL</code> satırına da yapıştırabilirsiniz; böylece öğrenciler hiç adres girmeden doğrudan giriş ekranını görür.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       EKRAN 2: KAPALI GİRİŞ EKRANI
+       ========================================================================= -->
+  <section id="view-login" class="auth-shell hidden">
+    <div class="auth-card">
+      <div style="text-align: center; margin-bottom: 18px;">
+        <div class="brand-mark" style="margin: 0 auto 10px; width: 46px; height: 46px; font-size: 1.25rem;">ÖB</div>
+        <h1 style="font-size: 1.25rem;">Ökkeş Boyraz</h1>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">Matematik &amp; Geometri Çalışma Portalı</p>
+      </div>
+
+      <div id="login-alert" class="alert alert-error hidden"></div>
+
+      <form id="form-login">
+        <div class="field">
+          <label for="login-username">Kullanıcı Adı</label>
+          <input id="login-username" class="input" type="text" autocomplete="username" required placeholder="Örn: byrzokkes" />
+        </div>
+        <div class="field">
+          <label for="login-password">Şifre</label>
+          <input id="login-password" class="input" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width: 100%; padding: 11px;">Giriş Yap</button>
+      </form>
+
+      <div style="margin-top: 14px; text-align: center;">
+        <button id="btn-change-api" class="btn btn-ghost btn-sm" type="button" style="color: var(--text-muted);">API Bağlantısını Değiştir</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       EKRAN 3: ZORUNLU İLK ŞİFRE DEĞİŞİMİ
+       ========================================================================= -->
+  <section id="view-force-pw" class="auth-shell hidden">
+    <div class="auth-card">
+      <h2 style="font-size: 1.18rem; margin-bottom: 6px;">İlk Giriş — Kendi Şifreni Belirle</h2>
+      <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+        Güvenliğiniz için geçici şifreyi kendi belirleyeceğiniz en az 6 karakterlik bir şifreyle değiştirmeniz gerekiyor.
+      </p>
+
+      <div id="force-pw-alert" class="alert alert-error hidden"></div>
+
+      <form id="form-force-pw">
+        <div class="field">
+          <label for="force-pw-new">Yeni Şifre (en az 6 karakter)</label>
+          <input id="force-pw-new" class="input" type="password" minlength="6" required />
+        </div>
+        <div class="field">
+          <label for="force-pw-confirm">Yeni Şifre (Tekrar)</label>
+          <input id="force-pw-confirm" class="input" type="password" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">Şifreyi Kaydet ve Portala Gir</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       EKRAN 4: OTOMATİK SINIF ANA SAYFASI
+       ========================================================================= -->
+  <section id="view-home" class="container hidden">
+    <div class="announcement-bar">
+      <div>
+        <div style="font-weight: 800; font-size: 1.05rem;" id="home-class-title">Sınıf Yükleniyor...</div>
+        <div style="font-size: 0.9rem; margin-top: 2px;" id="home-announcement"></div>
+      </div>
+      <span class="badge badge-primary" id="home-class-code"></span>
+    </div>
+
+    <div class="home-summary-grid">
+      <div id="card-resume" class="card hidden" style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+        <div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Kaldığın Yerden Devam Et</div>
+          <div id="resume-text" style="font-weight: 800; margin-top: 4px;"></div>
+        </div>
+        <button id="btn-resume-go" class="btn btn-primary btn-sm">Devam Et →</button>
+      </div>
+
+      <div id="card-gap-summary" class="card hidden">
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Kişisel Eksik Özeti (Puansız)</div>
+        <div id="gap-summary-text" style="font-weight: 700; margin-top: 4px;"></div>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+      <h2 style="font-size: 1.12rem;">İşlenen Konular</h2>
+      <span style="font-size: 0.84rem; color: var(--text-muted);" id="home-topics-count"></span>
+    </div>
+
+    <div id="home-topics-grid" class="topics-grid"></div>
+  </section>
+
+  <!-- =========================================================================
+       EKRAN 5: KONU ÇALIŞMA EKRANI (3 BAŞLIK + HTML PAKET + TAHTA)
+       ========================================================================= -->
+  <section id="view-topic" class="container hidden">
+    <div class="topic-topbar">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <button id="btn-back-home" class="btn btn-sm">← Konular</button>
+        <div>
+          <h2 id="topic-view-title" style="font-size: 1.15rem;"></h2>
+          <div id="topic-view-sub" style="font-size: 0.82rem; color: var(--text-muted);"></div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <span id="current-item-type-badge" class="badge badge-muted hidden"></span>
+        <span id="topic-class-indicator" class="badge badge-primary"></span>
+      </div>
+    </div>
+
+    <div class="tabs-bar">
+      <button class="tab-btn active" id="tab-btn-Ders" data-tab="Ders">1. Ders İşleme</button>
+      <button class="tab-btn" id="tab-btn-Osym" data-tab="Osym">2. ÖSYM &amp; Yeni Nesil</button>
+      <button class="tab-btn" id="tab-btn-Odev" data-tab="Odev">3. Ödev</button>
+    </div>
+
+    <div id="topic-empty-state" class="card hidden" style="text-align: center; padding: 36px 20px;">
+      <h3 style="margin-bottom: 6px;">Bu sekmede henüz içerik bulunmuyor</h3>
+      <p id="topic-empty-desc" style="color: var(--text-muted); font-size: 0.9rem;"></p>
+    </div>
+
+    <!-- A) TEK DOSYA HTML KONU PAKETİ ÇALIŞMA ALANI (7 SINIFLI ŞEFFAF TAHTA KATMANLI) -->
+    <div id="paket-workspace" class="hidden">
+      <div class="question-nav-bar">
+        <div class="question-pills" id="paket-pills"></div>
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <span id="paket-current-title" class="badge badge-muted"></span>
+          <button class="btn btn-sm" id="btn-paket-prev" title="Önceki Bölüm (←)">← Önceki</button>
+          <button class="btn btn-sm" id="btn-paket-next" title="Sonraki Bölüm (→)">Sonraki →</button>
+        </div>
+      </div>
+
+      <div class="board-controls-bar">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="mode-switcher">
+            <button class="mode-btn active" id="btn-p-mode-derste">Derste İşlenen</button>
+            <button class="mode-btn" id="btn-p-mode-temiz">Temiz Kopya</button>
+          </div>
+
+          <div class="mode-switcher" id="paket-interact-switcher">
+            <button class="mode-btn active" id="btn-p-interact" title="Animasyonları, ipuçlarını ve etkinlikleri kullan">👆 Tıkla / Etkileş</button>
+            <button class="mode-btn" id="btn-p-draw" title="Sayfanın üzerine kalemle çöz">✏️ Kalemle Yaz</button>
+          </div>
+        </div>
+
+        <div class="draw-tools hidden" id="paket-draw-tools">
+          <button class="btn btn-sm btn-active-toggle" data-ptool="pen" id="ptool-pen">Kalem</button>
+          <button class="btn btn-sm" data-ptool="highlighter" id="ptool-highlighter">Fosfor</button>
+          <button class="btn btn-sm" data-ptool="line" id="ptool-line" title="Düz çizgi">╱ Düz</button>
+          <button class="btn btn-sm" data-ptool="dashed" id="ptool-dashed" title="Yardımcı kesikli çizgi">┄ Kesikli</button>
+          <button class="btn btn-sm" data-ptool="eraser" id="ptool-eraser">Silgi</button>
+
+          <span style="width: 1px; height: 22px; background: var(--border); margin: 0 2px;"></span>
+
+          <button class="color-dot p-color-dot active" data-pcolor="#18212f" style="background: #18212f;" title="Siyah"></button>
+          <button class="color-dot p-color-dot" data-pcolor="#dc2626" style="background: #dc2626;" title="Kırmızı"></button>
+          <button class="color-dot p-color-dot" data-pcolor="#1d4ed8" style="background: #1d4ed8;" title="Mavi"></button>
+          <button class="color-dot p-color-dot" data-pcolor="#059669" style="background: #059669;" title="Yeşil"></button>
+          <button class="color-dot p-color-dot" data-pcolor="#d97706" style="background: #d97706;" title="Turuncu"></button>
+          <button class="color-dot p-color-dot" data-pcolor="#7c3aed" style="background: #7c3aed;" title="Mor"></button>
+
+          <select class="select-input compact" id="select-p-stroke-size" style="padding: 4px 8px; font-size: 0.82rem;">
+            <option value="ince">İnce</option>
+            <option value="orta" selected>Orta</option>
+            <option value="kalin">Kalın</option>
+          </select>
+
+          <button class="btn btn-sm" id="btn-p-undo" title="Geri Al (Ctrl+Z)">Geri Al</button>
+          <button class="btn btn-sm" id="btn-p-clear">Temizle</button>
+          <button class="btn btn-sm hidden" id="btn-p-undo-clear" title="Yanlışlıkla temizlenen çizimi geri getir">Temizlemeyi Geri Al</button>
+        </div>
+
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <button class="btn btn-sm" id="btn-p-replay" title="Derste yapılan çizimi adım adım izle">▶ Çözümü Oynat</button>
+          <button class="btn btn-success btn-sm hidden" id="btn-p-save-class">Bu Sınıfı Kaydet</button>
+        </div>
+      </div>
+
+      <div class="paket-stage" id="paket-stage">
+        <iframe id="paket-iframe" class="paket-iframe" sandbox="allow-scripts"></iframe>
+        <canvas id="paket-canvas" class="paket-canvas passthrough"></canvas>
+        <div id="paket-loading" class="paket-loading hidden">Konu paketi yükleniyor...</div>
+        <div id="paket-status-banner" class="board-readonly-banner">Etkileşim Modu (Animasyon &amp; İpucu Aktif)</div>
+      </div>
+
+      <div class="question-footer">
+        <div class="tracking-group" id="paket-tracking-group">
+          <span id="paket-tracking-label" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Bu bölüm sende nasıl?</span>
+          <button class="track-btn p-track-btn" data-pstatus="Anladim">Anladım</button>
+          <button class="track-btn p-track-btn" data-pstatus="Tam_Oturmadi">Tam Oturmadı</button>
+          <button class="track-btn p-track-btn" data-pstatus="Takildim">Takıldım</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-p-open-report">Hata / Eksik Bildir</button>
+      </div>
+    </div>
+
+    <!-- B) KLASİK TEKLİ İÇERİK ÇALIŞMA ALANI (GERİYE UYUMLU) -->
+    <div id="question-workspace" class="hidden">
+      <div class="question-nav-bar">
+        <div class="question-pills" id="question-pills"></div>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn btn-sm" id="btn-prev-q">← Önceki</button>
+          <button class="btn btn-sm" id="btn-next-q">Sonraki →</button>
+        </div>
+      </div>
+
+      <div class="board-controls-bar">
+        <div class="mode-switcher">
+          <button class="mode-btn active" id="btn-mode-derste">Derste İşlenen</button>
+          <button class="mode-btn" id="btn-mode-temiz">Temiz Kopya</button>
+        </div>
+
+        <div class="draw-tools hidden" id="draw-tools">
+          <button class="btn btn-sm btn-active-toggle" data-tool="pen" id="tool-pen">Kalem</button>
+          <button class="btn btn-sm" data-tool="highlighter" id="tool-highlighter">Fosfor</button>
+          <button class="btn btn-sm" data-tool="line" id="tool-line">╱ Düz</button>
+          <button class="btn btn-sm" data-tool="dashed" id="tool-dashed">┄ Kesikli</button>
+          <button class="btn btn-sm" data-tool="eraser" id="tool-eraser">Silgi</button>
+
+          <button class="color-dot active" data-color="#18212f" style="background: #18212f;"></button>
+          <button class="color-dot" data-color="#dc2626" style="background: #dc2626;"></button>
+          <button class="color-dot" data-color="#1d4ed8" style="background: #1d4ed8;"></button>
+          <button class="color-dot" data-color="#059669" style="background: #059669;"></button>
+          <button class="color-dot" data-color="#d97706" style="background: #d97706;"></button>
+          <button class="color-dot" data-color="#7c3aed" style="background: #7c3aed;"></button>
+
+          <select class="select-input compact" id="select-stroke-size" style="padding: 4px 8px; font-size: 0.82rem;">
+            <option value="ince">İnce</option>
+            <option value="orta" selected>Orta</option>
+            <option value="kalin">Kalın</option>
+          </select>
+
+          <button class="btn btn-sm" id="btn-undo">Geri Al</button>
+          <button class="btn btn-sm" id="btn-clear">Temizle</button>
+        </div>
+
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <button class="btn btn-anim btn-sm hidden" id="btn-toggle-side-anim">✦ 2. Alan</button>
+          <button class="btn btn-sm" id="btn-replay-board">▶ Çözümü Oynat</button>
+          <button class="btn btn-success btn-sm hidden" id="btn-save-class-board">Bu Sınıfı Kaydet</button>
+        </div>
+      </div>
+
+      <div class="stage-split-wrap" id="stage-split-wrap">
+        <div class="board-stage" id="board-stage">
+          <div id="question-text-box" class="question-text-box hidden"></div>
+          <img id="question-image" class="question-image hidden" alt="Soru Görseli" />
+          <canvas id="board-canvas" class="board-canvas"></canvas>
+          <button id="btn-open-anim-popup" class="btn btn-anim btn-sm anim-corner-trigger hidden">✦ Animasyonu Aç</button>
+          <div id="board-readonly-banner" class="board-readonly-banner hidden">Derste İşlenen (Salt Okunur)</div>
+        </div>
+
+        <aside id="side-anim-panel" class="side-anim-panel hidden">
+          <div class="side-anim-header">
+            <strong id="side-anim-title" style="font-size: 0.9rem; color: var(--anim-accent);">✦ Animasyon / Etkinlik</strong>
+            <div style="display: flex; gap: 4px;">
+              <button class="btn btn-sm" id="btn-side-to-popup" title="Açılır Pencere Yap">⤢</button>
+              <button class="btn btn-sm" id="btn-side-balance" title="%50-%50 Eşitle">⇄</button>
+              <button class="btn btn-sm" id="btn-side-close" title="Kapat">✕</button>
+            </div>
+          </div>
+          <div id="side-anim-body" class="side-anim-body"></div>
+        </aside>
+      </div>
+
+      <div class="question-footer">
+        <div class="tracking-group" id="tracking-group">
+          <span id="tracking-label" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Bu soruda durumun?</span>
+          <button class="track-btn" data-status="Anladim">Anladım</button>
+          <button class="track-btn" data-status="Tam_Oturmadi">Tam Oturmadı</button>
+          <button class="track-btn" data-status="Takildim">Takıldım</button>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button class="btn btn-sm hidden" id="btn-toggle-answer">Cevabı Göster</button>
+          <span id="answer-badge" class="badge badge-success hidden"></span>
+          <button class="btn btn-ghost btn-sm" id="btn-open-report">Hata / Eksik Bildir</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       EKRAN 6: ÖĞRETMEN YÖNETİM PANELİ
+       ========================================================================= -->
+  <section id="view-teacher" class="container hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <h2 style="font-size: 1.2rem;">Öğretmen Yönetim Paneli</h2>
+        <p style="font-size: 0.86rem; color: var(--text-muted);">Tüm sınıf, konu, tek dosya HTML paketi ve öğrenci yönetimi buradan yapılır.</p>
+      </div>
+      <button id="btn-teacher-back" class="btn">← Portal Görünümüne Dön</button>
+    </div>
+
+    <div class="teacher-tabs">
+      <button class="btn btn-active-toggle" data-ttab="sinif">1. Sınıf Duyurusu &amp; Aktif Konular</button>
+      <button class="btn" data-ttab="konu">2. Konu Ekle / Düzenle</button>
+      <button class="btn" data-ttab="soru">3. Konu Paketi (HTML) Yükle</button>
+      <button class="btn" data-ttab="ogrenci">4. Öğrenci Ekle &amp; Şifre Sıfırla</button>
+    </div>
+
+    <!-- Sekme 1: Sınıf Yönetimi -->
+    <div id="ttab-sinif" class="card">
+      <h3 style="margin-bottom: 12px;">Sınıf Duyurusu ve Aktif Konular</h3>
+      <div class="two-col">
+        <div class="field">
+          <label for="t-sinif-select">Düzenlenecek Sınıf</label>
+          <select id="t-sinif-select" class="select-input"></select>
+        </div>
+        <div class="field">
+          <label for="t-sinif-ad">Görünen Sınıf Adı</label>
+          <input id="t-sinif-ad" class="input" type="text" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="t-sinif-duyuru">Sınıf Duyuru Metni</label>
+        <input id="t-sinif-duyuru" class="input" type="text" placeholder="Bu sınıfa özel tek satırlık duyuru..." />
+      </div>
+      <div class="field">
+        <label>Bu Sınıfa Açık Konular</label>
+        <div id="t-sinif-konular-checks" style="display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; background: var(--bg-subtle); border-radius: 10px;"></div>
+      </div>
+      <button id="btn-t-save-sinif" class="btn btn-primary">Sınıf Ayarlarını Kaydet</button>
+    </div>
+
+    <!-- Sekme 2: Konu Ekle / Düzenle -->
+    <div id="ttab-konu" class="card hidden">
+      <h3 style="margin-bottom: 12px;">Konu Ekle veya Düzenle</h3>
+      <div class="two-col">
+        <div class="field">
+          <label for="t-konu-kod">Konu Kodu (Benzersiz, Türkçe karaktersiz)</label>
+          <input id="t-konu-kod" class="input" type="text" placeholder="Örn: CEMBER_H1" />
+        </div>
+        <div class="field">
+          <label for="t-konu-baslik">Konu Başlığı</label>
+          <input id="t-konu-baslik" class="input" type="text" placeholder="Örn: Çemberde Açılar" />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label for="t-konu-kapsam">Kısa Açıklama / Kapsam</label>
+          <input id="t-konu-kapsam" class="input" type="text" placeholder="Örn: Merkez, çevre, teğet-kiriş açılar" />
+        </div>
+        <div class="field">
+          <label for="t-konu-durum">Yayın Durumu</label>
+          <select id="t-konu-durum" class="select-input">
+            <option value="Yayinda">Yayında (Açık sınıflar görebilir)</option>
+            <option value="Taslak">Taslak (Sadece öğretmen görür)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0 16px;">
+        <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
+          <input type="checkbox" id="t-konu-ders" checked /> 1. Ders İşleme Açık
+        </label>
+        <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
+          <input type="checkbox" id="t-konu-osym" /> 2. ÖSYM &amp; Yeni Nesil Açık
+        </label>
+        <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
+          <input type="checkbox" id="t-konu-odev" /> 3. Ödev Açık
+        </label>
+      </div>
+
+      <button id="btn-t-save-konu" class="btn btn-primary">Konuyu Kaydet</button>
+
+      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
+        <h4 style="margin-bottom: 8px;">Mevcut Konular (Düzenlemek için tıklayın)</h4>
+        <div id="t-konu-list" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+      </div>
+    </div>
+
+    <!-- Sekme 3: Tek Dosya HTML Konu Paketi Yükle (+ İsteğe Bağlı Tekli Form) -->
+    <div id="ttab-soru" class="card hidden">
+      <div style="margin-bottom: 8px;">
+        <h3 style="margin-bottom: 4px;">Tek Dosya Konu Paketi (HTML) Yükle</h3>
+        <p style="font-size: 0.86rem; color: var(--text-muted);">
+          Ders föyü, ÖSYM &amp; Yeni Nesil veya Ödev için hazırlanan <strong>tek .html dosyasını</strong> buraya bırakın. Kapalı Drive'a kaydedilir; 7 sınıfın tamamında bağımsız tahta çizimi ve eksik takibi otomatik çalışır.
+        </p>
+      </div>
+
+      <div class="two-col" style="margin-top: 12px; margin-bottom: 14px;">
+        <div class="field">
+          <label for="t-soru-konu">Konu Seçin</label>
+          <select id="t-soru-konu" class="select-input"></select>
+        </div>
+        <div class="field">
+          <label for="t-soru-sekme">Hangi Sekmeye Yüklenecek?</label>
+          <select id="t-soru-sekme" class="select-input">
+            <option value="Ders">1. Ders İşleme (Föy Paketi)</option>
+            <option value="Osym">2. ÖSYM &amp; Yeni Nesil (Özel HTML)</option>
+            <option value="Odev">3. Ödev (Özel HTML)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="t-paket-mevcut-box" class="paket-status-box">
+        <div>
+          <div style="font-weight: 700; font-size: 0.92rem;" id="t-paket-durum-baslik">Kontrol ediliyor...</div>
+          <div style="font-size: 0.82rem; color: var(--text-muted);" id="t-paket-durum-alt"></div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-sm hidden" id="btn-t-paket-ac">Portalda Aç →</button>
+          <button type="button" class="btn btn-danger btn-sm hidden" id="btn-t-paket-sil">Paketi Kaldır</button>
+        </div>
+      </div>
+
+      <div class="paket-drop-zone" id="t-paket-dropzone">
+        <div style="font-size: 1.05rem; font-weight: 800; color: var(--primary); margin-bottom: 4px;">
+          📄 Hazır .html Konu Paketini Buraya Sürükleyin veya Tıklayıp Seçin
+        </div>
+        <div style="font-size: 0.84rem; color: var(--text-muted);">
+          İçindeki Konu Anlatımı, Etkinlik, Soru ve Animasyon bölümleri otomatik tanınır. Boyut sınırı yoktur (Kapalı Drive).
+        </div>
+        <input type="file" id="t-paket-file" accept=".html,.htm" class="hidden" />
+      </div>
+
+      <div id="t-paket-secilen-bilgi" class="alert alert-info hidden" style="margin-top: 12px;"></div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center;">
+        <button type="button" class="btn btn-primary" id="btn-t-paket-upload" disabled>Seçili HTML Paketini Kaydet ve Yayınla</button>
+        <button type="button" class="btn btn-anim" id="btn-t-paket-sample">✦ Örnek Föy Paketi Yükle (Hızlı Test)</button>
+        <button type="button" class="btn btn-sm hidden" id="btn-t-paket-preview">👁 Önizle</button>
+      </div>
+
+      <!-- İsteğe Bağlı: Tek Tek Ekleme Formu -->
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--border-strong);">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-single-form">
+          ▸ İsteğe Bağlı: Tek Tek Soru / Görsel Ekleme Aracını Göster
+        </button>
+
+        <div id="t-single-item-wrapper" class="hidden" style="margin-top: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;">
+            <h3 id="t-soru-form-baslik">Tekli İçerik Ekle</h3>
+            <button type="button" class="btn btn-sm hidden" id="btn-t-cancel-edit">Yeni İçerik Moduna Dön</button>
+          </div>
+          <input type="hidden" id="t-soru-id" value="" />
+
+          <div class="two-col">
+            <div>
+              <div class="two-col" style="gap: 10px;">
+                <div class="field">
+                  <label for="t-soru-tip">İçerik Türü</label>
+                  <select id="t-soru-tip" class="select-input">
+                    <option value="konu">Konu Anlatımı</option>
+                    <option value="etkinlik">Etkinlik</option>
+                    <option value="soru" selected>Soru</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="t-soru-sira">Sıra No</label>
+                  <input type="number" id="t-soru-sira" class="input" value="1" min="1" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="t-soru-metin">Metin (İsteğe bağlı)</label>
+                <textarea id="t-soru-metin" class="textarea" rows="3"></textarea>
+              </div>
+              <div class="field">
+                <label for="t-soru-cevap">Doğru Cevap (İsteğe bağlı)</label>
+                <input type="text" id="t-soru-cevap" class="input" placeholder="Örn: 55°" />
+              </div>
+              <div class="field">
+                <label>Görsel (Ctrl+V ile Yapıştır veya Seç)</label>
+                <div class="paste-zone" id="t-paste-zone" tabindex="0">
+                  <div style="font-weight: 700;">Görseli buraya yapıştırın (Ctrl+V) veya tıklayın</div>
+                  <input type="file" id="t-soru-file" accept="image/*" class="hidden" />
+                  <img id="t-soru-preview" class="paste-preview hidden" alt="Önizleme" />
+                </div>
+                <button type="button" class="btn btn-sm hidden" id="btn-t-clear-img" style="margin-top: 6px; align-self: flex-start;">Görseli Kaldır</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="padding: 14px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border); margin-bottom: 14px;">
+                <strong style="font-size: 0.92rem; color: var(--anim-accent); display: block; margin-bottom: 10px;">✦ Ek Animasyon / HTML (İsteğe Bağlı)</strong>
+                <div class="two-col" style="gap: 10px;">
+                  <div class="field">
+                    <label for="t-yan-tur">Tür</label>
+                    <select id="t-yan-tur" class="select-input">
+                      <option value="">Yok</option>
+                      <option value="animasyon">HTML Animasyon</option>
+                      <option value="etkinlik">HTML Etkinlik</option>
+                      <option value="geogebra">GeoGebra URL</option>
+                      <option value="not">Ek Formül Notu</option>
+                    </select>
+                  </div>
+                  <div class="field" id="t-yan-gorunum-wrap">
+                    <label for="t-yan-gorunum">Açılma Biçimi</label>
+                    <select id="t-yan-gorunum" class="select-input">
+                      <option value="popup">Açılır Pencere (İpucu gibi)</option>
+                      <option value="yan">Yan Yana 2. Alan</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="t-yan-veri-wrap" class="hidden">
+                  <div class="field">
+                    <label for="t-yan-baslik">Başlık</label>
+                    <input type="text" id="t-yan-baslik" class="input" placeholder="Örn: Animasyonu Aç" />
+                  </div>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <input type="file" id="t-html-file-input" accept=".html,.htm,.svg,.txt" class="hidden" />
+                    <button type="button" class="btn btn-sm" id="btn-t-load-html-file">📄 .html Seç</button>
+                    <button type="button" class="btn btn-anim btn-sm" id="btn-t-preview-anim">👁 Önizle</button>
+                  </div>
+                  <textarea id="t-yan-veri" class="textarea" rows="5" style="font-family: ui-monospace, monospace; font-size: 0.82rem;"></textarea>
+                </div>
+              </div>
+              <button class="btn btn-primary" id="btn-t-save-question" style="width: 100%; padding: 11px;">Tekli İçeriği Kaydet</button>
+            </div>
+          </div>
+
+          <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <h4>Tekli Eklenmiş İçerikler</h4>
+              <button type="button" class="btn btn-sm" id="btn-t-refresh-items">Yenile</button>
+            </div>
+            <div id="t-existing-items-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sekme 4: Öğrenci Ekle ve Şifre Sıfırla -->
+    <div id="ttab-ogrenci" class="card hidden">
+      <div class="two-col">
+        <div>
+          <h3 style="margin-bottom: 8px;">Toplu Öğrenci Ekle</h3>
+          <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 10px;">
+            Her satıra <code>kullanici_adi, Ad Soyad</code> yazın (ör. <code>ali.yilmaz, Ali Yılmaz</code>). Sistem otomatik geçici şifre üretir.
+          </p>
+          <div class="field">
+            <label for="t-ogr-sinif">Sınıf</label>
+            <select id="t-ogr-sinif" class="select-input"></select>
+          </div>
+          <div class="field">
+            <label for="t-ogr-bulk">Öğrenci Listesi</label>
+            <textarea id="t-ogr-bulk" class="textarea" rows="6" placeholder="ali.yilmaz, Ali Yılmaz&#10;ayse.kaya, Ayşe Kaya"></textarea>
+          </div>
+          <button id="btn-t-add-students" class="btn btn-primary">Öğrencileri Ekle ve Geçici Şifre Üret</button>
+
+          <div id="t-new-pw-output" class="hidden" style="margin-top: 14px; padding: 12px; border: 1px solid var(--success); border-radius: 10px; background: var(--success-soft);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <strong>Üretilen Geçici Şifreler (Tek Seferlik)</strong>
+              <button type="button" class="btn btn-sm" id="btn-print-pw-strip">Yazdır</button>
+            </div>
+            <div id="t-new-pw-list" style="font-family: ui-monospace, monospace; font-size: 0.86rem; white-space: pre-wrap;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+            <h3>Kayıtlı Öğrenciler</h3>
+            <div style="display: flex; gap: 6px;">
+              <select id="t-ogr-filter-sinif" class="select-input compact"></select>
+              <button id="btn-t-refresh-students" class="btn btn-sm">Yenile</button>
+            </div>
+          </div>
+          <div id="t-student-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 440px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       MODALLAR (ŞİFRE DEĞİŞTİR, BİLDİRİM, ANİMASYON PENCERESİ, ONAY)
+       ========================================================================= -->
+  <div id="modal-pw" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin-bottom: 10px;">Şifremi Değiştir</h3>
+      <div id="modal-pw-alert" class="alert alert-error hidden"></div>
+      <form id="form-change-pw">
+        <div class="field">
+          <label for="pw-old">Mevcut Şifre</label>
+          <input id="pw-old" class="input" type="password" required />
+        </div>
+        <div class="field">
+          <label for="pw-new">Yeni Şifre (en az 6 karakter)</label>
+          <input id="pw-new" class="input" type="password" minlength="6" required />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn" id="btn-close-pw-modal">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-report" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin-bottom: 6px;">Hata / Eksik Bildir</h3>
+      <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
+        Yazım hatası, eksik şekil veya takıldığınız noktayı kısaca yazın; doğrudan öğretmeninize iletilir.
+      </p>
+      <form id="form-report">
+        <div class="field">
+          <label for="report-note">Açıklamanız</label>
+          <textarea id="report-note" class="textarea" rows="4" required placeholder="Örn: 3. soruda açı değeri okunmuyor..."></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn" id="btn-close-report">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-anim" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="side-anim-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span id="modal-anim-badge" class="badge badge-anim">Animasyon</span>
+          <strong id="modal-anim-title">Önizleme</strong>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="btn btn-sm hidden" id="btn-popup-to-side">◫ Yan Yana Al</button>
+          <button type="button" class="btn btn-sm" id="btn-close-anim-modal">Kapat ✕</button>
+        </div>
+      </div>
+      <div id="modal-anim-body" style="flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #ffffff;"></div>
+    </div>
+  </div>
+
+  <div id="modal-confirm" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="confirm-title" style="margin-bottom: 8px;">Onay</h3>
+      <p id="confirm-message" style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;"></p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn" id="btn-confirm-cancel">Vazgeç</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-ok">Evet, Devam Et</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container no-print"></div>
+
+  <script>
+    /* =========================================================================
+       MODÜL 1: YAPILANDIRMA VE GÜVENLİ DEPOLAMA (SANDBOX DOSTU)
+       ========================================================================= */
+    // Canlı yayın için sabitlenen Google Apps Script Web Uygulaması adresi
+    const VARSAYILAN_API_URL = 'https://script.google.com/macros/s/AKfycbwK5O3DwcpS0RgidsNQ38xwHRArfNs7glwdUXi4GRG2o5AI5ltf6VYeeexvC4Jatky1qA/exec';
+
+    const STORAGE_KEYS = {
+      API_URL: 'okkes_portal_api_url',
+      TOKEN: 'okkes_portal_token',
+      THEME: 'okkes_portal_theme',
+      BOARD_MODE: 'okkes_portal_board_mode',
+      LAST_VISIT: 'okkes_portal_last_visit'
+    };
+
+    // Sandbox önizleme ortamlarında localStorage kısıtlıysa otomatik RAM yedeğine geçer
+    const SafeStorage = (() => {
+      const mem = {};
+      return {
+        get(key) {
+          try { return window.localStorage.getItem(key); } catch { return mem[key] ?? null; }
+        },
+        set(key, val) {
+          mem[key] = String(val);
+          try { window.localStorage.setItem(key, String(val)); } catch {}
+        },
+        remove(key) {
+          delete mem[key];
+          try { window.localStorage.removeItem(key); } catch {}
+        }
+      };
+    })();
+
+    const APP = {
+      apiUrl: VARSAYILAN_API_URL || SafeStorage.get(STORAGE_KEYS.API_URL) || '',
+      token: SafeStorage.get(STORAGE_KEYS.TOKEN) || '',
+      user: null,
+      aktifSinif: '',
+      tumSiniflar: [],
+      konular: [],
+      aktifKonu: null,
+      aktifSekme: 'Ders',
+      sorular: [],
+      aktifSoruIndex: 0,
+      // Tahta durumu
+      tahtaModu: 'derste', // 'derste' | 'temiz'
+      tool: 'pen',
+      color: '#18212f',
+      strokeSizeKey: 'orta',
+      ogretmenStrokes: [],
+      temizStrokes: [],
+      sonTemizlenenStrokes: null,
+      tahtaDegisti: false,
+      oynatiliyor: false,
+      oynatmaTimer: null,
+      // Tekli yan panel / görsel durumu
+      sidePanelVisible: false,
+      sidePanelEqual: false,
+      activeAnimPreview: null,
+      pendingImageDataUrl: '',
+      teacherItemsCache: [],
+      // Tek Dosya HTML Konu Paketi durumu
+      aktifPaket: null,
+      aktifPaketKartIndex: 0,
+      paketEtkilesimModu: true,
+      pendingPaket: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    /* =========================================================================
+       MODÜL 2: INDEXEDDB ÇEVRİMDIŞI DEPO (GÖRSELLER + TEMİZ KOPYA + HTML PAKETLERİ)
+       ========================================================================= */
+    const LocalDB = (() => {
+      let dbPromise = null;
+      const ramFallback = { images: {}, boards: {}, packages: {} };
+
+      function open() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          try {
+            if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB yok'));
+            const req = indexedDB.open('OkkesPortalDB_v2', 2);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('images')) db.createObjectStore('images');
+              if (!db.objectStoreNames.contains('boards')) db.createObjectStore('boards');
+              if (!db.objectStoreNames.contains('packages')) db.createObjectStore('packages');
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          } catch (err) {
+            reject(err);
+          }
+        });
+        return dbPromise;
+      }
+
+      return {
+        async get(store, key) {
+          try {
+            const db = await open();
+            return await new Promise((resolve, reject) => {
+              const tx = db.transaction(store, 'readonly');
+              const req = tx.objectStore(store).get(key);
+              req.onsuccess = () => resolve(req.result ?? null);
+              req.onerror = () => reject(req.error);
+            });
+          } catch {
+            return (ramFallback[store] && ramFallback[store][key]) ?? null;
+          }
+        },
+        async set(store, key, val) {
+          if (ramFallback[store]) ramFallback[store][key] = val;
+          try {
+            const db = await open();
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(store, 'readwrite');
+              const req = tx.objectStore(store).put(val, key);
+              req.onsuccess = () => resolve();
+              req.onerror = () => reject(req.error);
+            });
+          } catch {}
+        }
+      };
+    })();
+
+    /* =========================================================================
+       MODÜL 3: YARDIMCI ARAÇLAR (TOAST, ONAY PENCERESİ, API KÖPRÜSÜ)
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(mesaj, tip = '') {
+      const container = $('toast-container');
+      const div = document.createElement('div');
+      div.className = 'toast' + (tip ? ' ' + tip : '');
+      div.textContent = mesaj;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 3400);
+    }
+
+    function customConfirm(mesaj, baslik = 'Onay') {
+      return new Promise((resolve) => {
+        $('confirm-title').textContent = baslik;
+        $('confirm-message').textContent = mesaj;
+        $('modal-confirm').classList.remove('hidden');
+
+        const kapat = (sonuc) => {
+          $('modal-confirm').classList.add('hidden');
+          $('btn-confirm-ok').removeEventListener('click', onOk);
+          $('btn-confirm-cancel').removeEventListener('click', onCancel);
+          resolve(sonuc);
+        };
+        const onOk = () => kapat(true);
+        const onCancel = () => kapat(false);
+        $('btn-confirm-ok').addEventListener('click', onOk);
+        $('btn-confirm-cancel').addEventListener('click', onCancel);
+      });
+    }
+
+    function ekraniGoster(viewId) {
+      ['view-setup', 'view-login', 'view-force-pw', 'view-home', 'view-topic', 'view-teacher'].forEach((id) => {
+        $(id).classList.toggle('hidden', id !== viewId);
+      });
+      const oturumAcik = ['view-home', 'view-topic', 'view-teacher'].includes(viewId);
+      $('app-header').classList.toggle('hidden', !oturumAcik);
+    }
+
+    /**
+     * Plan kuralı: Apps Script POST isteklerinde text/plain;charset=utf-8 ve redirect: follow zorunludur.
+     */
+    async function apiCagir(islem, ekVeri = {}, ozelUrl = null) {
+      const hedefUrl = ozelUrl || APP.apiUrl;
+      if (!hedefUrl) throw new Error('Google API adresi henüz tanımlanmadı.');
+
+      const payload = Object.assign({ islem, token: APP.token }, ekVeri);
+      const yanit = await fetch(hedefUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify(payload)
+      });
+
+      const metin = await yanit.text();
+      let veri;
+      try {
+        veri = JSON.parse(metin);
+      } catch {
+        throw new Error('API beklenen JSON yanıtını döndürmedi. Lütfen Web Uygulaması adresini ve "Herkes" erişim ayarını kontrol edin.');
+      }
+
+      if (!veri.ok && veri.kod === 'OTURUM_GECERSIZ' && islem !== 'giris' && islem !== 'ping') {
+        oturumuTemizle();
+        ekraniGoster('view-login');
+        showToast(veri.hata || 'Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error');
+      }
+      return veri;
+    }
+
+    function oturumuTemizle() {
+      APP.token = '';
+      APP.user = null;
+      SafeStorage.remove(STORAGE_KEYS.TOKEN);
+    }
+
+    /* =========================================================================
+       MODÜL 4: BAŞLANGIÇ, GİRİŞ VE ANA SAYFA
+       ========================================================================= */
+    function temayiUygula() {
+      const dark = SafeStorage.get(STORAGE_KEYS.THEME) === 'dark';
+      document.body.classList.toggle('dark-theme', dark);
+      $('btn-theme-toggle').textContent = dark ? 'Açık Tema' : 'Gece Modu';
+
+      const board = SafeStorage.get(STORAGE_KEYS.BOARD_MODE) === 'on';
+      document.body.classList.toggle('board-mode', board);
+      $('btn-board-mode').classList.toggle('btn-active-toggle', board);
+    }
+
+    async function baslat() {
+      try {
+        temayiUygula();
+        // API adresi kod içine sabitlendiyse öğrenciler için değiştirme düğmesini gizle
+        if (VARSAYILAN_API_URL && $('btn-change-api')) {
+          $('btn-change-api').classList.add('hidden');
+        }
+        if (!APP.apiUrl) {
+          ekraniGoster('view-setup');
+          return;
+        }
+        if (!APP.token) {
+          ekraniGoster('view-login');
+          return;
+        }
+        const res = await apiCagir('oturumKontrol');
+        if (res.ok && res.kullanici) {
+          APP.user = res.kullanici;
+          if (APP.user.ilkGiris) {
+            ekraniGoster('view-force-pw');
+          } else {
+            await anasayfayiYukle();
+          }
+        } else {
+          oturumuTemizle();
+          ekraniGoster('view-login');
+        }
+      } catch {
+        ekraniGoster('view-login');
+      }
+    }
+
+    function ustCubuguGuncelle() {
+      const ogretmenMi = APP.user.rol === 'OGRETMEN';
+      $('header-user-badge').textContent = ogretmenMi
+        ? `${APP.user.adSoyad} (Öğretmen)`
+        : `${APP.user.adSoyad} • ${APP.user.sinif}`;
+      $('btn-teacher-panel').classList.toggle('hidden', !ogretmenMi);
+      $('header-class-select').classList.toggle('hidden', !ogretmenMi);
+
+      if (ogretmenMi && APP.tumSiniflar.length > 0) {
+        const sel = $('header-class-select');
+        sel.innerHTML = APP.tumSiniflar.map((s) =>
+          `<option value="${escapeHtml(s.kod)}" ${s.kod === APP.aktifSinif ? 'selected' : ''}>${escapeHtml(s.kod)} — ${escapeHtml(s.gorunenAd)}</option>`
+        ).join('');
+      }
+    }
+
+    async function anasayfayiYukle(sinifKodu = '') {
+      ekraniGoster('view-home');
+      try {
+        const hedefSinif = sinifKodu || APP.aktifSinif || (APP.user.rol === 'OGRENCI' ? APP.user.sinif : '');
+        const res = await apiCagir('anasayfaVerisi', { sinifKodu: hedefSinif });
+        if (!res.ok) {
+          showToast(res.hata || 'Ana sayfa verisi alınamadı.', 'error');
+          return;
+        }
+
+        APP.aktifSinif = res.sinif.kod;
+        APP.konular = res.konular || [];
+        if (res.tumSiniflar) APP.tumSiniflar = res.tumSiniflar;
+
+        ustCubuguGuncelle();
+
+        $('home-class-title').textContent = res.sinif.gorunenAd;
+        $('home-class-code').textContent = res.sinif.kod;
+        $('home-announcement').textContent = res.sinif.duyuru || 'Hoş geldiniz.';
+
+        // Kaldığın yerden devam et
+        const lastRaw = SafeStorage.get(STORAGE_KEYS.LAST_VISIT + '_' + APP.user.kullaniciAdi);
+        if (lastRaw) {
+          try {
+            const last = JSON.parse(lastRaw);
+            const konu = APP.konular.find((k) => k.konuKodu === last.konuKodu);
+            if (konu) {
+              $('card-resume').classList.remove('hidden');
+              $('resume-text').textContent = `${konu.baslik} • Bölüm ${last.soruNo || 1}`;
+              $('btn-resume-go').onclick = () => konuyuAc(last.konuKodu, last.sekme || 'Ders', Math.max(0, (last.soruNo || 1) - 1));
+            } else {
+              $('card-resume').classList.add('hidden');
+            }
+          } catch {
+            $('card-resume').classList.add('hidden');
+          }
+        } else {
+          $('card-resume').classList.add('hidden');
+        }
+
+        // Öğrenci puansız eksik özeti
+        const ogretmenMi = APP.user.rol === 'OGRETMEN';
+        $('card-gap-summary').classList.toggle('hidden', ogretmenMi);
+        if (!ogretmenMi && res.eksikOzeti) {
+          const e = res.eksikOzeti;
+          $('gap-summary-text').textContent = e.toplamEksik > 0
+            ? `Tekrar edilmesi gereken ${e.toplamEksik} bölüm var (${e.tamOturmadi} Tam Oturmadı, ${e.takildim} Takıldım).`
+            : 'Harika! Şu an işaretli bir eksiğin görünmüyor.';
+        }
+
+        // Konu kartları
+        const grid = $('home-topics-grid');
+        $('home-topics-count').textContent = `${APP.konular.length} konu`;
+
+        if (APP.konular.length === 0) {
+          grid.innerHTML = `<div class="card" style="grid-column: 1 / -1; text-align: center; padding: 30px;">
+            <strong>${ogretmenMi ? 'Henüz konu eklenmedi.' : 'Bu sınıf için henüz açılmış konu bulunmuyor.'}</strong>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">
+              ${ogretmenMi ? 'Üstteki Öğretmen Paneli > 2. Konu Ekle sekmesinden ilk konuyu oluşturup 3. sekmeden HTML paketini yükleyebilirsiniz.' : 'Öğretmeniniz ilk üniteyi açtığında burada görünecektir.'}
+            </p>
+          </div>`;
+          return;
+        }
+
+        grid.innerHTML = APP.konular.map((k) => {
+          const rozetler = [];
+          if (k.dersAcik) rozetler.push('<span class="badge badge-primary">Ders İşleme</span>');
+          if (k.osymAcik) rozetler.push('<span class="badge badge-anim">ÖSYM &amp; Yeni Nesil</span>');
+          if (k.odevAcik) rozetler.push('<span class="badge badge-success">Ödev</span>');
+          if (ogretmenMi && !k.buSiniftaAktif) rozetler.push('<span class="badge badge-muted">Bu Sınıfta Kapalı</span>');
+          if (ogretmenMi && k.durum !== 'Yayinda') rozetler.push('<span class="badge badge-warning">Taslak</span>');
+
+          return `<div class="topic-card" data-open-topic="${escapeHtml(k.konuKodu)}">
+            <div>
+              <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">${escapeHtml(k.konuKodu)}</div>
+              <h3 style="font-size: 1.05rem; margin: 4px 0;">${escapeHtml(k.baslik)}</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">${escapeHtml(k.kapsam || 'Çalışma alanı')}</p>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">${rozetler.join('')}</div>
+          </div>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-open-topic]').forEach((card) => {
+          card.addEventListener('click', () => konuyuAc(card.getAttribute('data-open-topic'), 'Ders', 0));
+        });
+      } catch (err) {
+        showToast(err.message || 'Bağlantı hatası.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       MODÜL 5: İÇERİK TİPİ VE KONU EKRANI YÖNETİMİ
+       ========================================================================= */
+    function icerikTipiBilgisi(tip) {
+      if (tip === 'konu') return { ad: 'Konu Anlatımı', kisaltma: 'K', badgeClass: 'badge-konu', takipMetni: 'Bu konuyu ne kadar kavradın?' };
+      if (tip === 'etkinlik') return { ad: 'Etkinlik', kisaltma: 'E', badgeClass: 'badge-etk', takipMetni: 'Bu etkinlik sende nasıl?' };
+      return { ad: 'Soru', kisaltma: 'S', badgeClass: 'badge-primary', takipMetni: 'Bu soruda durumun?' };
+    }
+
+    function soruTipiniCoz(soru) {
+      const kodlar = soru.yontemKodlari || [];
+      if (kodlar.includes('TIP:konu')) return 'konu';
+      if (kodlar.includes('TIP:etkinlik')) return 'etkinlik';
+      return 'soru';
+    }
+
+    function yanPaneliCoz(soru) {
+      const tip = String(soru.yanPanelTipi || '').trim();
+      const veri = String(soru.yanPanelVeri || '').trim();
+      if (!tip || !veri) return null;
+
+      let tur = tip;
+      let gorunum = 'popup';
+      if (tip.includes('|')) {
+        const p = tip.split('|');
+        tur = p[0];
+        gorunum = p[1] || 'popup';
+      }
+      const baslikKod = (soru.yontemKodlari || []).find((k) => k.startsWith('BASLIK:'));
+      const ozelBaslik = baslikKod ? baslikKod.slice(7) : '';
+      const rozet = tur === 'etkinlik' ? 'Etkinlik' : (tur === 'geogebra' ? 'GeoGebra' : (tur === 'not' ? 'Not' : 'Animasyon'));
+      return { tur, gorunum, veri, rozet, baslik: ozelBaslik || (rozet + ' Penceresi') };
+    }
+
+    async function konuyuAc(konuKodu, sekme = 'Ders', baslangicIndex = 0) {
+      oynatmayiDurdur();
+      animasyonPenceresiniKapat();
+      ekraniGoster('view-topic');
+
+      APP.aktifSekme = sekme;
+      APP.tahtaDegisti = false;
+      APP.sidePanelVisible = false;
+      APP.aktifPaket = null;
+
+      $('topic-class-indicator').textContent = `Sınıf: ${APP.aktifSinif}`;
+      $('question-workspace').classList.add('hidden');
+      $('paket-workspace').classList.add('hidden');
+      $('topic-empty-state').classList.add('hidden');
+
+      try {
+        const res = await apiCagir('konuSorulariGetir', {
+          konuKodu,
+          sekme,
+          sinifKodu: APP.aktifSinif
+        });
+        if (!res.ok) {
+          showToast(res.hata || 'Konu açılamadı.', 'error');
+          ekraniGoster('view-home');
+          return;
+        }
+
+        APP.aktifKonu = res.konu;
+        APP.sorular = res.sorular || [];
+
+        $('topic-view-title').textContent = res.konu.baslik;
+        $('topic-view-sub').textContent = res.konu.kapsam || res.konu.konuKodu;
+
+        const ogretmenMi = APP.user.rol === 'OGRETMEN';
+        $('tab-btn-Ders').classList.toggle('hidden', !ogretmenMi && !res.konu.dersAcik);
+        $('tab-btn-Osym').classList.toggle('hidden', !ogretmenMi && !res.konu.osymAcik);
+        $('tab-btn-Odev').classList.toggle('hidden', !ogretmenMi && !res.konu.odevAcik);
+
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-tab') === sekme);
+        });
+
+        // ÖNCELİK 1: Tek Dosya HTML Paketi yüklüyse doğrudan paket çalışma alanını aç
+        if (res.htmlPaket && res.htmlPaket.varMi) {
+          await htmlPaketCalismaAlaniniAc(res.htmlPaket, baslangicIndex);
+          return;
+        }
+
+        // ÖNCELİK 2: Tekli içerik varsa klasik tahtayı aç
+        if (APP.sorular.length === 0) {
+          $('topic-empty-state').classList.remove('hidden');
+          $('current-item-type-badge').classList.add('hidden');
+          $('topic-empty-desc').textContent = ogretmenMi
+            ? 'Öğretmen Paneli > 3. Konu Paketi (HTML) Yükle sekmesinden bu konunun hazır .html dosyasını tek tıkla yükleyebilirsiniz.'
+            : 'Öğretmeniniz içerikleri eklediğinde burada görünecektir.';
+          return;
+        }
+
+        $('question-workspace').classList.remove('hidden');
+        const guvenliIdx = Math.max(0, Math.min(baslangicIndex, APP.sorular.length - 1));
+        await soruyuGoster(guvenliIdx);
+      } catch (err) {
+        showToast(err.message || 'Konu yüklenirken hata oluştu.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       MODÜL 6: ORTAK KALEM YARDIMCILARI
+       ========================================================================= */
+    function cizimIzinliMi() {
+      if (!APP.user) return false;
+      if (APP.tahtaModu === 'temiz') return true;
+      return APP.user.rol === 'OGRETMEN';
+    }
+
+    function aktifStrokeListesi() {
+      return APP.tahtaModu === 'temiz' ? APP.temizStrokes : APP.ogretmenStrokes;
+    }
+
+    function kalinlikPx(sizeKey, tool) {
+      const baz = sizeKey === 'ince' ? 2.2 : (sizeKey === 'kalin' ? 6.2 : 3.8);
+      if (tool === 'highlighter') return baz * 4.2;
+      if (tool === 'eraser') return baz * 5.0;
+      return baz;
+    }
+
+    function oynatmayiDurdur() {
+      APP.oynatiliyor = false;
+      clearInterval(APP.oynatmaTimer);
+      if ($('btn-replay-board')) $('btn-replay-board').textContent = '▶ Çözümü Oynat';
+      if ($('btn-p-replay')) $('btn-p-replay').textContent = '▶ Çözümü Oynat';
+    }
+
+    /* =========================================================================
+       MODÜL 7A: TEK DOSYA HTML KONU PAKETİ MOTORU + ŞEFFAF 7 SINIFLI TAHTA
+       ========================================================================= */
+    const pCanvas = $('paket-canvas');
+    const pCtx = pCanvas.getContext('2d');
+    let pCiziliyor = false;
+    let pAktifStroke = null;
+
+    function htmlPaketKartlariniCoz(htmlMetin) {
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlMetin, 'text/html');
+        const bolumler = Array.from(doc.querySelectorAll('[data-portal-kart]'));
+        if (bolumler.length === 0) {
+          return [{ id: 'SAYFA_1', tip: 'konu', baslik: 'Tam Sayfa İçerik' }];
+        }
+        return bolumler.map((el, idx) => ({
+          id: (el.getAttribute('data-portal-kart') || ('K' + (idx + 1))).trim(),
+          tip: (el.getAttribute('data-portal-tip') || 'soru').trim().toLowerCase(),
+          baslik: (el.getAttribute('data-portal-baslik') || ('Bölüm ' + (idx + 1))).trim()
+        }));
+      } catch {
+        return [{ id: 'SAYFA_1', tip: 'konu', baslik: 'Tam Sayfa İçerik' }];
+      }
+    }
+
+    function htmlPaketeKopruEkle(hamHtml, kartlar, ilkKartId) {
+      const cokluKart = kartlar.length > 1 || (kartlar[0] && kartlar[0].id !== 'SAYFA_1');
+      if (!cokluKart) return hamHtml;
+
+      const kopru = `<style id="portal-paket-bridge-style">
+  [data-portal-kart] { display: none !important; }
+  [data-portal-kart].portal-aktif-kart { display: block !important; }
+</style>
+<script>
+(function(){
+  function kartGoster(id){
+    var liste = document.querySelectorAll('[data-portal-kart]');
+    if (!liste.length) return;
+    var bulundu = false;
+    liste.forEach(function(el){
+      var eslesti = el.getAttribute('data-portal-kart') === id;
+      el.classList.toggle('portal-aktif-kart', eslesti);
+      if (eslesti) bulundu = true;
+    });
+    if (!bulundu) liste[0].classList.add('portal-aktif-kart');
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('message', function(e){
+    if (e.data && e.data.tip === 'KART_GOSTER') kartGoster(e.data.kartId);
+  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ kartGoster(${JSON.stringify(ilkKartId)}); });
+  } else {
+    kartGoster(${JSON.stringify(ilkKartId)});
+  }
+})();
+<\/script>`;
+
+      if (/<\/body>/i.test(hamHtml)) {
+        return hamHtml.replace(/<\/body>/i, kopru + '</body>');
+      }
+      return hamHtml + kopru;
+    }
+
+    function paketAktifSoruId() {
+      if (!APP.aktifPaket) return '';
+      const kart = APP.aktifPaket.kartlar[APP.aktifPaketKartIndex] || { id: 'SAYFA_1' };
+      return `${APP.aktifPaket.paketId}__${kart.id}`;
+    }
+
+    async function htmlPaketCalismaAlaniniAc(paketMeta, baslangicIndex = 0) {
+      APP.aktifPaket = Object.assign({}, paketMeta);
+      if (!Array.isArray(APP.aktifPaket.kartlar) || APP.aktifPaket.kartlar.length === 0) {
+        APP.aktifPaket.kartlar = [{ id: 'SAYFA_1', tip: 'konu', baslik: 'Tam Sayfa İçerik' }];
+      }
+      APP.aktifPaketKartIndex = Math.max(0, Math.min(baslangicIndex, APP.aktifPaket.kartlar.length - 1));
+      APP.tahtaModu = 'derste';
+      APP.paketEtkilesimModu = true;
+      APP.sonTemizlenenStrokes = null;
+      $('btn-p-undo-clear').classList.add('hidden');
+
+      $('paket-workspace').classList.remove('hidden');
+      $('paket-loading').classList.remove('hidden');
+
+      try {
+        const cacheKey = `${paketMeta.driveId}__${paketMeta.guncelleme}`;
+        let htmlIcerik = await LocalDB.get('packages', cacheKey);
+
+        if (!htmlIcerik) {
+          const res = await apiCagir('htmlPaketGetir', {
+            konuKodu: APP.aktifKonu.konuKodu,
+            sekme: APP.aktifSekme,
+            sinifKodu: APP.aktifSinif
+          });
+          if (!res.ok || !res.paketVar) {
+            showToast(res.hata || 'Konu paketi indirilemedi.', 'error');
+            return;
+          }
+          htmlIcerik = res.htmlIcerik;
+          await LocalDB.set('packages', cacheKey, htmlIcerik);
+        }
+
+        const ilkKart = APP.aktifPaket.kartlar[APP.aktifPaketKartIndex];
+        $('paket-iframe').srcdoc = htmlPaketeKopruEkle(htmlIcerik, APP.aktifPaket.kartlar, ilkKart.id);
+        await paketKartiniGoster(APP.aktifPaketKartIndex, false);
+      } catch (err) {
+        showToast('Konu paketi açılırken hata: ' + err.message, 'error');
+      } finally {
+        $('paket-loading').classList.add('hidden');
+      }
+    }
+
+    function paketNumaraCubuguCiz() {
+      const wrap = $('paket-pills');
+      const kartlar = (APP.aktifPaket && APP.aktifPaket.kartlar) || [];
+      const takipler = (APP.aktifPaket && APP.aktifPaket.takipler) || {};
+      const tahtalar = (APP.aktifPaket && APP.aktifPaket.tahtalar) || {};
+
+      wrap.innerHTML = kartlar.map((k, idx) => {
+        const fullId = `${APP.aktifPaket.paketId}__${k.id}`;
+        const durum = takipler[fullId] && takipler[fullId].durum ? ' status-' + takipler[fullId].durum : '';
+        const cizimIz = tahtalar[fullId] && tahtalar[fullId].cizimVar ? '<span class="anim-star" title="Kayıtlı sınıf tahtası var">✎</span>' : '';
+        return `<button class="q-pill type-${escapeHtml(k.tip || 'soru')} ${idx === APP.aktifPaketKartIndex ? 'active' : ''}${durum}" data-pk-idx="${idx}" title="${escapeHtml(k.baslik)}">${escapeHtml(k.id)}${cizimIz}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('[data-pk-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-pk-idx'));
+          if (i !== APP.aktifPaketKartIndex) paketKartiniGoster(i, true);
+        });
+      });
+
+      $('btn-paket-prev').disabled = APP.aktifPaketKartIndex <= 0;
+      $('btn-paket-next').disabled = APP.aktifPaketKartIndex >= kartlar.length - 1;
+    }
+
+    async function paketKartiniGoster(index, iframeMesajGonder = true) {
+      if (APP.tahtaDegisti && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste') {
+        const onay = await customConfirm('Bu bölümde yaptığınız tahta çizimi henüz kaydedilmedi. Kaydetmeden geçilsin mi?', 'Kaydedilmemiş Çizim');
+        if (!onay) return;
+      }
+
+      oynatmayiDurdur();
+      APP.aktifPaketKartIndex = index;
+      APP.tahtaDegisti = false;
+      APP.sonTemizlenenStrokes = null;
+      $('btn-p-undo-clear').classList.add('hidden');
+
+      const kart = APP.aktifPaket.kartlar[index];
+      const bilgi = icerikTipiBilgisi(kart.tip || 'soru');
+      const fullId = paketAktifSoruId();
+
+      SafeStorage.set(STORAGE_KEYS.LAST_VISIT + '_' + APP.user.kullaniciAdi, JSON.stringify({
+        konuKodu: APP.aktifKonu.konuKodu,
+        sekme: APP.aktifSekme,
+        soruNo: index + 1
+      }));
+
+      if (iframeMesajGonder && $('paket-iframe').contentWindow) {
+        $('paket-iframe').contentWindow.postMessage({ tip: 'KART_GOSTER', kartId: kart.id }, '*');
+      }
+
+      const tipBadge = $('current-item-type-badge');
+      tipBadge.textContent = `${bilgi.ad} • ${kart.id}`;
+      tipBadge.className = 'badge ' + bilgi.badgeClass;
+      $('paket-current-title').textContent = kart.baslik || kart.id;
+
+      const ogretmenMi = APP.user.rol === 'OGRETMEN';
+      $('paket-tracking-group').classList.toggle('hidden', ogretmenMi);
+      $('paket-tracking-label').textContent = bilgi.takipMetni;
+      if (!ogretmenMi) {
+        const mevcut = (APP.aktifPaket.takipler && APP.aktifPaket.takipler[fullId] && APP.aktifPaket.takipler[fullId].durum) || '';
+        document.querySelectorAll('.p-track-btn').forEach((b) => {
+          const st = b.getAttribute('data-pstatus');
+          b.className = 'track-btn p-track-btn' + (st === mevcut ? ' selected-' + st : '');
+        });
+      }
+
+      paketNumaraCubuguCiz();
+
+      APP.ogretmenStrokes = [];
+      APP.temizStrokes = [];
+      const localData = await LocalDB.get('boards', `${APP.user.kullaniciAdi}__${fullId}`);
+      if (localData && Array.isArray(localData.strokes)) {
+        APP.temizStrokes = localData.strokes;
+      }
+      try {
+        const res = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: fullId });
+        if (res.ok && res.cizimVar && res.cizimJson && Array.isArray(res.cizimJson.strokes)) {
+          APP.ogretmenStrokes = res.cizimJson.strokes;
+        }
+      } catch {}
+
+      paketTahtaModunuUygula();
+    }
+
+    function paketCanvasBoyutlandir() {
+      const stage = $('paket-stage');
+      if (!stage || $('paket-workspace').classList.contains('hidden')) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      pCanvas.width = Math.round(rect.width * dpr);
+      pCanvas.height = Math.round(rect.height * dpr);
+      pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paketTahtayiCiz();
+    }
+
+    function strokeListesiniCiz(ctx, w, h, liste, limitSayisi = null, refGenislik = 1080) {
+      ctx.clearRect(0, 0, w, h);
+      const son = limitSayisi !== null ? Math.min(limitSayisi, liste.length) : liste.length;
+
+      for (let i = 0; i < son; i++) {
+        const s = liste[i];
+        if (!s || !s.points || s.points.length === 0) continue;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = kalinlikPx(s.size || 'orta', s.tool || 'pen') * (w / refGenislik);
+
+        if (s.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+        } else if (s.tool === 'highlighter') {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 0.28;
+          ctx.strokeStyle = s.color || '#f59e0b';
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = s.color || '#18212f';
+          if (s.tool === 'dashed') ctx.setLineDash([10, 7]);
+        }
+
+        ctx.beginPath();
+        const p0 = s.points[0];
+        ctx.moveTo(p0[0] * w, p0[1] * h);
+        if (s.points.length === 1) {
+          ctx.lineTo(p0[0] * w + 0.5, p0[1] * h + 0.5);
+        } else {
+          for (let j = 1; j < s.points.length; j++) {
+            ctx.lineTo(s.points[j][0] * w, s.points[j][1] * h);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function paketTahtayiCiz(limitSayisi = null) {
+      const stage = $('paket-stage');
+      strokeListesiniCiz(pCtx, stage.clientWidth, stage.clientHeight, aktifStrokeListesi(), limitSayisi, 1080);
+    }
+
+    function paketTahtaModunuUygula() {
+      const ogretmenMi = APP.user && APP.user.rol === 'OGRETMEN';
+      const dersteModu = APP.tahtaModu === 'derste';
+      const cizimIzinli = cizimIzinliMi();
+
+      if (!cizimIzinli) APP.paketEtkilesimModu = true;
+      const kalemAktif = cizimIzinli && !APP.paketEtkilesimModu;
+
+      $('btn-p-mode-derste').classList.toggle('active', dersteModu);
+      $('btn-p-mode-temiz').classList.toggle('active', !dersteModu);
+      $('paket-interact-switcher').classList.toggle('hidden', !cizimIzinli);
+      $('btn-p-interact').classList.toggle('active', !kalemAktif);
+      $('btn-p-draw').classList.toggle('active', kalemAktif);
+      $('paket-draw-tools').classList.toggle('hidden', !kalemAktif);
+
+      pCanvas.classList.toggle('passthrough', !kalemAktif);
+      $('btn-p-save-class').classList.toggle('hidden', !(ogretmenMi && dersteModu));
+      $('btn-p-replay').classList.toggle('hidden', !dersteModu);
+
+      const banner = $('paket-status-banner');
+      if (!cizimIzinli) {
+        banner.textContent = 'Salt Okunur — Derste İşlenen (İçeriğe tıklayabilirsiniz)';
+      } else if (kalemAktif) {
+        banner.textContent = dersteModu ? `Kalem Aktif — ${APP.aktifSinif} Tahtası` : 'Kalem Aktif — Kendi Temiz Kopyan';
+      } else {
+        banner.textContent = 'Etkileşim Modu (Animasyon & İpucu Aktif)';
+      }
+
+      requestAnimationFrame(paketCanvasBoyutlandir);
+    }
+
+    function normalizeNokta(canvasEl, e) {
+      const rect = canvasEl.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      return [Number(x.toFixed(4)), Number(y.toFixed(4))];
+    }
+
+    pCanvas.addEventListener('pointerdown', (e) => {
+      if (!cizimIzinliMi() || APP.paketEtkilesimModu || APP.oynatiliyor) return;
+      e.preventDefault();
+      pCanvas.setPointerCapture(e.pointerId);
+      pCiziliyor = true;
+      const pt = normalizeNokta(pCanvas, e);
+      pAktifStroke = {
+        tool: APP.tool,
+        color: APP.color,
+        size: APP.strokeSizeKey,
+        points: (APP.tool === 'line' || APP.tool === 'dashed') ? [pt, pt] : [pt]
+      };
+      aktifStrokeListesi().push(pAktifStroke);
+      paketTahtayiCiz();
+    });
+
+    pCanvas.addEventListener('pointermove', (e) => {
+      if (!pCiziliyor || !pAktifStroke) return;
+      e.preventDefault();
+      const pt = normalizeNokta(pCanvas, e);
+      if (pAktifStroke.tool === 'line' || pAktifStroke.tool === 'dashed') {
+        pAktifStroke.points[1] = pt;
+        paketTahtayiCiz();
+      } else {
+        const son = pAktifStroke.points[pAktifStroke.points.length - 1];
+        if (!son || Math.hypot(pt[0] - son[0], pt[1] - son[1]) > 0.0022) {
+          pAktifStroke.points.push(pt);
+          paketTahtayiCiz();
+        }
+      }
+    });
+
+    async function pCizimiBitir() {
+      if (!pCiziliyor) return;
+      pCiziliyor = false;
+      pAktifStroke = null;
+      if (APP.tahtaModu === 'temiz') {
+        const fullId = paketAktifSoruId();
+        if (fullId) await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, { strokes: APP.temizStrokes, updatedAt: Date.now() });
+      } else {
+        APP.tahtaDegisti = true;
+      }
+    }
+    pCanvas.addEventListener('pointerup', pCizimiBitir);
+    pCanvas.addEventListener('pointercancel', pCizimiBitir);
+
+    /* =========================================================================
+       MODÜL 7B: KLASİK TEKLİ TAHTA & ANİMASYON PENCERESİ
+       ========================================================================= */
+    const canvas = $('board-canvas');
+    const ctx = canvas.getContext('2d');
+    let ciziliyor = false;
+    let aktifStroke = null;
+
+    function canvasBoyutlandir() {
+      const stage = $('board-stage');
+      if (!stage || $('question-workspace').classList.contains('hidden')) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tahtayiCiz();
+    }
+
+    function tahtayiCiz(limitSayisi = null) {
+      const stage = $('board-stage');
+      strokeListesiniCiz(ctx, stage.clientWidth, stage.clientHeight, aktifStrokeListesi(), limitSayisi, 960);
+    }
+
+    function tahtaModunuUygula() {
+      const ogretmenMi = APP.user && APP.user.rol === 'OGRETMEN';
+      const dersteModu = APP.tahtaModu === 'derste';
+      const cizimIzinli = cizimIzinliMi();
+
+      $('btn-mode-derste').classList.toggle('active', dersteModu);
+      $('btn-mode-temiz').classList.toggle('active', !dersteModu);
+      $('draw-tools').classList.toggle('hidden', !cizimIzinli);
+      canvas.classList.toggle('readonly', !cizimIzinli);
+      $('board-readonly-banner').classList.toggle('hidden', cizimIzinli);
+      $('btn-save-class-board').classList.toggle('hidden', !(ogretmenMi && dersteModu));
+      $('btn-replay-board').classList.toggle('hidden', !dersteModu);
+      requestAnimationFrame(canvasBoyutlandir);
+    }
+
+    function animasyonIceriginiOlustur(panelVeri) {
+      if (panelVeri.tur === 'not') {
+        const div = document.createElement('div');
+        div.className = 'side-anim-note';
+        div.textContent = panelVeri.veri;
+        return div;
+      }
+      const iframe = document.createElement('iframe');
+      iframe.className = 'side-anim-iframe';
+      if (panelVeri.tur === 'geogebra') {
+        iframe.src = panelVeri.veri;
+        iframe.setAttribute('allowfullscreen', 'true');
+      } else {
+        iframe.setAttribute('sandbox', 'allow-scripts');
+        iframe.srcdoc = panelVeri.veri;
+      }
+      return iframe;
+    }
+
+    function animasyonPenceresiniAc(panelVeri, onizlemeMi = false) {
+      if (!panelVeri) return;
+      APP.activeAnimPreview = panelVeri;
+      $('modal-anim-badge').textContent = panelVeri.rozet || 'Animasyon';
+      $('modal-anim-title').textContent = panelVeri.baslik || 'Etkileşimli Pencere';
+      $('btn-popup-to-side').classList.toggle('hidden', onizlemeMi);
+      const body = $('modal-anim-body');
+      body.innerHTML = '';
+      body.appendChild(animasyonIceriginiOlustur(panelVeri));
+      $('modal-anim').classList.remove('hidden');
+    }
+
+    function animasyonPenceresiniKapat() {
+      $('modal-anim').classList.add('hidden');
+      $('modal-anim-body').innerHTML = '';
+    }
+
+    function yanPaneliGuncelle(panelVeri) {
+      const splitWrap = $('stage-split-wrap');
+      const sidePanel = $('side-anim-panel');
+      const btnToggle = $('btn-toggle-side-anim');
+      const btnCorner = $('btn-open-anim-popup');
+
+      if (!panelVeri) {
+        splitWrap.classList.remove('has-side', 'equal-split');
+        sidePanel.classList.add('hidden');
+        btnToggle.classList.add('hidden');
+        btnCorner.classList.add('hidden');
+        $('side-anim-body').innerHTML = '';
+        return;
+      }
+
+      btnToggle.classList.remove('hidden');
+      btnToggle.textContent = `✦ ${panelVeri.rozet}`;
+      btnCorner.textContent = `✦ ${panelVeri.baslik}`;
+
+      if (APP.sidePanelVisible) {
+        splitWrap.classList.add('has-side');
+        splitWrap.classList.toggle('equal-split', APP.sidePanelEqual);
+        sidePanel.classList.remove('hidden');
+        btnCorner.classList.add('hidden');
+        $('side-anim-title').textContent = `✦ ${panelVeri.baslik}`;
+        const body = $('side-anim-body');
+        body.innerHTML = '';
+        body.appendChild(animasyonIceriginiOlustur(panelVeri));
+      } else {
+        splitWrap.classList.remove('has-side', 'equal-split');
+        sidePanel.classList.add('hidden');
+        btnCorner.classList.remove('hidden');
+      }
+      requestAnimationFrame(canvasBoyutlandir);
+    }
+
+    async function soruyuGoster(index) {
+      if (APP.tahtaDegisti && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste') {
+        const onay = await customConfirm('Bu sorudaki tahta çizimi kaydedilmedi. Kaydetmeden geçilsin mi?', 'Kaydedilmemiş Çizim');
+        if (!onay) return;
+      }
+
+      oynatmayiDurdur();
+      APP.aktifSoruIndex = index;
+      APP.tahtaDegisti = false;
+
+      const soru = APP.sorular[index];
+      const tip = soruTipiniCoz(soru);
+      const bilgi = icerikTipiBilgisi(tip);
+      const panelVeri = yanPaneliCoz(soru);
+
+      const tipBadge = $('current-item-type-badge');
+      tipBadge.textContent = `${bilgi.ad} #${index + 1}`;
+      tipBadge.className = 'badge ' + bilgi.badgeClass;
+
+      // Pills
+      const pills = $('question-pills');
+      pills.innerHTML = APP.sorular.map((s, i) => {
+        const t = soruTipiniCoz(s);
+        const b = icerikTipiBilgisi(t);
+        const st = s.takip && s.takip.durum ? ' status-' + s.takip.durum : '';
+        const star = yanPaneliCoz(s) ? '<span class="anim-star">✦</span>' : '';
+        return `<button class="q-pill type-${t} ${i === index ? 'active' : ''}${st}" data-q-idx="${i}">${b.kisaltma}${i + 1}${star}</button>`;
+      }).join('');
+      pills.querySelectorAll('[data-q-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => soruyuGoster(Number(btn.getAttribute('data-q-idx'))));
+      });
+
+      $('btn-prev-q').disabled = index <= 0;
+      $('btn-next-q').disabled = index >= APP.sorular.length - 1;
+
+      const textBox = $('question-text-box');
+      if (soru.metin && soru.metin.trim()) {
+        textBox.textContent = soru.metin;
+        textBox.classList.remove('hidden');
+      } else {
+        textBox.classList.add('hidden');
+      }
+
+      // Kapalı Drive görseli
+      const imgEl = $('question-image');
+      imgEl.classList.add('hidden');
+      imgEl.src = '';
+      if (soru.gorselDriveId) {
+        let dataUrl = await LocalDB.get('images', soru.gorselDriveId);
+        if (!dataUrl) {
+          try {
+            const gRes = await apiCagir('gorselGetir', { driveId: soru.gorselDriveId });
+            if (gRes.ok && gRes.dataUrl) {
+              dataUrl = gRes.dataUrl;
+              await LocalDB.set('images', soru.gorselDriveId, dataUrl);
+            }
+          } catch {}
+        }
+        if (dataUrl) {
+          imgEl.src = dataUrl;
+          imgEl.classList.remove('hidden');
+        }
+      }
+
+      // Cevap
+      const btnAns = $('btn-toggle-answer');
+      const ansBadge = $('answer-badge');
+      ansBadge.classList.add('hidden');
+      if (soru.cevap && soru.cevap.trim()) {
+        btnAns.classList.remove('hidden');
+        btnAns.textContent = 'Cevabı Göster';
+        ansBadge.textContent = 'Cevap: ' + soru.cevap;
+      } else {
+        btnAns.classList.add('hidden');
+      }
+
+      // Eksik takibi
+      const ogretmenMi = APP.user.rol === 'OGRETMEN';
+      $('tracking-group').classList.toggle('hidden', ogretmenMi);
+      $('tracking-label').textContent = bilgi.takipMetni;
+      if (!ogretmenMi) {
+        const mevcut = (soru.takip && soru.takip.durum) || '';
+        document.querySelectorAll('.track-btn:not(.p-track-btn)').forEach((b) => {
+          const st = b.getAttribute('data-status');
+          b.className = 'track-btn' + (st === mevcut ? ' selected-' + st : '');
+        });
+      }
+
+      // Yan panel
+      APP.sidePanelVisible = Boolean(panelVeri && panelVeri.gorunum === 'yan');
+      yanPaneliGuncelle(panelVeri);
+
+      // Tahta çizimlerini yükle
+      APP.ogretmenStrokes = [];
+      APP.temizStrokes = [];
+      const localData = await LocalDB.get('boards', `${APP.user.kullaniciAdi}__${soru.soruId}`);
+      if (localData && Array.isArray(localData.strokes)) APP.temizStrokes = localData.strokes;
+      try {
+        const tRes = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: soru.soruId });
+        if (tRes.ok && tRes.cizimVar && tRes.cizimJson && Array.isArray(tRes.cizimJson.strokes)) {
+          APP.ogretmenStrokes = tRes.cizimJson.strokes;
+        }
+      } catch {}
+
+      tahtaModunuUygula();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!cizimIzinliMi() || APP.oynatiliyor) return;
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      ciziliyor = true;
+      const pt = normalizeNokta(canvas, e);
+      aktifStroke = {
+        tool: APP.tool,
+        color: APP.color,
+        size: APP.strokeSizeKey,
+        points: (APP.tool === 'line' || APP.tool === 'dashed') ? [pt, pt] : [pt]
+      };
+      aktifStrokeListesi().push(aktifStroke);
+      tahtayiCiz();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!ciziliyor || !aktifStroke) return;
+      e.preventDefault();
+      const pt = normalizeNokta(canvas, e);
+      if (aktifStroke.tool === 'line' || aktifStroke.tool === 'dashed') {
+        aktifStroke.points[1] = pt;
+        tahtayiCiz();
+      } else {
+        const son = aktifStroke.points[aktifStroke.points.length - 1];
+        if (!son || Math.hypot(pt[0] - son[0], pt[1] - son[1]) > 0.0022) {
+          aktifStroke.points.push(pt);
+          tahtayiCiz();
+        }
+      }
+    });
+
+    async function cizimiBitir() {
+      if (!ciziliyor) return;
+      ciziliyor = false;
+      aktifStroke = null;
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      if (APP.tahtaModu === 'temiz' && soru) {
+        await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${soru.soruId}`, { strokes: APP.temizStrokes, updatedAt: Date.now() });
+      } else {
+        APP.tahtaDegisti = true;
+      }
+    }
+    canvas.addEventListener('pointerup', cizimiBitir);
+    canvas.addEventListener('pointercancel', cizimiBitir);
+
+    /* =========================================================================
+       MODÜL 8: ÖĞRETMEN PANELİ FONKSİYONLARI
+       ========================================================================= */
+    async function ogretmenPaneliniAc() {
+      ekraniGoster('view-teacher');
+      try {
+        const res = await apiCagir('anasayfaVerisi', { sinifKodu: APP.aktifSinif });
+        if (res.ok) {
+          if (res.tumSiniflar) APP.tumSiniflar = res.tumSiniflar;
+          APP.konular = res.konular || [];
+        }
+      } catch {}
+
+      const sinifOpts = APP.tumSiniflar.map((s) =>
+        `<option value="${escapeHtml(s.kod)}">${escapeHtml(s.kod)} — ${escapeHtml(s.gorunenAd)}</option>`
+      ).join('');
+
+      $('t-sinif-select').innerHTML = sinifOpts;
+      $('t-ogr-sinif').innerHTML = sinifOpts;
+      $('t-ogr-filter-sinif').innerHTML = '<option value="">Tüm Sınıflar</option>' + sinifOpts;
+      if (APP.aktifSinif) $('t-sinif-select').value = APP.aktifSinif;
+
+      const konuOpts = APP.konular.map((k) =>
+        `<option value="${escapeHtml(k.konuKodu)}">${escapeHtml(k.konuKodu)} — ${escapeHtml(k.baslik)}</option>`
+      ).join('');
+      $('t-soru-konu').innerHTML = konuOpts || '<option value="">Önce 2. sekmeden konu ekleyin</option>';
+
+      sinifFormunuDoldur();
+      konuListesiniCiz();
+      await ogretmenIcerikListesiniYukle();
+    }
+
+    function sinifFormunuDoldur() {
+      const kod = $('t-sinif-select').value;
+      const sinif = APP.tumSiniflar.find((s) => s.kod === kod);
+      if (!sinif) return;
+      $('t-sinif-ad').value = sinif.gorunenAd || '';
+      $('t-sinif-duyuru').value = sinif.duyuru || '';
+
+      const wrap = $('t-sinif-konular-checks');
+      if (APP.konular.length === 0) {
+        wrap.innerHTML = '<span style="font-size: 0.85rem; color: var(--text-muted);">Henüz konu oluşturulmadı.</span>';
+        return;
+      }
+      wrap.innerHTML = APP.konular.map((k) => {
+        const acik = (sinif.aktifKonular || []).includes(k.konuKodu);
+        return `<label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; font-weight: 600;">
+          <input type="checkbox" class="t-sinif-konu-cb" value="${escapeHtml(k.konuKodu)}" ${acik ? 'checked' : ''} />
+          ${escapeHtml(k.baslik)} (${escapeHtml(k.konuKodu)})
+        </label>`;
+      }).join('');
+    }
+
+    function konuListesiniCiz() {
+      const wrap = $('t-konu-list');
+      if (APP.konular.length === 0) {
+        wrap.innerHTML = '<span style="font-size: 0.86rem; color: var(--text-muted);">Henüz konu yok.</span>';
+        return;
+      }
+      wrap.innerHTML = APP.konular.map((k) =>
+        `<button type="button" class="btn btn-sm" data-edit-konu="${escapeHtml(k.konuKodu)}">${escapeHtml(k.konuKodu)} • ${escapeHtml(k.baslik)} (${escapeHtml(k.durum)})</button>`
+      ).join('');
+      wrap.querySelectorAll('[data-edit-konu]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const k = APP.konular.find((x) => x.konuKodu === b.getAttribute('data-edit-konu'));
+          if (!k) return;
+          $('t-konu-kod').value = k.konuKodu;
+          $('t-konu-baslik').value = k.baslik;
+          $('t-konu-kapsam').value = k.kapsam;
+          $('t-konu-durum').value = k.durum;
+          $('t-konu-ders').checked = k.dersAcik;
+          $('t-konu-osym').checked = k.osymAcik;
+          $('t-konu-odev').checked = k.odevAcik;
+          showToast('Konu düzenleme için yüklendi.');
+        });
+      });
+    }
+
+    async function ogretmenIcerikListesiniYukle() {
+      const listEl = $('t-existing-items-list');
+      const konuKodu = $('t-soru-konu').value;
+      const sekme = $('t-soru-sekme').value;
+      const pBaslik = $('t-paket-durum-baslik');
+      const pAlt = $('t-paket-durum-alt');
+      const btnAc = $('btn-t-paket-ac');
+      const btnSil = $('btn-t-paket-sil');
+
+      if (!konuKodu) {
+        pBaslik.textContent = 'Önce 2. sekmeden bir konu oluşturun.';
+        pAlt.textContent = '';
+        btnAc.classList.add('hidden');
+        btnSil.classList.add('hidden');
+        listEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.88rem;">Önce 2. sekmeden bir konu oluşturun.</div>';
+        return;
+      }
+
+      pBaslik.textContent = 'Yüklü paket kontrol ediliyor...';
+      pAlt.textContent = '';
+      try {
+        const res = await apiCagir('konuSorulariGetir', { konuKodu, sekme, sinifKodu: APP.aktifSinif });
+        if (!res.ok) {
+          pBaslik.textContent = res.hata || 'Bilgi alınamadı.';
+          return;
+        }
+
+        if (res.htmlPaket && res.htmlPaket.varMi) {
+          const kSayi = (res.htmlPaket.kartlar || []).length;
+          pBaslik.innerHTML = `<span class="badge badge-success">Yüklü Paket</span> ${escapeHtml(res.htmlPaket.dosyaAdi)}`;
+          pAlt.textContent = `${kSayi} bölüm/kart algılandı • Son güncelleme: ${res.htmlPaket.guncelleme || '—'}`;
+          btnAc.classList.remove('hidden');
+          btnSil.classList.remove('hidden');
+        } else {
+          pBaslik.textContent = 'Bu konu ve sekmede henüz HTML paketi yüklü değil.';
+          pAlt.textContent = 'Aşağıdan hazır .html dosyasını sürükleyip tek tıkla yayınlayabilirsiniz.';
+          btnAc.classList.add('hidden');
+          btnSil.classList.add('hidden');
+        }
+
+        const liste = res.sorular || [];
+        APP.teacherItemsCache = liste;
+        if (liste.length === 0) {
+          listEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.86rem;">Tekli eklenmiş soru yok.</div>';
+          return;
+        }
+        listEl.innerHTML = liste.map((s) => `
+          <div class="student-row">
+            <div>
+              <strong>#${s.sira}</strong> ${escapeHtml((s.metin || s.soruId).slice(0, 75))}
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" data-del-item="${escapeHtml(s.soruId)}">Sil</button>
+          </div>
+        `).join('');
+        listEl.querySelectorAll('[data-del-item]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const onay = await customConfirm('Bu tekli içerik silinsin mi?', 'Sil');
+            if (!onay) return;
+            const dRes = await apiCagir('ogretmenSoruSil', { soruId: b.getAttribute('data-del-item') });
+            if (dRes.ok) {
+              showToast('Silindi.', 'success');
+              await ogretmenIcerikListesiniYukle();
+            }
+          });
+        });
+      } catch (err) {
+        pBaslik.textContent = 'Kontrol edilemedi: ' + err.message;
+      }
+    }
+
+    async function ogrenciListesiniYukle() {
+      const sinifKodu = $('t-ogr-filter-sinif').value;
+      const list = $('t-student-list');
+      list.innerHTML = '<div style="color: var(--text-muted);">Yükleniyor...</div>';
+      try {
+        const res = await apiCagir('ogretmenOgrenciListele', { sinifKodu });
+        if (!res.ok) {
+          list.innerHTML = `<div class="alert alert-error">${escapeHtml(res.hata)}</div>`;
+          return;
+        }
+        if (!res.ogrenciler || res.ogrenciler.length === 0) {
+          list.innerHTML = '<div style="color: var(--text-muted); font-size: 0.88rem;">Kayıtlı öğrenci bulunamadı.</div>';
+          return;
+        }
+        list.innerHTML = res.ogrenciler.map((o) => `
+          <div class="student-row">
+            <div>
+              <div style="font-weight: 700;">${escapeHtml(o.adSoyad)} <span class="badge badge-muted">${escapeHtml(o.sinif)}</span></div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">@${escapeHtml(o.kullaniciAdi)} ${o.ilkGirisBekliyor ? '• İlk giriş bekliyor' : ''} ${o.kilitliMi ? '• KİLİTLİ' : ''}</div>
+            </div>
+            <button type="button" class="btn btn-sm" data-reset-pw="${escapeHtml(o.kullaniciAdi)}">Şifre Sıfırla</button>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-reset-pw]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const kAdi = b.getAttribute('data-reset-pw');
+            const onay = await customConfirm(`"${kAdi}" kullanıcısının şifresi sıfırlanıp yeni geçici şifre üretilsin mi?`, 'Şifre Sıfırla');
+            if (!onay) return;
+            const r = await apiCagir('ogretmenSifreSifirla', { kullaniciAdi: kAdi });
+            if (r.ok) {
+              $('t-new-pw-output').classList.remove('hidden');
+              $('t-new-pw-list').textContent = `${r.adSoyad} (${r.sinif})\nKullanıcı: ${r.kullaniciAdi} | Yeni Geçici Şifre: ${r.geciciSifre}`;
+              showToast('Yeni geçici şifre sol kutuda gösterildi.', 'success');
+              await ogrenciListesiniYukle();
+            } else {
+              showToast(r.hata || 'Sıfırlanamadı.', 'error');
+            }
+          });
+        });
+      } catch (err) {
+        list.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function gorselWebpCevir(blobOrFile) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1400;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/webp', 0.86));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blobOrFile);
+      });
+    }
+
+    /* =========================================================================
+       MODÜL 9: OLAY BAĞLANTILARI
+       ========================================================================= */
+    // Kurulum & Giriş
+    $('btn-test-save-api').addEventListener('click', async () => {
+      const url = $('setup-api-url').value.trim();
+      const box = $('setup-alert');
+      if (!url || !url.startsWith('https://')) {
+        box.textContent = 'Lütfen geçerli bir https:// Web Uygulaması adresi girin.';
+        box.className = 'alert alert-error';
+        return;
+      }
+      box.textContent = 'Bağlantı test ediliyor...';
+      box.className = 'alert alert-info';
+      try {
+        const res = await apiCagir('ping', {}, url);
+        if (res.ok) {
+          APP.apiUrl = url;
+          SafeStorage.set(STORAGE_KEYS.API_URL, url);
+          box.classList.add('hidden');
+          showToast('Google API bağlantısı doğrulandı!', 'success');
+          ekraniGoster('view-login');
+        } else {
+          box.textContent = res.hata || 'Bağlantı başarısız.';
+          box.className = 'alert alert-error';
+        }
+      } catch (err) {
+        box.textContent = err.message;
+        box.className = 'alert alert-error';
+      }
+    });
+
+    $('btn-change-api').addEventListener('click', () => {
+      $('setup-api-url').value = APP.apiUrl || '';
+      ekraniGoster('view-setup');
+    });
+
+    $('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btn-login-submit');
+      const alertBox = $('login-alert');
+      alertBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Kontrol ediliyor...';
+      try {
+        const res = await apiCagir('giris', {
+          kullaniciAdi: $('login-username').value.trim(),
+          sifre: $('login-password').value
+        });
+        if (!res.ok) {
+          alertBox.textContent = res.hata || 'Giriş başarısız.';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+        APP.token = res.token;
+        APP.user = res.kullanici;
+        SafeStorage.set(STORAGE_KEYS.TOKEN, res.token);
+        $('login-password').value = '';
+
+        if (APP.user.ilkGiris) {
+          ekraniGoster('view-force-pw');
+        } else {
+          await anasayfayiYukle();
+        }
+      } catch (err) {
+        alertBox.textContent = err.message || 'Bağlantı hatası.';
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Giriş Yap';
+      }
+    });
+
+    $('form-force-pw').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const p1 = $('force-pw-new').value;
+      const p2 = $('force-pw-confirm').value;
+      const box = $('force-pw-alert');
+      if (p1 !== p2) {
+        box.textContent = 'Şifreler birbiriyle eşleşmiyor.';
+        box.classList.remove('hidden');
+        return;
+      }
+      box.classList.add('hidden');
+      try {
+        const res = await apiCagir('sifreDegistir', { yeniSifre: p1 });
+        if (!res.ok) {
+          box.textContent = res.hata || 'Şifre güncellenemedi.';
+          box.classList.remove('hidden');
+          return;
+        }
+        APP.user.ilkGiris = false;
+        showToast('Şifreniz belirlendi! Hoş geldiniz.', 'success');
+        await anasayfayiYukle();
+      } catch (err) {
+        box.textContent = err.message;
+        box.classList.remove('hidden');
+      }
+    });
+
+    // Üst çubuk olayları
+    $('btn-brand-home').addEventListener('click', () => anasayfayiYukle());
+    $('btn-back-home').addEventListener('click', () => anasayfayiYukle());
+    $('btn-teacher-back').addEventListener('click', () => anasayfayiYukle());
+    $('btn-teacher-panel').addEventListener('click', ogretmenPaneliniAc);
+
+    $('header-class-select').addEventListener('change', async (e) => {
+      APP.aktifSinif = e.target.value;
+      if (!$('view-topic').classList.contains('hidden') && APP.aktifKonu) {
+        await konuyuAc(APP.aktifKonu.konuKodu, APP.aktifSekme, APP.aktifPaket ? APP.aktifPaketKartIndex : APP.aktifSoruIndex);
+      } else {
+        await anasayfayiYukle(APP.aktifSinif);
+      }
+    });
+
+    $('btn-theme-toggle').addEventListener('click', () => {
+      const dark = document.body.classList.toggle('dark-theme');
+      SafeStorage.set(STORAGE_KEYS.THEME, dark ? 'dark' : 'light');
+      temayiUygula();
+    });
+
+    $('btn-board-mode').addEventListener('click', () => {
+      const on = document.body.classList.toggle('board-mode');
+      SafeStorage.set(STORAGE_KEYS.BOARD_MODE, on ? 'on' : 'off');
+      temayiUygula();
+    });
+
+    $('btn-logout').addEventListener('click', async () => {
+      try { await apiCagir('cikis'); } catch {}
+      oturumuTemizle();
+      ekraniGoster('view-login');
+    });
+
+    // Şifre değiştirme modalı
+    $('btn-open-pw-modal').addEventListener('click', () => {
+      $('pw-old').value = '';
+      $('pw-new').value = '';
+      $('modal-pw-alert').classList.add('hidden');
+      $('modal-pw').classList.remove('hidden');
+    });
+    $('btn-close-pw-modal').addEventListener('click', () => $('modal-pw').classList.add('hidden'));
+    $('form-change-pw').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await apiCagir('sifreDegistir', { eskiSifre: $('pw-old').value, yeniSifre: $('pw-new').value });
+      if (!res.ok) {
+        $('modal-pw-alert').textContent = res.hata || 'Hata oluştu.';
+        $('modal-pw-alert').classList.remove('hidden');
+        return;
+      }
+      $('modal-pw').classList.add('hidden');
+      showToast('Şifreniz güncellendi.', 'success');
+    });
+
+    // 3 Başlık sekmeleri
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!APP.aktifKonu) return;
+        konuyuAc(APP.aktifKonu.konuKodu, btn.getAttribute('data-tab'), 0);
+      });
+    });
+
+    // Paket çalışma alanı olayları
+    $('btn-paket-prev').addEventListener('click', () => {
+      if (APP.aktifPaket && APP.aktifPaketKartIndex > 0) paketKartiniGoster(APP.aktifPaketKartIndex - 1, true);
+    });
+    $('btn-paket-next').addEventListener('click', () => {
+      if (APP.aktifPaket && APP.aktifPaketKartIndex < APP.aktifPaket.kartlar.length - 1) paketKartiniGoster(APP.aktifPaketKartIndex + 1, true);
+    });
+    $('btn-p-mode-derste').addEventListener('click', () => {
+      oynatmayiDurdur();
+      APP.tahtaModu = 'derste';
+      paketTahtaModunuUygula();
+    });
+    $('btn-p-mode-temiz').addEventListener('click', () => {
+      oynatmayiDurdur();
+      APP.tahtaModu = 'temiz';
+      APP.paketEtkilesimModu = false;
+      paketTahtaModunuUygula();
+    });
+    $('btn-p-interact').addEventListener('click', () => { APP.paketEtkilesimModu = true; paketTahtaModunuUygula(); });
+    $('btn-p-draw').addEventListener('click', () => { if (!cizimIzinliMi()) return; APP.paketEtkilesimModu = false; paketTahtaModunuUygula(); });
+
+    document.querySelectorAll('[data-ptool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        APP.tool = btn.getAttribute('data-ptool');
+        document.querySelectorAll('[data-ptool]').forEach((b) => b.classList.toggle('btn-active-toggle', b === btn));
+      });
+    });
+    document.querySelectorAll('.p-color-dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        APP.color = dot.getAttribute('data-pcolor');
+        document.querySelectorAll('.p-color-dot').forEach((d) => d.classList.toggle('active', d === dot));
+        if (APP.tool === 'eraser') $('ptool-pen').click();
+      });
+    });
+    $('select-p-stroke-size').addEventListener('change', (e) => { APP.strokeSizeKey = e.target.value; });
+
+    $('btn-p-undo').addEventListener('click', async () => {
+      if (!cizimIzinliMi() || APP.paketEtkilesimModu) return;
+      const liste = aktifStrokeListesi();
+      if (liste.length === 0) return;
+      liste.pop();
+      paketTahtayiCiz();
+      if (APP.tahtaModu === 'temiz') {
+        const fullId = paketAktifSoruId();
+        if (fullId) await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, { strokes: APP.temizStrokes, updatedAt: Date.now() });
+      } else {
+        APP.tahtaDegisti = true;
+      }
+    });
+
+    $('btn-p-clear').addEventListener('click', async () => {
+      if (!cizimIzinliMi() || APP.paketEtkilesimModu) return;
+      const mevcut = aktifStrokeListesi();
+      if (mevcut.length === 0) return;
+      const onay = await customConfirm('Bu bölümdeki çizimler temizlensin mi?', 'Tahtayı Temizle');
+      if (!onay) return;
+      APP.sonTemizlenenStrokes = mevcut.slice();
+      $('btn-p-undo-clear').classList.remove('hidden');
+      if (APP.tahtaModu === 'temiz') {
+        APP.temizStrokes = [];
+        const fullId = paketAktifSoruId();
+        if (fullId) await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, { strokes: [], updatedAt: Date.now() });
+      } else {
+        APP.ogretmenStrokes = [];
+        APP.tahtaDegisti = true;
+      }
+      paketTahtayiCiz();
+    });
+
+    $('btn-p-undo-clear').addEventListener('click', async () => {
+      if (!APP.sonTemizlenenStrokes) return;
+      if (APP.tahtaModu === 'temiz') {
+        APP.temizStrokes = APP.sonTemizlenenStrokes;
+        const fullId = paketAktifSoruId();
+        if (fullId) await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, { strokes: APP.temizStrokes, updatedAt: Date.now() });
+      } else {
+        APP.ogretmenStrokes = APP.sonTemizlenenStrokes;
+        APP.tahtaDegisti = true;
+      }
+      APP.sonTemizlenenStrokes = null;
+      $('btn-p-undo-clear').classList.add('hidden');
+      paketTahtayiCiz();
+    });
+
+    $('btn-p-replay').addEventListener('click', () => {
+      if (APP.oynatiliyor) { oynatmayiDurdur(); paketTahtayiCiz(); return; }
+      const toplam = APP.ogretmenStrokes.length;
+      if (toplam === 0) { showToast('Bu sınıfta bu bölüm için henüz kayıtlı bir tahta çizimi yok.'); return; }
+      APP.oynatiliyor = true;
+      $('btn-p-replay').textContent = '■ Durdur';
+      let adim = 0;
+      paketTahtayiCiz(0);
+      APP.oynatmaTimer = setInterval(() => {
+        adim++;
+        paketTahtayiCiz(adim);
+        if (adim >= toplam) oynatmayiDurdur();
+      }, 280);
+    });
+
+    $('btn-p-save-class').addEventListener('click', async () => {
+      const fullId = paketAktifSoruId();
+      if (!fullId) return;
+      const btn = $('btn-p-save-class');
+      btn.disabled = true;
+      btn.textContent = 'Kaydediliyor...';
+      try {
+        const res = await apiCagir('ogretmenTahtaKaydet', {
+          sinifKodu: APP.aktifSinif,
+          soruId: fullId,
+          cizimJson: { strokes: APP.ogretmenStrokes },
+          kartAcikMi: false
+        });
+        if (res.ok) {
+          APP.tahtaDegisti = false;
+          APP.aktifPaket.tahtalar = APP.aktifPaket.tahtalar || {};
+          APP.aktifPaket.tahtalar[fullId] = { cizimVar: APP.ogretmenStrokes.length > 0 };
+          paketNumaraCubuguCiz();
+          showToast(res.mesaj || `${APP.aktifSinif} tahtası kaydedildi.`, 'success');
+        } else {
+          showToast(res.hata || 'Kaydedilemedi.', 'error');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Bu Sınıfı Kaydet';
+      }
+    });
+
+    document.querySelectorAll('.p-track-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const fullId = paketAktifSoruId();
+        if (!fullId || !APP.aktifKonu) return;
+        const durum = btn.getAttribute('data-pstatus');
+        try {
+          const res = await apiCagir('eksikDurumKaydet', { konuKodu: APP.aktifKonu.konuKodu, soruId: fullId, durum });
+          if (res.ok) {
+            APP.aktifPaket.takipler = APP.aktifPaket.takipler || {};
+            APP.aktifPaket.takipler[fullId] = { durum };
+            document.querySelectorAll('.p-track-btn').forEach((b) => {
+              const st = b.getAttribute('data-pstatus');
+              b.className = 'track-btn p-track-btn' + (st === durum ? ' selected-' + st : '');
+            });
+            paketNumaraCubuguCiz();
+            showToast('Durumun kaydedildi.', 'success');
+          }
+        } catch { showToast('Kaydedilemedi.', 'error'); }
+      });
+    });
+
+    // Klasik tekli tahta olayları
+    $('btn-prev-q').addEventListener('click', () => { if (APP.aktifSoruIndex > 0) soruyuGoster(APP.aktifSoruIndex - 1); });
+    $('btn-next-q').addEventListener('click', () => { if (APP.aktifSoruIndex < APP.sorular.length - 1) soruyuGoster(APP.aktifSoruIndex + 1); });
+    $('btn-mode-derste').addEventListener('click', () => { oynatmayiDurdur(); APP.tahtaModu = 'derste'; tahtaModunuUygula(); });
+    $('btn-mode-temiz').addEventListener('click', () => { oynatmayiDurdur(); APP.tahtaModu = 'temiz'; tahtaModunuUygula(); });
+    document.querySelectorAll('[data-tool]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        APP.tool = btn.getAttribute('data-tool');
+        document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('btn-active-toggle', b === btn));
+      });
+    });
+    document.querySelectorAll('.color-dot:not(.p-color-dot)').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        APP.color = dot.getAttribute('data-color');
+        document.querySelectorAll('.color-dot:not(.p-color-dot)').forEach((d) => d.classList.toggle('active', d === dot));
+        if (APP.tool === 'eraser') $('tool-pen').click();
+      });
+    });
+    $('select-stroke-size').addEventListener('change', (e) => { APP.strokeSizeKey = e.target.value; });
+    $('btn-undo').addEventListener('click', async () => {
+      if (!cizimIzinliMi()) return;
+      const liste = aktifStrokeListesi();
+      if (liste.length === 0) return;
+      liste.pop();
+      tahtayiCiz();
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      if (APP.tahtaModu === 'temiz' && soru) {
+        await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${soru.soruId}`, { strokes: APP.temizStrokes, updatedAt: Date.now() });
+      } else { APP.tahtaDegisti = true; }
+    });
+    $('btn-clear').addEventListener('click', async () => {
+      if (!cizimIzinliMi()) return;
+      const onay = await customConfirm('Tahtadaki çizimler temizlensin mi?', 'Tahtayı Temizle');
+      if (!onay) return;
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      if (APP.tahtaModu === 'temiz' && soru) {
+        APP.temizStrokes = [];
+        await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${soru.soruId}`, { strokes: [], updatedAt: Date.now() });
+      } else { APP.ogretmenStrokes = []; APP.tahtaDegisti = true; }
+      tahtayiCiz();
+    });
+    $('btn-replay-board').addEventListener('click', () => {
+      if (APP.oynatiliyor) { oynatmayiDurdur(); tahtayiCiz(); return; }
+      const toplam = APP.ogretmenStrokes.length;
+      if (toplam === 0) { showToast('Bu soruda kayıtlı sınıf çizimi yok.'); return; }
+      APP.oynatiliyor = true;
+      $('btn-replay-board').textContent = '■ Durdur';
+      let adim = 0;
+      tahtayiCiz(0);
+      APP.oynatmaTimer = setInterval(() => {
+        adim++;
+        tahtayiCiz(adim);
+        if (adim >= toplam) oynatmayiDurdur();
+      }, 280);
+    });
+    $('btn-save-class-board').addEventListener('click', async () => {
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      if (!soru) return;
+      const res = await apiCagir('ogretmenTahtaKaydet', {
+        sinifKodu: APP.aktifSinif,
+        soruId: soru.soruId,
+        cizimJson: { strokes: APP.ogretmenStrokes },
+        kartAcikMi: false
+      });
+      if (res.ok) {
+        APP.tahtaDegisti = false;
+        showToast(res.mesaj || 'Kaydedildi.', 'success');
+      } else {
+        showToast(res.hata || 'Kaydedilemedi.', 'error');
+      }
+    });
+    $('btn-toggle-answer').addEventListener('click', () => {
+      const gizli = $('answer-badge').classList.toggle('hidden');
+      $('btn-toggle-answer').textContent = gizli ? 'Cevabı Göster' : 'Cevabı Gizle';
+    });
+    document.querySelectorAll('.track-btn:not(.p-track-btn)').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const soru = APP.sorular[APP.aktifSoruIndex];
+        if (!soru || !APP.aktifKonu) return;
+        const durum = btn.getAttribute('data-status');
+        const res = await apiCagir('eksikDurumKaydet', { konuKodu: APP.aktifKonu.konuKodu, soruId: soru.soruId, durum });
+        if (res.ok) {
+          soru.takip = { durum };
+          document.querySelectorAll('.track-btn:not(.p-track-btn)').forEach((b) => {
+            const st = b.getAttribute('data-status');
+            b.className = 'track-btn' + (st === durum ? ' selected-' + st : '');
+          });
+          showToast('Durumun kaydedildi.', 'success');
+        }
+      });
+    });
+
+    // Yan panel & animasyon penceresi düğmeleri
+    $('btn-open-anim-popup').addEventListener('click', () => {
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      if (soru) animasyonPenceresiniAc(yanPaneliCoz(soru), false);
+    });
+    $('btn-toggle-side-anim').addEventListener('click', () => {
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      if (!soru) return;
+      APP.sidePanelVisible = !APP.sidePanelVisible;
+      yanPaneliGuncelle(yanPaneliCoz(soru));
+    });
+    $('btn-side-to-popup').addEventListener('click', () => {
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      if (!soru) return;
+      APP.sidePanelVisible = false;
+      const pv = yanPaneliCoz(soru);
+      yanPaneliGuncelle(pv);
+      animasyonPenceresiniAc(pv, false);
+    });
+    $('btn-popup-to-side').addEventListener('click', () => {
+      animasyonPenceresiniKapat();
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      if (!soru) return;
+      APP.sidePanelVisible = true;
+      yanPaneliGuncelle(yanPaneliCoz(soru));
+    });
+    $('btn-side-balance').addEventListener('click', () => {
+      APP.sidePanelEqual = !APP.sidePanelEqual;
+      $('stage-split-wrap').classList.toggle('equal-split', APP.sidePanelEqual);
+      requestAnimationFrame(canvasBoyutlandir);
+    });
+    $('btn-side-close').addEventListener('click', () => {
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      APP.sidePanelVisible = false;
+      yanPaneliGuncelle(soru ? yanPaneliCoz(soru) : null);
+    });
+    $('btn-close-anim-modal').addEventListener('click', animasyonPenceresiniKapat);
+    $('modal-anim').addEventListener('click', (e) => { if (e.target === $('modal-anim')) animasyonPenceresiniKapat(); });
+
+    // Hata/Eksik bildirim modalı
+    const bildirimAc = () => { $('report-note').value = ''; $('modal-report').classList.remove('hidden'); };
+    $('btn-open-report').addEventListener('click', bildirimAc);
+    $('btn-p-open-report').addEventListener('click', bildirimAc);
+    $('btn-close-report').addEventListener('click', () => $('modal-report').classList.add('hidden'));
+    $('form-report').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const paketAktif = !$('paket-workspace').classList.contains('hidden') && APP.aktifPaket;
+      const soru = APP.sorular[APP.aktifSoruIndex];
+      const hedefId = paketAktif ? paketAktifSoruId() : (soru ? soru.soruId : '');
+      try {
+        const res = await apiCagir('bildirimGonder', { tip: 'Hata', soruId: hedefId, not: $('report-note').value.trim() });
+        if (res.ok) {
+          $('modal-report').classList.add('hidden');
+          showToast('Bildiriminiz öğretmene iletildi.', 'success');
+        }
+      } catch { showToast('Gönderilemedi.', 'error'); }
+    });
+
+    // Öğretmen Paneli sekme geçişleri
+    document.querySelectorAll('[data-ttab]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const hedef = btn.getAttribute('data-ttab');
+        document.querySelectorAll('[data-ttab]').forEach((b) => b.classList.toggle('btn-active-toggle', b === btn));
+        ['sinif', 'konu', 'soru', 'ogrenci'].forEach((t) => $('ttab-' + t).classList.toggle('hidden', t !== hedef));
+        if (hedef === 'soru') await ogretmenIcerikListesiniYukle();
+        if (hedef === 'ogrenci') await ogrenciListesiniYukle();
+      });
+    });
+
+    $('t-sinif-select').addEventListener('change', sinifFormunuDoldur);
+    $('btn-t-save-sinif').addEventListener('click', async () => {
+      const sinifKodu = $('t-sinif-select').value;
+      const aktifKonular = Array.from(document.querySelectorAll('.t-sinif-konu-cb:checked')).map((cb) => cb.value);
+      const res = await apiCagir('ogretmenSinifGuncelle', {
+        sinifKodu,
+        gorunenAd: $('t-sinif-ad').value.trim(),
+        duyuru: $('t-sinif-duyuru').value.trim(),
+        aktifKonular
+      });
+      if (res.ok) {
+        showToast('Sınıf bilgileri güncellendi.', 'success');
+        const idx = APP.tumSiniflar.findIndex((s) => s.kod === sinifKodu);
+        if (idx !== -1) {
+          APP.tumSiniflar[idx].gorunenAd = $('t-sinif-ad').value.trim();
+          APP.tumSiniflar[idx].duyuru = $('t-sinif-duyuru').value.trim();
+          APP.tumSiniflar[idx].aktifKonular = aktifKonular;
+        }
+      } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
+    });
+
+    $('btn-t-save-konu').addEventListener('click', async () => {
+      const res = await apiCagir('ogretmenKonuKaydet', {
+        konuKodu: $('t-konu-kod').value.trim(),
+        baslik: $('t-konu-baslik').value.trim(),
+        kapsam: $('t-konu-kapsam').value.trim(),
+        durum: $('t-konu-durum').value,
+        dersAcik: $('t-konu-ders').checked,
+        osymAcik: $('t-konu-osym').checked,
+        odevAcik: $('t-konu-odev').checked
+      });
+      if (res.ok) {
+        showToast('Konu kaydedildi!', 'success');
+        await ogretmenPaneliniAc();
+      } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
+    });
+
+    // Tek Dosya HTML Konu Paketi Yükleme
+    $('t-soru-konu').addEventListener('change', ogretmenIcerikListesiniYukle);
+    $('t-soru-sekme').addEventListener('change', ogretmenIcerikListesiniYukle);
+
+    function seciliPaketiHazirla(dosyaAdi, htmlIcerik) {
+      const kartlar = htmlPaketKartlariniCoz(htmlIcerik);
+      APP.pendingPaket = { dosyaAdi, htmlIcerik, kartlar };
+      const kb = (new Blob([htmlIcerik]).size / 1024).toFixed(1);
+      const ozet = kartlar.map((k) => `${k.id} (${k.baslik})`).join(', ');
+      const box = $('t-paket-secilen-bilgi');
+      box.textContent = `Hazır: ${dosyaAdi} (${kb} KB) — ${kartlar.length} bölüm algılandı: ${ozet}`;
+      box.classList.remove('hidden');
+      $('btn-t-paket-upload').disabled = false;
+      $('btn-t-paket-preview').classList.remove('hidden');
+    }
+
+    function paketDosyasiniOku(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        seciliPaketiHazirla(file.name, String(reader.result || ''));
+        showToast(`${file.name} okundu. Yayınlamak için mavi düğmeye basın.`, 'success');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    const paketDrop = $('t-paket-dropzone');
+    paketDrop.addEventListener('click', () => $('t-paket-file').click());
+    $('t-paket-file').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) paketDosyasiniOku(e.target.files[0]);
+      e.target.value = '';
+    });
+    paketDrop.addEventListener('dragover', (e) => { e.preventDefault(); paketDrop.classList.add('dragover'); });
+    paketDrop.addEventListener('dragleave', () => paketDrop.classList.remove('dragover'));
+    paketDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      paketDrop.classList.remove('dragover');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) paketDosyasiniOku(file);
+    });
+
+    $('btn-t-paket-preview').addEventListener('click', () => {
+      if (!APP.pendingPaket) return;
+      const ilk = APP.pendingPaket.kartlar[0] ? APP.pendingPaket.kartlar[0].id : 'SAYFA_1';
+      const hazirHtml = htmlPaketeKopruEkle(APP.pendingPaket.htmlIcerik, APP.pendingPaket.kartlar, ilk);
+      animasyonPenceresiniAc({ tur: 'animasyon', gorunum: 'popup', veri: hazirHtml, rozet: 'HTML Paketi', baslik: APP.pendingPaket.dosyaAdi }, true);
+    });
+
+    $('btn-t-paket-upload').addEventListener('click', async () => {
+      const konuKodu = $('t-soru-konu').value;
+      const sekme = $('t-soru-sekme').value;
+      if (!konuKodu || !APP.pendingPaket) { showToast('Önce konu ve HTML dosyası seçin.', 'error'); return; }
+      const btn = $('btn-t-paket-upload');
+      btn.disabled = true;
+      btn.textContent = "Kapalı Drive'a Yükleniyor...";
+      try {
+        const res = await apiCagir('ogretmenHtmlPaketKaydet', {
+          konuKodu,
+          sekme,
+          dosyaAdi: APP.pendingPaket.dosyaAdi,
+          htmlIcerik: APP.pendingPaket.htmlIcerik,
+          kartlar: APP.pendingPaket.kartlar
+        });
+        if (res.ok) {
+          showToast(res.mesaj || 'HTML paketi kaydedildi!', 'success');
+          APP.pendingPaket = null;
+          $('t-paket-secilen-bilgi').classList.add('hidden');
+          $('btn-t-paket-preview').classList.add('hidden');
+          await ogretmenIcerikListesiniYukle();
+        } else { showToast(res.hata || 'Yüklenemedi.', 'error'); }
+      } catch (err) { showToast(err.message, 'error'); }
+      finally {
+        btn.textContent = 'Seçili HTML Paketini Kaydet ve Yayınla';
+        btn.disabled = !APP.pendingPaket;
+      }
+    });
+
+    $('btn-t-paket-ac').addEventListener('click', () => {
+      const konuKodu = $('t-soru-konu').value;
+      const sekme = $('t-soru-sekme').value;
+      if (konuKodu) konuyuAc(konuKodu, sekme, 0);
+    });
+
+    $('btn-t-paket-sil').addEventListener('click', async () => {
+      const konuKodu = $('t-soru-konu').value;
+      const sekme = $('t-soru-sekme').value;
+      const onay = await customConfirm('Bu konu ve sekmedeki HTML paketi kaldırılsın mı?', 'Paketi Kaldır');
+      if (!onay) return;
+      const res = await apiCagir('ogretmenHtmlPaketSil', { konuKodu, sekme });
+      if (res.ok) { showToast('Paket kaldırıldı.', 'success'); await ogretmenIcerikListesiniYukle(); }
+    });
+
+    $('btn-t-paket-sample').addEventListener('click', () => {
+      const ornekFoy = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+  body{margin:0;padding:20px 24px;font-family:system-ui,-apple-system,sans-serif;background:#ffffff;color:#18212f;line-height:1.55;}
+  .grid2{display:grid;grid-template-columns:1.1fr 0.9fr;gap:18px;align-items:start;}
+  @media(max-width:800px){.grid2{grid-template-columns:1fr;}}
+  .kutu{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:16px;}
+  .etiket{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:8px;}
+  .e-konu{background:#e0e7ff;color:#3730a3;}
+  .e-etk{background:#ccfbf1;color:#0f766e;}
+  .e-soru{background:#dbeafe;color:#1d4ed8;}
+  .btn{padding:8px 14px;border-radius:9px;border:1px solid #7c3aed;background:#ede9fe;color:#6d28d9;font-weight:700;cursor:pointer;font-size:13px;}
+  .btn:hover{background:#7c3aed;color:#fff;}
+  .ipucu-panel{margin-top:10px;padding:12px;border-radius:10px;background:#fef3c7;border:1px solid #f59e0b;display:none;}
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;}
+  .modal-card{background:#fff;border-radius:14px;padding:18px;max-width:460px;width:100%;box-shadow:0 20px 45px rgba(0,0,0,.25);}
+  .cozum-alani{min-height:240px;border:1.5px dashed #cbd5e1;border-radius:12px;padding:12px;color:#94a3b8;font-size:13px;background-image:radial-gradient(#cbd5e1 1px,transparent 1px);background-size:20px 20px;}
+</style>
+</head>
+<body>
+  <section data-portal-kart="K1" data-portal-tip="konu" data-portal-baslik="Merkez ve Çevre Açı">
+    <span class="etiket e-konu">KONU ANLATIMI</span>
+    <h2 style="margin:0 0 12px;">Merkez Açı ve Çevre Açı İlişkisi</h2>
+    <div class="grid2">
+      <div class="kutu">
+        <p style="margin-top:0;"><strong>1. Merkez Açı:</strong> Köşesi çemberin merkezinde olan açıdır. Ölçüsü gördüğü yayın ölçüsüne <strong>eşittir</strong>.</p>
+        <p><strong>2. Çevre Açı:</strong> Köşesi çember üzerinde olan açıdır. Ölçüsü gördüğü yayın ölçüsünün <strong>yarısına eşittir</strong>.</p>
+        <p style="margin-bottom:0;color:#1d4ed8;font-weight:700;">Sonuç: Aynı yayı gören merkez açı, çevre açının 2 katıdır.</p>
+      </div>
+      <div class="kutu" style="text-align:center;">
+        <div style="font-weight:800;color:#4338ca;margin-bottom:6px;">Canlı Animasyon — Sürgüyü Kaydır</div>
+        <svg viewBox="0 0 300 230" style="width:100%;max-width:300px;background:#fff;border-radius:10px;border:1px solid #e2e8f0;">
+          <circle cx="150" cy="115" r="84" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+          <path id="yay" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+          <line id="r1" x1="150" y1="115" stroke="#1d4ed8" stroke-width="2"/>
+          <line id="r2" x1="150" y1="115" stroke="#1d4ed8" stroke-width="2"/>
+          <line id="k1" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/>
+          <line id="k2" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/>
+          <circle cx="150" cy="115" r="4" fill="#1d4ed8"/>
+          <text id="tm" x="136" y="148" font-size="13" font-weight="800" fill="#1d4ed8"></text>
+          <text id="tc" x="136" y="58" font-size="13" font-weight="800" fill="#059669"></text>
+        </svg>
+        <input id="sl" type="range" min="40" max="160" value="100" style="width:90%;margin-top:8px;">
+      </div>
+    </div>
+  </section>
+
+  <section data-portal-kart="E1" data-portal-tip="etkinlik" data-portal-baslik="Hızlı Kavram Kontrolü">
+    <span class="etiket e-etk">ETKİNLİK</span>
+    <h2 style="margin:0 0 12px;">Doğru mu, Yanlış mı? (Tıkla Modunda İşaretle)</h2>
+    <div id="etk-wrap" style="display:flex;flex-direction:column;gap:10px;max-width:680px;"></div>
+  </section>
+
+  <section data-portal-kart="S1" data-portal-tip="soru" data-portal-baslik="Örnek Soru 1">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <div><span class="etiket e-soru">SORU 1</span> <strong style="font-size:17px;">Çemberde Açı Uygulaması</strong></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="var el=document.getElementById('ipucu1');el.style.display=el.style.display==='block'?'none':'block';">💡 İpucunu Aç</button>
+        <button class="btn" onclick="document.getElementById('animModal').style.display='flex';">✦ Görsel Yardım Penceresi</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="kutu">
+        <p style="margin-top:0;font-weight:600;">O merkezli çemberde m(AOB) = 110° olduğuna göre, aynı AB yayını gören ACB çevre açısının ölçüsü kaç derecedir?</p>
+        <div id="ipucu1" class="ipucu-panel"><strong>İpucu:</strong> Önce AB yayının ölçüsünü merkez açıdan bulun, sonra çevre açı için ikiye bölün.</div>
+        <div style="margin-top:12px;">
+          <button class="btn" style="border-color:#047857;background:#d1fae5;color:#047857;" onclick="document.getElementById('cvp1').style.display='inline-block';">Cevabı Göster</button>
+          <span id="cvp1" style="display:none;margin-left:8px;font-weight:800;color:#047857;">55°</span>
+        </div>
+      </div>
+      <div class="cozum-alani">Çözüm Alanı — Üstten "✏️ Kalemle Yaz" düğmesine basıp bu boşluğa doğrudan yazabilirsiniz.</div>
+    </div>
+  </section>
+
+  <div id="animModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none';">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="color:#6d28d9;">✦ Görsel Hatırlatma</strong>
+        <button class="btn" onclick="document.getElementById('animModal').style.display='none';">Kapat</button>
+      </div>
+      <p style="font-size:14px;">Merkez açı <strong>110°</strong> ise gördüğü AB yayı da <strong>110°</strong> olur. Çevre açı bu yayın yarısıdır: <strong>110° / 2 = 55°</strong>.</p>
+    </div>
+  </div>
+
+<script>
+const cx=150,cy=115,r=84,sl=document.getElementById('sl');
+function ciz(){
+  const d=+sl.value, rad=d*Math.PI/180, a1=Math.PI/2-rad/2, a2=Math.PI/2+rad/2;
+  const ax=cx+r*Math.cos(a1),ay=cy+r*Math.sin(a1),bx=cx+r*Math.cos(a2),by=cy+r*Math.sin(a2),px=cx,py=cy-r;
+  document.getElementById('r1').setAttribute('x2',ax);document.getElementById('r1').setAttribute('y2',ay);
+  document.getElementById('r2').setAttribute('x2',bx);document.getElementById('r2').setAttribute('y2',by);
+  document.getElementById('k1').setAttribute('x1',px);document.getElementById('k1').setAttribute('y1',py);document.getElementById('k1').setAttribute('x2',ax);document.getElementById('k1').setAttribute('y2',ay);
+  document.getElementById('k2').setAttribute('x1',px);document.getElementById('k2').setAttribute('y1',py);document.getElementById('k2').setAttribute('x2',bx);document.getElementById('k2').setAttribute('y2',by);
+  document.getElementById('yay').setAttribute('d','M '+ax+' '+ay+' A '+r+' '+r+' 0 0 1 '+bx+' '+by);
+  document.getElementById('tm').textContent=d+'°';document.getElementById('tc').textContent=(d/2)+'°';
+}
+sl.addEventListener('input',ciz);ciz();
+
+const maddeler=[
+  {m:'Çapı gören çevre açı her zaman 90° dir.', d:true},
+  {m:'Aynı yayı gören çevre açı, merkez açının 2 katıdır.', d:false}
+];
+const ew=document.getElementById('etk-wrap');
+maddeler.forEach((x,i)=>{
+  const div=document.createElement('div');
+  div.className='kutu';
+  div.innerHTML='<div style="font-weight:700;margin-bottom:8px;">'+(i+1)+') '+x.m+'</div>'+
+    '<button class="btn" style="margin-right:6px;" onclick="cevapla('+i+',true)">Doğru</button>'+
+    '<button class="btn" onclick="cevapla('+i+',false)">Yanlış</button>'+
+    '<span id="ef'+i+'" style="margin-left:10px;font-weight:700;font-size:13px;"></span>';
+  ew.appendChild(div);
+});
+window.cevapla=function(i,sec){
+  const ok=sec===maddeler[i].d;
+  const el=document.getElementById('ef'+i);
+  el.style.color=ok?'#047857':'#b91c1c';
+  el.textContent=ok?'✓ Doğru!':'✗ Tekrar düşün.';
+};
+<\/script>
+</body>
+</html>`;
+      seciliPaketiHazirla('Ornek_Cemberde_Acilar_Foy.html', ornekFoy);
+      showToast('Örnek föy paketi hazırlandı! Şimdi "Kaydet ve Yayınla"ya basabilirsiniz.', 'success');
+    });
+
+    // İsteğe bağlı tekli ekleme aracı olayları
+    $('btn-toggle-single-form').addEventListener('click', () => {
+      const gizli = $('t-single-item-wrapper').classList.toggle('hidden');
+      $('btn-toggle-single-form').textContent = gizli
+        ? '▸ İsteğe Bağlı: Tek Tek Soru / Görsel Ekleme Aracını Göster'
+        : '▾ Tek Tek Soru / Görsel Ekleme Aracını Gizle';
+    });
+    $('t-yan-tur').addEventListener('change', () => {
+      $('t-yan-veri-wrap').classList.toggle('hidden', !$('t-yan-tur').value);
+    });
+    $('btn-t-load-html-file').addEventListener('click', () => $('t-html-file-input').click());
+    $('t-html-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => { $('t-yan-veri').value = String(r.result || ''); showToast(file.name + ' yüklendi.', 'success'); };
+      r.readAsText(file, 'UTF-8');
+    });
+    $('btn-t-preview-anim').addEventListener('click', () => {
+      const tur = $('t-yan-tur').value;
+      const veri = $('t-yan-veri').value.trim();
+      if (!tur || !veri) { showToast('Önce içerik ekleyin.', 'error'); return; }
+      animasyonPenceresiniAc({ tur, gorunum: 'popup', veri, rozet: 'Önizleme', baslik: $('t-yan-baslik').value.trim() || 'Canlı Önizleme' }, true);
+    });
+
+    const pasteZone = $('t-paste-zone');
+    pasteZone.addEventListener('click', () => $('t-soru-file').click());
+    $('t-soru-file').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      APP.pendingImageDataUrl = await gorselWebpCevir(f);
+      $('t-soru-preview').src = APP.pendingImageDataUrl;
+      $('t-soru-preview').classList.remove('hidden');
+      $('btn-t-clear-img').classList.remove('hidden');
+    });
+    pasteZone.addEventListener('paste', async (e) => {
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          APP.pendingImageDataUrl = await gorselWebpCevir(item.getAsFile());
+          $('t-soru-preview').src = APP.pendingImageDataUrl;
+          $('t-soru-preview').classList.remove('hidden');
+          $('btn-t-clear-img').classList.remove('hidden');
+          showToast('Görsel yapıştırıldı.', 'success');
+          break;
+        }
+      }
+    });
+    $('btn-t-clear-img').addEventListener('click', () => {
+      APP.pendingImageDataUrl = '';
+      $('t-soru-preview').classList.add('hidden');
+      $('btn-t-clear-img').classList.add('hidden');
+    });
+    $('btn-t-refresh-items').addEventListener('click', ogretmenIcerikListesiniYukle);
+
+    $('btn-t-save-question').addEventListener('click', async () => {
+      const konuKodu = $('t-soru-konu').value;
+      if (!konuKodu) { showToast('Önce bir konu seçin.', 'error'); return; }
+      const yontemler = ['TIP:' + $('t-soru-tip').value];
+      if ($('t-yan-baslik').value.trim()) yontemler.push('BASLIK:' + $('t-yan-baslik').value.trim());
+      const yanTur = $('t-yan-tur').value;
+      const yanPanelTipi = yanTur ? `${yanTur}|${$('t-yan-gorunum').value}` : '';
+
+      const res = await apiCagir('ogretmenSoruKaydet', {
+        soruId: $('t-soru-id').value || undefined,
+        konuKodu,
+        sekme: $('t-soru-sekme').value,
+        sira: Number($('t-soru-sira').value) || 1,
+        metin: $('t-soru-metin').value.trim(),
+        cevap: $('t-soru-cevap').value.trim(),
+        gorselBase64: APP.pendingImageDataUrl || '',
+        yontemKodlari: yontemler,
+        yanPanelTipi,
+        yanPanelVeri: yanTur ? $('t-yan-veri').value.trim() : ''
+      });
+      if (res.ok) {
+        showToast('Tekli içerik kaydedildi.', 'success');
+        $('t-soru-id').value = '';
+        $('t-soru-metin').value = '';
+        $('t-soru-cevap').value = '';
+        $('t-yan-veri').value = '';
+        $('btn-t-clear-img').click();
+        await ogretmenIcerikListesiniYukle();
+      } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
+    });
+
+    // Toplu öğrenci ekleme
+    $('btn-t-add-students').addEventListener('click', async () => {
+      const sinif = $('t-ogr-sinif').value;
+      const satirlar = $('t-ogr-bulk').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      const ogrenciler = satirlar.map((s) => {
+        const p = s.split(',');
+        return { kullaniciAdi: (p[0] || '').trim(), adSoyad: (p.slice(1).join(',') || '').trim(), sinif };
+      });
+      if (ogrenciler.length === 0) { showToast('En az bir satır girin.', 'error'); return; }
+
+      const res = await apiCagir('ogretmenOgrenciEkleToplu', { ogrenciler });
+      if (!res.ok) { showToast(res.hata || 'Eklenemedi.', 'error'); return; }
+
+      if (res.eklenenler && res.eklenenler.length > 0) {
+        $('t-new-pw-output').classList.remove('hidden');
+        $('t-new-pw-list').textContent = res.eklenenler.map((o) =>
+          `${o.adSoyad} (${o.sinif}) — Kullanıcı: ${o.kullaniciAdi} | Geçici Şifre: ${o.geciciSifre}`
+        ).join('\n');
+        $('t-ogr-bulk').value = '';
+        showToast(`${res.eklenenler.length} öğrenci eklendi!`, 'success');
+        await ogrenciListesiniYukle();
+      } else {
+        showToast('Hiç yeni öğrenci eklenemedi (kullanıcı adları zaten kayıtlı olabilir).', 'error');
+      }
+    });
+    $('btn-t-refresh-students').addEventListener('click', ogrenciListesiniYukle);
+    $('t-ogr-filter-sinif').addEventListener('change', ogrenciListesiniYukle);
+    $('btn-print-pw-strip').addEventListener('click', () => window.print());
+
+    // Klavye kısayolları (← / → / Ctrl+Z)
+    document.addEventListener('keydown', (e) => {
+      if ($('view-topic').classList.contains('hidden')) return;
+      if (!$('modal-anim').classList.contains('hidden')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      const paketAktif = !$('paket-workspace').classList.contains('hidden') && APP.aktifPaket;
+      if (paketAktif) {
+        if (e.key === 'ArrowLeft' && APP.aktifPaketKartIndex > 0) paketKartiniGoster(APP.aktifPaketKartIndex - 1, true);
+        else if (e.key === 'ArrowRight' && APP.aktifPaketKartIndex < APP.aktifPaket.kartlar.length - 1) paketKartiniGoster(APP.aktifPaketKartIndex + 1, true);
+        else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('btn-p-undo').click(); }
+        return;
+      }
+
+      if (e.key === 'ArrowLeft' && APP.aktifSoruIndex > 0) soruyuGoster(APP.aktifSoruIndex - 1);
+      else if (e.key === 'ArrowRight' && APP.aktifSoruIndex < APP.sorular.length - 1) soruyuGoster(APP.aktifSoruIndex + 1);
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('btn-undo').click(); }
+    });
+
+    // Pencere yeniden boyutlandırma
+    window.addEventListener('resize', () => {
+      canvasBoyutlandir();
+      paketCanvasBoyutlandir();
+    });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => canvasBoyutlandir()).observe($('board-stage'));
+      new ResizeObserver(() => paketCanvasBoyutlandir()).observe($('paket-stage'));
+    }
+
+    // Başlat
+    baslat();
+  </script>
+</body>
+</html>
