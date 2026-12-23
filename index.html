@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ökkeş Boyraz — Matematik &amp; Geometri Çalışma Alanı</title>
   <style>
+/* === PARCA:01 BASLANGIC === */
     /* =========================================================================
        TASARIM DEĞİŞKENLERİ — AÇIK KÂĞIT/DEFTER TEMASI (VARSAYILAN) & GECE MODU
        ========================================================================= */
@@ -44,6 +45,7 @@
       --radius-sm: 9px;
       --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 16px 38px rgba(15, 23, 42, 0.22);
       --font-scale: 1;
     }
 
@@ -204,15 +206,17 @@
 
     .btn:hover:not(:disabled) { background: var(--bg-subtle); }
     .btn:active:not(:disabled) { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+    .btn-xs { padding: 4px 8px; font-size: 0.78rem; }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); border-color: var(--success); color: #ffffff; }
     .btn-success:hover:not(:disabled) { filter: brightness(0.92); }
     .btn-danger { background: var(--danger); border-color: var(--danger); color: #ffffff; }
     .btn-danger:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #ffffff; }
     .btn-anim { background: var(--anim-soft); border-color: var(--anim-accent); color: var(--anim-accent); }
     .btn-anim:hover:not(:disabled) { background: var(--anim-accent); color: #ffffff; }
     .btn-ghost { border-color: transparent; background: transparent; }
@@ -242,6 +246,21 @@
     .badge-anim { background: var(--anim-soft); color: var(--anim-accent); }
     .badge-konu { background: var(--konu-soft); color: var(--konu-accent); }
     .badge-etk { background: var(--etk-soft); color: var(--etk-accent); }
+
+    .notif-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+    }
 
     .field {
       display: flex;
@@ -488,11 +507,108 @@
       box-shadow: 0 0 0 1px var(--border-strong);
       cursor: pointer;
       padding: 0;
+      flex-shrink: 0;
     }
 
     .color-dot.active {
       box-shadow: 0 0 0 2.5px var(--primary);
       transform: scale(1.12);
+    }
+
+    /* =========================================================================
+       TAŞINABİLİR AKILLI TAHTA KALEM ÇUBUĞU (#draw-toolbar)
+       ========================================================================= */
+    #draw-toolbar {
+      position: fixed;
+      z-index: 55;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-width: calc(100vw - 16px);
+      user-select: none;
+    }
+
+    body.dark-theme #draw-toolbar {
+      background: rgba(30, 41, 59, 0.96);
+    }
+
+    #draw-toolbar.dragging {
+      opacity: 0.92;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.34);
+    }
+
+    .dtb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dtb-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: grab;
+      touch-action: none;
+      letter-spacing: 0.2px;
+    }
+
+    .dtb-drag-handle:active {
+      cursor: grabbing;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .dtb-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dtb-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border-strong);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    #draw-toolbar.collapsed {
+      padding: 6px 10px;
+      border-radius: 999px;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    #draw-toolbar.collapsed .dtb-collapsible {
+      display: none !important;
+    }
+
+    #draw-toolbar.collapsed .dtb-header {
+      flex-wrap: nowrap;
+    }
+
+    .btn-keep-active {
+      background: var(--warning-soft) !important;
+      border-color: var(--warning) !important;
+      color: var(--warning) !important;
     }
 
     /* =========================================================================
@@ -564,7 +680,7 @@
     }
 
     /* =========================================================================
-       KLASİK TEKLİ TAHTA & 2 BÖLMELİ SAHNE (İSTEĞE BAĞLI GERİYE UYUMLULUK)
+       KLASİK TEKLİ TAHTA & 2 BÖLMELİ SAHNE (GERİYE UYUMLULUK)
        ========================================================================= */
     .stage-split-wrap {
       display: grid;
@@ -723,7 +839,7 @@
     .track-btn.selected-Takildim { background: var(--danger); border-color: var(--danger); color: #ffffff; }
 
     /* =========================================================================
-       ÖĞRETMEN PANELİ & SÜRÜKLE-BIRAK PAKET ALANI
+       ÖĞRETMEN PANELİ, EKSİK TAKİP RAPORU & BİLDİRİM KUTUSU
        ========================================================================= */
     .teacher-tabs {
       display: flex;
@@ -790,6 +906,100 @@
       flex-wrap: wrap;
     }
 
+    .report-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .report-kpi {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .report-kpi-val {
+      font-size: 1.5rem;
+      font-weight: 900;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    .hotspot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .hotspot-card {
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      border-left: 4px solid var(--danger);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hotspot-card.warn-only {
+      border-left-color: var(--warning);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    .clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .clean-table th, .clean-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .clean-table th {
+      background: var(--bg-subtle);
+      font-weight: 800;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .clean-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .notif-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--danger);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--bg-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .notif-card.resolved {
+      border-left-color: var(--success);
+      background: var(--bg-subtle);
+      opacity: 0.86;
+    }
+
     /* =========================================================================
        MODALLAR VE TOAST BİLDİRİMLERİ
        ========================================================================= */
@@ -846,13 +1056,142 @@
     .toast.success { background: var(--success); }
     .toast.error { background: var(--danger); }
 
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; color: #000000 !important; }
+    /* =========================================================================
+       KESİLEBİLİR A4 ŞİFRE ŞERİDİ YAZDIRMA ALANI (@media print)
+       ========================================================================= */
+    #print-pw-area {
+      display: none;
     }
+
+    .pw-strip-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+        min-height: auto !important;
+      }
+
+      body > *:not(#print-pw-area) {
+        display: none !important;
+      }
+
+      #print-pw-area {
+        display: block !important;
+        width: 100% !important;
+      }
+
+      .print-sheet-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1.5px solid #1e293b;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+        font-size: 9.5pt;
+        color: #334155;
+      }
+
+      .pw-strip-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8mm 6mm;
+      }
+
+      .pw-strip-card {
+        border: 1.5px dashed #334155;
+        border-radius: 6px;
+        padding: 9px 11px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        position: relative;
+        background: #ffffff;
+      }
+
+      .pw-strip-cut {
+        position: absolute;
+        top: -9px;
+        right: 10px;
+        background: #ffffff;
+        padding: 0 4px;
+        font-size: 9pt;
+        color: #475569;
+      }
+
+      .pw-strip-brand {
+        font-size: 8.5pt;
+        font-weight: 800;
+        color: #1e3a8a;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 4px;
+        margin-bottom: 6px;
+      }
+
+      .pw-strip-student {
+        font-size: 11pt;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 4px;
+      }
+
+      .pw-strip-url {
+        font-size: 8.5pt;
+        font-family: ui-monospace, Consolas, monospace;
+        color: #1d4ed8;
+        word-break: break-all;
+        margin-bottom: 6px;
+      }
+
+      .pw-strip-creds {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        padding: 6px 8px;
+        margin-bottom: 6px;
+      }
+
+      .pw-strip-label {
+        font-size: 7.5pt;
+        color: #475569;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .pw-strip-value {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 10.5pt;
+        font-weight: 800;
+        color: #000000;
+      }
+
+      .pw-strip-note {
+        font-size: 8pt;
+        color: #334155;
+        font-style: italic;
+      }
+    }
+/* === PARCA:01 SON === */
   </style>
 </head>
 <body>
+<!-- === PARCA:02 BASLANGIC === -->
   <!-- =========================================================================
        ÜST ÇUBUK (OTURUM AÇILINCA GÖRÜNÜR)
        ========================================================================= -->
@@ -869,7 +1208,9 @@
       <span id="header-user-badge" class="badge badge-primary"></span>
 
       <select id="header-class-select" class="select-input compact hidden" title="Sınıf Değiştir (7 Sınıf)"></select>
-      <button id="btn-teacher-panel" class="btn btn-primary btn-sm hidden">Öğretmen Paneli</button>
+      <button id="btn-teacher-panel" class="btn btn-primary btn-sm hidden">
+        Öğretmen Paneli <span id="header-notif-badge" class="notif-pill hidden">0</span>
+      </button>
 
       <button id="btn-board-mode" class="btn btn-sm" title="Akıllı Tahta İçin Yazı ve Düğmeleri Büyüt">Tahta Modu</button>
       <button id="btn-theme-toggle" class="btn btn-sm" title="Açık / Gece Teması">Gece Modu</button>
@@ -881,13 +1222,13 @@
   <!-- =========================================================================
        EKRAN 1: İLK BAĞLANTI (GOOGLE APPS SCRIPT URL TANIMLAMA)
        ========================================================================= -->
-  <section id="view-setup" class="auth-shell hidden">
+  <section id="view-setup" class="auth-shell hidden no-print">
     <div class="auth-card">
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
         <div class="brand-mark">ÖB</div>
         <div>
           <h2 style="font-size: 1.15rem;">1. Adım: Google API Adresini Bağla</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted);">Faz 1'de kopyaladığınız Web Uygulaması bağlantısını bir kez yapıştırın.</p>
+          <p style="font-size: 0.84rem; color: var(--text-muted);">Web Uygulaması bağlantısını bir kez yapıştırın.</p>
         </div>
       </div>
 
@@ -900,7 +1241,7 @@
 
       <button id="btn-test-save-api" class="btn btn-primary" style="width: 100%; padding: 11px;">Bağlantıyı Test Et ve Kaydet</button>
       <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 12px;">
-        İpucu: GitHub'da yayınlamadan önce bu adresi kodun içindeki <code>VARSAYILAN_API_URL</code> satırına da yapıştırabilirsiniz; böylece öğrenciler hiç adres girmeden doğrudan giriş ekranını görür.
+        İpucu: Canlı yayında bu adres <code>VARSAYILAN_API_URL</code> sabitine gömülüdür; öğrenciler doğrudan giriş ekranını görür.
       </p>
     </div>
   </section>
@@ -908,7 +1249,7 @@
   <!-- =========================================================================
        EKRAN 2: KAPALI GİRİŞ EKRANI
        ========================================================================= -->
-  <section id="view-login" class="auth-shell hidden">
+  <section id="view-login" class="auth-shell hidden no-print">
     <div class="auth-card">
       <div style="text-align: center; margin-bottom: 18px;">
         <div class="brand-mark" style="margin: 0 auto 10px; width: 46px; height: 46px; font-size: 1.25rem;">ÖB</div>
@@ -939,7 +1280,7 @@
   <!-- =========================================================================
        EKRAN 3: ZORUNLU İLK ŞİFRE DEĞİŞİMİ
        ========================================================================= -->
-  <section id="view-force-pw" class="auth-shell hidden">
+  <section id="view-force-pw" class="auth-shell hidden no-print">
     <div class="auth-card">
       <h2 style="font-size: 1.18rem; margin-bottom: 6px;">İlk Giriş — Kendi Şifreni Belirle</h2>
       <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
@@ -965,7 +1306,7 @@
   <!-- =========================================================================
        EKRAN 4: OTOMATİK SINIF ANA SAYFASI
        ========================================================================= -->
-  <section id="view-home" class="container hidden">
+  <section id="view-home" class="container hidden no-print">
     <div class="announcement-bar">
       <div>
         <div style="font-weight: 800; font-size: 1.05rem;" id="home-class-title">Sınıf Yükleniyor...</div>
@@ -1000,7 +1341,7 @@
   <!-- =========================================================================
        EKRAN 5: KONU ÇALIŞMA EKRANI (3 BAŞLIK + HTML PAKET + TAHTA)
        ========================================================================= -->
-  <section id="view-topic" class="container hidden">
+  <section id="view-topic" class="container hidden no-print">
     <div class="topic-topbar">
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <button id="btn-back-home" class="btn btn-sm">← Konular</button>
@@ -1046,35 +1387,10 @@
 
           <div class="mode-switcher" id="paket-interact-switcher">
             <button class="mode-btn active" id="btn-p-interact" title="Animasyonları, ipuçlarını ve etkinlikleri kullan">👆 Tıkla / Etkileş</button>
-            <button class="mode-btn" id="btn-p-draw" title="Sayfanın üzerine kalemle çöz">✏️ Kalemle Yaz</button>
+            <button class="mode-btn" id="btn-p-draw" title="Sayfanın üzerine taşınabilir kalemle çöz">✏️ Kalemle Yaz</button>
           </div>
-        </div>
 
-        <div class="draw-tools hidden" id="paket-draw-tools">
-          <button class="btn btn-sm btn-active-toggle" data-ptool="pen" id="ptool-pen">Kalem</button>
-          <button class="btn btn-sm" data-ptool="highlighter" id="ptool-highlighter">Fosfor</button>
-          <button class="btn btn-sm" data-ptool="line" id="ptool-line" title="Düz çizgi">╱ Düz</button>
-          <button class="btn btn-sm" data-ptool="dashed" id="ptool-dashed" title="Yardımcı kesikli çizgi">┄ Kesikli</button>
-          <button class="btn btn-sm" data-ptool="eraser" id="ptool-eraser">Silgi</button>
-
-          <span style="width: 1px; height: 22px; background: var(--border); margin: 0 2px;"></span>
-
-          <button class="color-dot p-color-dot active" data-pcolor="#18212f" style="background: #18212f;" title="Siyah"></button>
-          <button class="color-dot p-color-dot" data-pcolor="#dc2626" style="background: #dc2626;" title="Kırmızı"></button>
-          <button class="color-dot p-color-dot" data-pcolor="#1d4ed8" style="background: #1d4ed8;" title="Mavi"></button>
-          <button class="color-dot p-color-dot" data-pcolor="#059669" style="background: #059669;" title="Yeşil"></button>
-          <button class="color-dot p-color-dot" data-pcolor="#d97706" style="background: #d97706;" title="Turuncu"></button>
-          <button class="color-dot p-color-dot" data-pcolor="#7c3aed" style="background: #7c3aed;" title="Mor"></button>
-
-          <select class="select-input compact" id="select-p-stroke-size" style="padding: 4px 8px; font-size: 0.82rem;">
-            <option value="ince">İnce</option>
-            <option value="orta" selected>Orta</option>
-            <option value="kalin">Kalın</option>
-          </select>
-
-          <button class="btn btn-sm" id="btn-p-undo" title="Geri Al (Ctrl+Z)">Geri Al</button>
-          <button class="btn btn-sm" id="btn-p-clear">Temizle</button>
-          <button class="btn btn-sm hidden" id="btn-p-undo-clear" title="Yanlışlıkla temizlenen çizimi geri getir">Temizlemeyi Geri Al</button>
+          <span id="paket-keep-badge" class="badge badge-warning hidden" title="Kart değiştirirken ekrandaki çizim korunur">📌 Çizimi Koru Açık</span>
         </div>
 
         <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
@@ -1188,22 +1504,73 @@
   </section>
 
   <!-- =========================================================================
-       EKRAN 6: ÖĞRETMEN YÖNETİM PANELİ
+       TAŞINABİLİR AKILLI TAHTA KALEM ÇUBUĞU (#draw-toolbar)
        ========================================================================= -->
-  <section id="view-teacher" class="container hidden">
+  <div id="draw-toolbar" class="hidden no-print" role="toolbar" aria-label="Taşınabilir Kalem Çubuğu">
+    <div class="dtb-header">
+      <div id="dtb-drag-handle" class="dtb-drag-handle" title="Sürükleyerek taşıyın • Çift tıklayarak başlangıç konumuna döndürün">
+        ⋮⋮ Tahta Kalemi
+      </div>
+
+      <div class="dtb-row">
+        <button type="button" class="btn btn-xs" id="btn-p-keep-drawing" title="Açıkken kartlar arasında geçerken ekrandaki çizim korunur">📌 Çizimi Koru</button>
+        <button type="button" class="btn btn-xs" id="btn-dtb-collapse" title="Tek satıra küçült / Genişlet">▾ Küçült</button>
+        <button type="button" class="btn btn-xs btn-ghost" id="btn-dtb-to-interact" title="Etkileşim moduna geç (Animasyon & İpucu)">👆 Etkileş</button>
+      </div>
+    </div>
+
+    <div class="dtb-row dtb-collapsible">
+      <button type="button" class="btn btn-sm btn-active-toggle" data-ptool="pen" id="ptool-pen" title="Kalem">✏️ Kalem</button>
+      <button type="button" class="btn btn-sm" data-ptool="highlighter" id="ptool-highlighter" title="Fosforlu Kalem">🖍 Fosfor</button>
+      <button type="button" class="btn btn-sm" data-ptool="line" id="ptool-line" title="Düz Çizgi">╱ Düz</button>
+      <button type="button" class="btn btn-sm" data-ptool="dashed" id="ptool-dashed" title="Yardımcı Kesikli Çizgi">┄ Kesikli</button>
+      <button type="button" class="btn btn-sm" data-ptool="eraser" id="ptool-eraser" title="Silgi">⌫ Silgi</button>
+
+      <span class="dtb-divider"></span>
+
+      <button type="button" class="color-dot p-color-dot active" data-pcolor="#18212f" style="background: #18212f;" title="Siyah"></button>
+      <button type="button" class="color-dot p-color-dot" data-pcolor="#dc2626" style="background: #dc2626;" title="Kırmızı"></button>
+      <button type="button" class="color-dot p-color-dot" data-pcolor="#1d4ed8" style="background: #1d4ed8;" title="Mavi"></button>
+      <button type="button" class="color-dot p-color-dot" data-pcolor="#059669" style="background: #059669;" title="Yeşil"></button>
+      <button type="button" class="color-dot p-color-dot" data-pcolor="#d97706" style="background: #d97706;" title="Turuncu"></button>
+      <button type="button" class="color-dot p-color-dot" data-pcolor="#7c3aed" style="background: #7c3aed;" title="Mor"></button>
+
+      <select class="select-input compact" id="select-p-stroke-size" style="padding: 4px 8px; font-size: 0.82rem;" title="Kalem Kalınlığı">
+        <option value="ince">İnce</option>
+        <option value="orta" selected>Orta</option>
+        <option value="kalin">Kalın</option>
+      </select>
+
+      <span class="dtb-divider"></span>
+
+      <button type="button" class="btn btn-sm" id="btn-p-undo" title="Geri Al (Ctrl+Z)">↶ Geri</button>
+      <button type="button" class="btn btn-sm" id="btn-p-redo" title="İleri Al (Ctrl+Y)" disabled>↷ İleri</button>
+      <button type="button" class="btn btn-sm" id="btn-p-clear" title="Tahtayı Temizle">🗑 Temizle</button>
+      <button type="button" class="btn btn-sm btn-warning hidden" id="btn-p-undo-clear" title="Yanlışlıkla temizlenen çizimi geri getir">↩ Temizlemeyi Geri Al</button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       EKRAN 6: ÖĞRETMEN YÖNETİM PANELİ (6 SEKMELİ)
+       ========================================================================= -->
+  <section id="view-teacher" class="container hidden no-print">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
       <div>
         <h2 style="font-size: 1.2rem;">Öğretmen Yönetim Paneli</h2>
-        <p style="font-size: 0.86rem; color: var(--text-muted);">Tüm sınıf, konu, tek dosya HTML paketi ve öğrenci yönetimi buradan yapılır.</p>
+        <p style="font-size: 0.86rem; color: var(--text-muted);">Tüm sınıf, konu, HTML paketi, öğrenci, puansız eksik raporu ve bildirim yönetimi buradan yapılır.</p>
       </div>
       <button id="btn-teacher-back" class="btn">← Portal Görünümüne Dön</button>
     </div>
 
     <div class="teacher-tabs">
-      <button class="btn btn-active-toggle" data-ttab="sinif">1. Sınıf Duyurusu &amp; Aktif Konular</button>
+      <button class="btn btn-active-toggle" data-ttab="sinif">1. Sınıf Duyuru &amp; Aktif Konular</button>
       <button class="btn" data-ttab="konu">2. Konu Ekle / Düzenle</button>
       <button class="btn" data-ttab="soru">3. Konu Paketi (HTML) Yükle</button>
-      <button class="btn" data-ttab="ogrenci">4. Öğrenci Ekle &amp; Şifre Sıfırla</button>
+      <button class="btn" data-ttab="ogrenci">4. Öğrenci &amp; A4 Şifre Şeridi</button>
+      <button class="btn" data-ttab="eksik">5. Eksik Takip Raporu</button>
+      <button class="btn" data-ttab="bildirim">
+        6. Hata / Bildirim Kutusu <span id="t-notif-tab-badge" class="notif-pill hidden">0</span>
+      </button>
     </div>
 
     <!-- Sekme 1: Sınıf Yönetimi -->
@@ -1428,13 +1795,13 @@
       </div>
     </div>
 
-    <!-- Sekme 4: Öğrenci Ekle ve Şifre Sıfırla -->
+    <!-- Sekme 4: Öğrenci Ekle, Şifre Sıfırla ve A4 Şifre Şeridi -->
     <div id="ttab-ogrenci" class="card hidden">
       <div class="two-col">
         <div>
           <h3 style="margin-bottom: 8px;">Toplu Öğrenci Ekle</h3>
           <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 10px;">
-            Her satıra <code>kullanici_adi, Ad Soyad</code> yazın (ör. <code>ali.yilmaz, Ali Yılmaz</code>). Sistem otomatik geçici şifre üretir.
+            Her satıra <code>kullanici_adi, Ad Soyad</code> yazın (ör. <code>ali.yilmaz, Ali Yılmaz</code>). Sistem otomatik geçici şifre üretir ve kesilebilir A4 şifre şeridine hazırlar.
           </p>
           <div class="field">
             <label for="t-ogr-sinif">Sınıf</label>
@@ -1446,12 +1813,18 @@
           </div>
           <button id="btn-t-add-students" class="btn btn-primary">Öğrencileri Ekle ve Geçici Şifre Üret</button>
 
-          <div id="t-new-pw-output" class="hidden" style="margin-top: 14px; padding: 12px; border: 1px solid var(--success); border-radius: 10px; background: var(--success-soft);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <strong>Üretilen Geçici Şifreler (Tek Seferlik)</strong>
-              <button type="button" class="btn btn-sm" id="btn-print-pw-strip">Yazdır</button>
+          <div id="t-new-pw-output" class="hidden" style="margin-top: 14px; padding: 14px; border: 1.5px solid var(--success); border-radius: 12px; background: var(--success-soft);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+              <strong>✂️ A4 Şifre Şeridi Hazır (<span id="t-pw-strip-count">0</span> öğrenci)</strong>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn btn-success btn-sm" id="btn-print-pw-strip">🖨 A4 Şifre Şeridi Yazdır</button>
+                <button type="button" class="btn btn-sm" id="btn-clear-pw-strip" title="Listeyi Temizle">Temizle</button>
+              </div>
             </div>
-            <div id="t-new-pw-list" style="font-family: ui-monospace, monospace; font-size: 0.86rem; white-space: pre-wrap;"></div>
+            <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px;">
+              Yazdır düğmesine bastığınızda yalnızca kesikli çizgili A4 öğrenci şifre kutucukları çıkar (PDF olarak da kaydedebilirsiniz).
+            </p>
+            <div id="t-new-pw-list" class="pw-strip-preview-list"></div>
           </div>
         </div>
 
@@ -1467,12 +1840,101 @@
         </div>
       </div>
     </div>
+
+    <!-- Sekme 5: Eksik Takip Raporu (Puansız, Yarışmasız) -->
+    <div id="ttab-eksik" class="card hidden">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+        <div>
+          <h3 style="margin-bottom: 3px;">Eksik Takip Raporu (Puansız &amp; Yarışmasız)</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Sınıf ve konu bazında öğrencilerin hangi bölümlerde takıldığını tek bakışta görün. Sıralama veya puan üretilmez.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-t-refresh-rapor">↻ Raporu Yenile</button>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: flex-end;">
+        <div class="field" style="margin-bottom: 0; min-width: 190px; flex: 1;">
+          <label for="t-rapor-sinif">Sınıf Filtresi</label>
+          <select id="t-rapor-sinif" class="select-input"></select>
+        </div>
+        <div class="field" style="margin-bottom: 0; min-width: 210px; flex: 1;">
+          <label for="t-rapor-konu">Konu Filtresi</label>
+          <select id="t-rapor-konu" class="select-input"></select>
+        </div>
+        <div class="field" style="margin-bottom: 0; min-width: 190px; flex: 1;">
+          <label for="t-rapor-durum">Durum Filtresi</label>
+          <select id="t-rapor-durum" class="select-input">
+            <option value="eksikler" selected>Sadece Eksikler (Takıldım + Tam Oturmadı)</option>
+            <option value="tumu">Tüm İşaretlemeler</option>
+            <option value="Takildim">Sadece Takıldım</option>
+            <option value="Tam_Oturmadi">Sadece Tam Oturmadı</option>
+            <option value="Anladim">Sadece Anladım</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="t-rapor-kpis" class="report-kpi-grid"></div>
+
+      <div style="margin-bottom: 18px;">
+        <h4 style="margin-bottom: 8px; font-size: 0.96rem;">📌 En Çok Destek Gereken Bölümler / Sorular</h4>
+        <div id="t-rapor-hotspots" class="hotspot-grid"></div>
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+          <h4 style="font-size: 0.96rem;">Öğrenci Bazlı Temiz Eksik Listesi</h4>
+          <span id="t-rapor-kayit-sayisi" class="badge badge-muted">0 kayıt</span>
+        </div>
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Öğrenci</th>
+                <th>Sınıf</th>
+                <th>Konu</th>
+                <th>Bölüm / Soru</th>
+                <th>Durum</th>
+                <th>Tarih</th>
+              </tr>
+            </thead>
+            <tbody id="t-rapor-table-body">
+              <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">Rapor yükleniyor...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sekme 6: Hata / Bildirim Kutusu -->
+    <div id="ttab-bildirim" class="card hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+        <div>
+          <h3 style="margin-bottom: 3px;">Hata &amp; Eksik Bildirim Kutusu</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            Öğrencilerin föy veya sorulardan gönderdiği yazım, şekil veya eksik bildirimleri burada toplanır.
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <select id="t-bildirim-filtre" class="select-input compact">
+            <option value="Yeni" selected>Sadece Bekleyenler (Yeni)</option>
+            <option value="Tumu">Tümü</option>
+            <option value="Cozuldu">Çözülenler</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-t-refresh-bildirim">↻ Yenile</button>
+        </div>
+      </div>
+
+      <div id="t-bildirim-list" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="color: var(--text-muted);">Bildirimler yükleniyor...</div>
+      </div>
+    </div>
   </section>
 
   <!-- =========================================================================
        MODALLAR (ŞİFRE DEĞİŞTİR, BİLDİRİM, ANİMASYON PENCERESİ, ONAY)
        ========================================================================= -->
-  <div id="modal-pw" class="modal-backdrop hidden">
+  <div id="modal-pw" class="modal-backdrop hidden no-print">
     <div class="modal-card">
       <h3 style="margin-bottom: 10px;">Şifremi Değiştir</h3>
       <div id="modal-pw-alert" class="alert alert-error hidden"></div>
@@ -1493,7 +1955,7 @@
     </div>
   </div>
 
-  <div id="modal-report" class="modal-backdrop hidden">
+  <div id="modal-report" class="modal-backdrop hidden no-print">
     <div class="modal-card">
       <h3 style="margin-bottom: 6px;">Hata / Eksik Bildir</h3>
       <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
@@ -1512,7 +1974,7 @@
     </div>
   </div>
 
-  <div id="modal-anim" class="modal-backdrop hidden">
+  <div id="modal-anim" class="modal-backdrop hidden no-print">
     <div class="modal-card modal-wide">
       <div class="side-anim-header">
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -1528,7 +1990,7 @@
     </div>
   </div>
 
-  <div id="modal-confirm" class="modal-backdrop hidden">
+  <div id="modal-confirm" class="modal-backdrop hidden no-print">
     <div class="modal-card">
       <h3 id="confirm-title" style="margin-bottom: 8px;">Onay</h3>
       <p id="confirm-message" style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;"></p>
@@ -1541,19 +2003,28 @@
 
   <div id="toast-container" class="toast-container no-print"></div>
 
+  <!-- =========================================================================
+       YAZDIRILABİLİR A4 ŞİFRE ŞERİDİ ALANI (EKRANDA GİZLİ, SADECE YAZDIRMADA AÇIK)
+       ========================================================================= -->
+  <div id="print-pw-area" aria-hidden="true"></div>
+<!-- === PARCA:02 SON === -->
+
   <script>
+/* === PARCA:03 BASLANGIC === */
     /* =========================================================================
        MODÜL 1: YAPILANDIRMA VE GÜVENLİ DEPOLAMA (SANDBOX DOSTU)
        ========================================================================= */
     // Canlı yayın için sabitlenen Google Apps Script Web Uygulaması adresi
     const VARSAYILAN_API_URL = 'https://script.google.com/macros/s/AKfycbwK5O3DwcpS0RgidsNQ38xwHRArfNs7glwdUXi4GRG2o5AI5ltf6VYeeexvC4Jatky1qA/exec';
+    const PORTAL_CANLI_URL = 'https://byrzokkes-web.github.io/portal/';
 
     const STORAGE_KEYS = {
       API_URL: 'okkes_portal_api_url',
       TOKEN: 'okkes_portal_token',
       THEME: 'okkes_portal_theme',
       BOARD_MODE: 'okkes_portal_board_mode',
-      LAST_VISIT: 'okkes_portal_last_visit'
+      LAST_VISIT: 'okkes_portal_last_visit',
+      TOOLBAR_POS: 'okkes_portal_dtb_pos'
     };
 
     // Sandbox önizleme ortamlarında localStorage kısıtlıysa otomatik RAM yedeğine geçer
@@ -1585,14 +2056,18 @@
       aktifSekme: 'Ders',
       sorular: [],
       aktifSoruIndex: 0,
-      // Tahta durumu
+      // Tahta ve Taşınabilir Kalem Çubuğu durumu
       tahtaModu: 'derste', // 'derste' | 'temiz'
       tool: 'pen',
       color: '#18212f',
       strokeSizeKey: 'orta',
       ogretmenStrokes: [],
       temizStrokes: [],
+      ogretmenRedo: [],
+      temizRedo: [],
       sonTemizlenenStrokes: null,
+      cizimiKoru: false,
+      toolbarCollapsed: false,
       tahtaDegisti: false,
       oynatiliyor: false,
       oynatmaTimer: null,
@@ -1606,7 +2081,11 @@
       aktifPaket: null,
       aktifPaketKartIndex: 0,
       paketEtkilesimModu: true,
-      pendingPaket: null
+      pendingPaket: null,
+      // Öğretmen Paneli yeni modüller (A4 Şifre Şeridi, Eksik Raporu, Bildirimler)
+      sifreSeridiKayitlari: [],
+      raporKayitlari: [],
+      bildirimlerCache: []
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1714,6 +2193,10 @@
       });
       const oturumAcik = ['view-home', 'view-topic', 'view-teacher'].includes(viewId);
       $('app-header').classList.toggle('hidden', !oturumAcik);
+      // Konu ekranından çıkıldığında taşınabilir kalem çubuğunu mutlaka gizle
+      if (viewId !== 'view-topic' && $('draw-toolbar')) {
+        $('draw-toolbar').classList.add('hidden');
+      }
     }
 
     /**
@@ -1829,6 +2312,11 @@
         if (res.tumSiniflar) APP.tumSiniflar = res.tumSiniflar;
 
         ustCubuguGuncelle();
+
+        // Öğretmense üst çubuktaki bekleyen bildirim rozetini sessizce tazele
+        if (APP.user.rol === 'OGRETMEN' && typeof bildirimRozetiniGuncelle === 'function') {
+          bildirimRozetiniGuncelle();
+        }
 
         $('home-class-title').textContent = res.sinif.gorunenAd;
         $('home-class-code').textContent = res.sinif.kod;
@@ -1952,6 +2440,7 @@
       $('question-workspace').classList.add('hidden');
       $('paket-workspace').classList.add('hidden');
       $('topic-empty-state').classList.add('hidden');
+      if ($('draw-toolbar')) $('draw-toolbar').classList.add('hidden');
 
       try {
         const res = await apiCagir('konuSorulariGetir', {
@@ -2003,9 +2492,11 @@
         showToast(err.message || 'Konu yüklenirken hata oluştu.', 'error');
       }
     }
+/* === PARCA:03 SON === */
 
+/* === PARCA:04 BASLANGIC === */
     /* =========================================================================
-       MODÜL 6: ORTAK KALEM YARDIMCILARI
+       MODÜL 6: ORTAK KALEM, GEÇMİŞ (GERİ AL / İLERİ AL) VE ÇİZİM YARDIMCILARI
        ========================================================================= */
     function cizimIzinliMi() {
       if (!APP.user) return false;
@@ -2015,6 +2506,37 @@
 
     function aktifStrokeListesi() {
       return APP.tahtaModu === 'temiz' ? APP.temizStrokes : APP.ogretmenStrokes;
+    }
+
+    function aktifRedoListesi() {
+      return APP.tahtaModu === 'temiz' ? APP.temizRedo : APP.ogretmenRedo;
+    }
+
+    function redoTemizle() {
+      if (APP.tahtaModu === 'temiz') {
+        APP.temizRedo = [];
+      } else {
+        APP.ogretmenRedo = [];
+      }
+    }
+
+    function kalemDugmeleriniGuncelle() {
+      const strokes = aktifStrokeListesi();
+      const redos = aktifRedoListesi();
+
+      if ($('btn-p-undo')) $('btn-p-undo').disabled = strokes.length === 0;
+      if ($('btn-p-redo')) $('btn-p-redo').disabled = redos.length === 0;
+      if ($('btn-p-clear')) $('btn-p-clear').disabled = strokes.length === 0;
+
+      // "Çizimi Koru" anahtarı ve üst çubuktaki uyarı rozeti
+      const keepBtn = $('btn-p-keep-drawing');
+      if (keepBtn) {
+        keepBtn.classList.toggle('btn-keep-active', APP.cizimiKoru);
+        keepBtn.textContent = APP.cizimiKoru ? '📌 Çizimi Koru: AÇIK' : '📌 Çizimi Koru';
+      }
+      if ($('paket-keep-badge')) {
+        $('paket-keep-badge').classList.toggle('hidden', !APP.cizimiKoru);
+      }
     }
 
     function kalinlikPx(sizeKey, tool) {
@@ -2029,6 +2551,241 @@
       clearInterval(APP.oynatmaTimer);
       if ($('btn-replay-board')) $('btn-replay-board').textContent = '▶ Çözümü Oynat';
       if ($('btn-p-replay')) $('btn-p-replay').textContent = '▶ Çözümü Oynat';
+    }
+
+    function normalizeNokta(canvasEl, e) {
+      const rect = canvasEl.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      return [Number(x.toFixed(4)), Number(y.toFixed(4))];
+    }
+
+    function strokeListesiniCiz(ctx, w, h, liste, limitSayisi = null, refGenislik = 1080) {
+      ctx.clearRect(0, 0, w, h);
+      const son = limitSayisi !== null ? Math.min(limitSayisi, liste.length) : liste.length;
+
+      for (let i = 0; i < son; i++) {
+        const s = liste[i];
+        if (!s || !s.points || s.points.length === 0) continue;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = kalinlikPx(s.size || 'orta', s.tool || 'pen') * (w / refGenislik);
+
+        if (s.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+        } else if (s.tool === 'highlighter') {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 0.28;
+          ctx.strokeStyle = s.color || '#f59e0b';
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = s.color || '#18212f';
+          if (s.tool === 'dashed') ctx.setLineDash([10, 7]);
+        }
+
+        ctx.beginPath();
+        const p0 = s.points[0];
+        ctx.moveTo(p0[0] * w, p0[1] * h);
+        if (s.points.length === 1) {
+          ctx.lineTo(p0[0] * w + 0.5, p0[1] * h + 0.5);
+        } else {
+          for (let j = 1; j < s.points.length; j++) {
+            ctx.lineTo(s.points[j][0] * w, s.points[j][1] * h);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    /* =========================================================================
+       MODÜL 6B: TAŞINABİLİR AKILLI TAHTA KALEM ÇUBUĞU (#draw-toolbar)
+       - Ekran üzerinde sürüklenebilir (fare & dokunmatik akıllı tahta uyumlu)
+       - clampDrawToolbarPosition() ile ekran sınırları dışına asla taşmaz
+       - Tutamağa çift tıklayınca başlangıç konumuna (alt orta) geri döner
+       - Tek satıra küçültülebilir / genişletilebilir
+       ========================================================================= */
+    function clampDrawToolbarPosition() {
+      const tb = $('draw-toolbar');
+      if (!tb || tb.classList.contains('hidden')) return;
+
+      // Eğer kullanıcı sürüklemediyse (varsayılan alt-orta yerleşim) yalnızca genişlik taşmasını önle
+      if (tb.dataset.customPos !== '1') return;
+
+      const margin = 8;
+      const rect = tb.getBoundingClientRect();
+      const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+      const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+
+      let curLeft = parseFloat(tb.style.left);
+      let curTop = parseFloat(tb.style.top);
+      if (Number.isNaN(curLeft)) curLeft = rect.left;
+      if (Number.isNaN(curTop)) curTop = rect.top;
+
+      const clampedLeft = Math.max(margin, Math.min(maxLeft, curLeft));
+      const clampedTop = Math.max(margin, Math.min(maxTop, curTop));
+
+      tb.style.left = Math.round(clampedLeft) + 'px';
+      tb.style.top = Math.round(clampedTop) + 'px';
+      tb.style.bottom = 'auto';
+      tb.style.right = 'auto';
+      tb.style.transform = 'none';
+    }
+
+    function drawToolbarKonumuSifirla(bildir = true) {
+      const tb = $('draw-toolbar');
+      if (!tb) return;
+      tb.dataset.customPos = '0';
+      tb.style.left = '50%';
+      tb.style.bottom = '20px';
+      tb.style.top = 'auto';
+      tb.style.right = 'auto';
+      tb.style.transform = 'translateX(-50%)';
+      SafeStorage.remove(STORAGE_KEYS.TOOLBAR_POS);
+      if (bildir) showToast('Kalem çubuğu başlangıç konumuna döndürüldü.');
+    }
+
+    function drawToolbarKonumuYukle() {
+      const tb = $('draw-toolbar');
+      if (!tb) return;
+      const raw = SafeStorage.get(STORAGE_KEYS.TOOLBAR_POS);
+      if (!raw) {
+        drawToolbarKonumuSifirla(false);
+        return;
+      }
+      try {
+        const pos = JSON.parse(raw);
+        if (typeof pos.left === 'number' && typeof pos.top === 'number') {
+          tb.dataset.customPos = '1';
+          tb.style.left = pos.left + 'px';
+          tb.style.top = pos.top + 'px';
+          tb.style.bottom = 'auto';
+          tb.style.right = 'auto';
+          tb.style.transform = 'none';
+          clampDrawToolbarPosition();
+        }
+      } catch {
+        drawToolbarKonumuSifirla(false);
+      }
+    }
+
+    function drawToolbarSuruklemeKur() {
+      const tb = $('draw-toolbar');
+      if (!tb || tb.dataset.dragInit === '1') return;
+      tb.dataset.dragInit = '1';
+
+      const handle = $('dtb-drag-handle') || tb.querySelector('.dtb-drag-handle');
+      if (!handle) return;
+
+      let surukleniyor = false;
+      let baslangicX = 0;
+      let baslangicY = 0;
+      let kutuSol = 0;
+      let kutuUst = 0;
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        const rect = tb.getBoundingClientRect();
+        surukleniyor = true;
+        baslangicX = e.clientX;
+        baslangicY = e.clientY;
+        kutuSol = rect.left;
+        kutuUst = rect.top;
+
+        tb.dataset.customPos = '1';
+        tb.style.left = Math.round(kutuSol) + 'px';
+        tb.style.top = Math.round(kutuUst) + 'px';
+        tb.style.bottom = 'auto';
+        tb.style.right = 'auto';
+        tb.style.transform = 'none';
+        tb.classList.add('dragging');
+
+        try { handle.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!surukleniyor) return;
+        e.preventDefault();
+        const dx = e.clientX - baslangicX;
+        const dy = e.clientY - baslangicY;
+        tb.style.left = Math.round(kutuSol + dx) + 'px';
+        tb.style.top = Math.round(kutuUst + dy) + 'px';
+        clampDrawToolbarPosition();
+      });
+
+      const suruklemeyiBitir = (e) => {
+        if (!surukleniyor) return;
+        surukleniyor = false;
+        tb.classList.remove('dragging');
+        clampDrawToolbarPosition();
+        try {
+          if (e && e.pointerId !== undefined) handle.releasePointerCapture(e.pointerId);
+        } catch {}
+        const rect = tb.getBoundingClientRect();
+        SafeStorage.set(STORAGE_KEYS.TOOLBAR_POS, JSON.stringify({
+          left: Math.round(rect.left),
+          top: Math.round(rect.top)
+        }));
+      };
+
+      handle.addEventListener('pointerup', suruklemeyiBitir);
+      handle.addEventListener('pointercancel', suruklemeyiBitir);
+
+      // Tutamağa çift tıklandığında başlangıç konumuna (alt orta) sıfırla
+      handle.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        drawToolbarKonumuSifirla(true);
+      });
+
+      // Tek satıra küçült / genişlet düğmesi
+      if ($('btn-dtb-collapse')) {
+        $('btn-dtb-collapse').addEventListener('click', () => {
+          APP.toolbarCollapsed = !APP.toolbarCollapsed;
+          tb.classList.toggle('collapsed', APP.toolbarCollapsed);
+          $('btn-dtb-collapse').textContent = APP.toolbarCollapsed ? '▴ Aç' : '▾ Küçült';
+          requestAnimationFrame(clampDrawToolbarPosition);
+        });
+      }
+
+      // Yüzer çubuktan hızlıca etkileşim moduna dönüş
+      if ($('btn-dtb-to-interact')) {
+        $('btn-dtb-to-interact').addEventListener('click', () => {
+          APP.paketEtkilesimModu = true;
+          paketTahtaModunuUygula();
+        });
+      }
+
+      // "Çizimi Koru" anahtarı
+      if ($('btn-p-keep-drawing')) {
+        $('btn-p-keep-drawing').addEventListener('click', () => {
+          APP.cizimiKoru = !APP.cizimiKoru;
+          kalemDugmeleriniGuncelle();
+          showToast(
+            APP.cizimiKoru
+              ? 'Çizimi Koru açıldı: Kartlar arası geçerken çiziminiz ekranda kalır.'
+              : 'Çizimi Koru kapatıldı: Her kart kendi kayıtlı tahtasını açar.'
+          );
+        });
+      }
+    }
+
+    function drawToolbarGorunurlugunuGuncelle(goster) {
+      const tb = $('draw-toolbar');
+      if (!tb) return;
+      tb.classList.toggle('hidden', !goster);
+      if (goster) {
+        drawToolbarSuruklemeKur();
+        if (tb.dataset.loadedPos !== '1') {
+          tb.dataset.loadedPos = '1';
+          drawToolbarKonumuYukle();
+        }
+        requestAnimationFrame(clampDrawToolbarPosition);
+      }
     }
 
     /* =========================================================================
@@ -2110,8 +2867,10 @@
       APP.aktifPaketKartIndex = Math.max(0, Math.min(baslangicIndex, APP.aktifPaket.kartlar.length - 1));
       APP.tahtaModu = 'derste';
       APP.paketEtkilesimModu = true;
+      APP.ogretmenRedo = [];
+      APP.temizRedo = [];
       APP.sonTemizlenenStrokes = null;
-      $('btn-p-undo-clear').classList.add('hidden');
+      if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
 
       $('paket-workspace').classList.remove('hidden');
       $('paket-loading').classList.remove('hidden');
@@ -2136,7 +2895,7 @@
 
         const ilkKart = APP.aktifPaket.kartlar[APP.aktifPaketKartIndex];
         $('paket-iframe').srcdoc = htmlPaketeKopruEkle(htmlIcerik, APP.aktifPaket.kartlar, ilkKart.id);
-        await paketKartiniGoster(APP.aktifPaketKartIndex, false);
+        await paketKartiniGoster(APP.aktifPaketKartIndex, false, true);
       } catch (err) {
         showToast('Konu paketi açılırken hata: ' + err.message, 'error');
       } finally {
@@ -2168,17 +2927,15 @@
       $('btn-paket-next').disabled = APP.aktifPaketKartIndex >= kartlar.length - 1;
     }
 
-    async function paketKartiniGoster(index, iframeMesajGonder = true) {
-      if (APP.tahtaDegisti && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste') {
+    async function paketKartiniGoster(index, iframeMesajGonder = true, zorunluYukle = false) {
+      // "Çizimi Koru" kapalıysa ve kaydedilmemiş öğretmen çizimi varsa uyar
+      if (!APP.cizimiKoru && !zorunluYukle && APP.tahtaDegisti && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste') {
         const onay = await customConfirm('Bu bölümde yaptığınız tahta çizimi henüz kaydedilmedi. Kaydetmeden geçilsin mi?', 'Kaydedilmemiş Çizim');
         if (!onay) return;
       }
 
       oynatmayiDurdur();
       APP.aktifPaketKartIndex = index;
-      APP.tahtaDegisti = false;
-      APP.sonTemizlenenStrokes = null;
-      $('btn-p-undo-clear').classList.add('hidden');
 
       const kart = APP.aktifPaket.kartlar[index];
       const bilgi = icerikTipiBilgisi(kart.tip || 'soru');
@@ -2212,18 +2969,27 @@
 
       paketNumaraCubuguCiz();
 
-      APP.ogretmenStrokes = [];
-      APP.temizStrokes = [];
-      const localData = await LocalDB.get('boards', `${APP.user.kullaniciAdi}__${fullId}`);
-      if (localData && Array.isArray(localData.strokes)) {
-        APP.temizStrokes = localData.strokes;
-      }
-      try {
-        const res = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: fullId });
-        if (res.ok && res.cizimVar && res.cizimJson && Array.isArray(res.cizimJson.strokes)) {
-          APP.ogretmenStrokes = res.cizimJson.strokes;
+      // "Çizimi Koru" aktifse mevcut tuvaldeki çizimler silinmeden yeni kart üzerinde korunur
+      if (!APP.cizimiKoru || zorunluYukle) {
+        APP.tahtaDegisti = false;
+        APP.ogretmenStrokes = [];
+        APP.temizStrokes = [];
+        APP.ogretmenRedo = [];
+        APP.temizRedo = [];
+        APP.sonTemizlenenStrokes = null;
+        if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
+
+        const localData = await LocalDB.get('boards', `${APP.user.kullaniciAdi}__${fullId}`);
+        if (localData && Array.isArray(localData.strokes)) {
+          APP.temizStrokes = localData.strokes;
         }
-      } catch {}
+        try {
+          const res = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: fullId });
+          if (res.ok && res.cizimVar && res.cizimJson && Array.isArray(res.cizimJson.strokes)) {
+            APP.ogretmenStrokes = res.cizimJson.strokes;
+          }
+        } catch {}
+      }
 
       paketTahtaModunuUygula();
     }
@@ -2241,51 +3007,10 @@
       paketTahtayiCiz();
     }
 
-    function strokeListesiniCiz(ctx, w, h, liste, limitSayisi = null, refGenislik = 1080) {
-      ctx.clearRect(0, 0, w, h);
-      const son = limitSayisi !== null ? Math.min(limitSayisi, liste.length) : liste.length;
-
-      for (let i = 0; i < son; i++) {
-        const s = liste[i];
-        if (!s || !s.points || s.points.length === 0) continue;
-
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = kalinlikPx(s.size || 'orta', s.tool || 'pen') * (w / refGenislik);
-
-        if (s.tool === 'eraser') {
-          ctx.globalCompositeOperation = 'destination-out';
-          ctx.strokeStyle = 'rgba(0,0,0,1)';
-        } else if (s.tool === 'highlighter') {
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = 0.28;
-          ctx.strokeStyle = s.color || '#f59e0b';
-        } else {
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = 1;
-          ctx.strokeStyle = s.color || '#18212f';
-          if (s.tool === 'dashed') ctx.setLineDash([10, 7]);
-        }
-
-        ctx.beginPath();
-        const p0 = s.points[0];
-        ctx.moveTo(p0[0] * w, p0[1] * h);
-        if (s.points.length === 1) {
-          ctx.lineTo(p0[0] * w + 0.5, p0[1] * h + 0.5);
-        } else {
-          for (let j = 1; j < s.points.length; j++) {
-            ctx.lineTo(s.points[j][0] * w, s.points[j][1] * h);
-          }
-        }
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-
     function paketTahtayiCiz(limitSayisi = null) {
       const stage = $('paket-stage');
       strokeListesiniCiz(pCtx, stage.clientWidth, stage.clientHeight, aktifStrokeListesi(), limitSayisi, 1080);
+      kalemDugmeleriniGuncelle();
     }
 
     function paketTahtaModunuUygula() {
@@ -2301,7 +3026,10 @@
       $('paket-interact-switcher').classList.toggle('hidden', !cizimIzinli);
       $('btn-p-interact').classList.toggle('active', !kalemAktif);
       $('btn-p-draw').classList.toggle('active', kalemAktif);
-      $('paket-draw-tools').classList.toggle('hidden', !kalemAktif);
+
+      // Taşınabilir Akıllı Tahta Kalem Çubuğunu (#draw-toolbar) göster/gizle
+      const paketGorunur = !$('paket-workspace').classList.contains('hidden') && !$('view-topic').classList.contains('hidden');
+      drawToolbarGorunurlugunuGuncelle(paketGorunur && kalemAktif);
 
       pCanvas.classList.toggle('passthrough', !kalemAktif);
       $('btn-p-save-class').classList.toggle('hidden', !(ogretmenMi && dersteModu));
@@ -2316,21 +3044,93 @@
         banner.textContent = 'Etkileşim Modu (Animasyon & İpucu Aktif)';
       }
 
+      kalemDugmeleriniGuncelle();
       requestAnimationFrame(paketCanvasBoyutlandir);
     }
 
-    function normalizeNokta(canvasEl, e) {
-      const rect = canvasEl.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-      return [Number(x.toFixed(4)), Number(y.toFixed(4))];
+    async function paketYerelTemizKopyaKaydet() {
+      if (APP.tahtaModu !== 'temiz') return;
+      const fullId = paketAktifSoruId();
+      if (fullId) {
+        await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, {
+          strokes: APP.temizStrokes,
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    async function paketGeriAl() {
+      if (!cizimIzinliMi() || APP.paketEtkilesimModu) return;
+      const liste = aktifStrokeListesi();
+      if (liste.length === 0) return;
+      const cikarilan = liste.pop();
+      aktifRedoListesi().push(cikarilan);
+      paketTahtayiCiz();
+      if (APP.tahtaModu === 'temiz') {
+        await paketYerelTemizKopyaKaydet();
+      } else {
+        APP.tahtaDegisti = true;
+      }
+    }
+
+    async function paketIleriAl() {
+      if (!cizimIzinliMi() || APP.paketEtkilesimModu) return;
+      const redoList = aktifRedoListesi();
+      if (redoList.length === 0) return;
+      const geriGelen = redoList.pop();
+      aktifStrokeListesi().push(geriGelen);
+      paketTahtayiCiz();
+      if (APP.tahtaModu === 'temiz') {
+        await paketYerelTemizKopyaKaydet();
+      } else {
+        APP.tahtaDegisti = true;
+      }
+    }
+
+    async function paketTemizle() {
+      if (!cizimIzinliMi() || APP.paketEtkilesimModu) return;
+      const mevcut = aktifStrokeListesi();
+      if (mevcut.length === 0) return;
+      const onay = await customConfirm('Bu bölümdeki çizimler temizlensin mi?', 'Tahtayı Temizle');
+      if (!onay) return;
+
+      APP.sonTemizlenenStrokes = mevcut.slice();
+      redoTemizle();
+      if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.remove('hidden');
+
+      if (APP.tahtaModu === 'temiz') {
+        APP.temizStrokes = [];
+        await paketYerelTemizKopyaKaydet();
+      } else {
+        APP.ogretmenStrokes = [];
+        APP.tahtaDegisti = true;
+      }
+      paketTahtayiCiz();
+    }
+
+    async function paketTemizlemeyiGeriAl() {
+      if (!APP.sonTemizlenenStrokes) return;
+      if (APP.tahtaModu === 'temiz') {
+        APP.temizStrokes = APP.sonTemizlenenStrokes;
+        await paketYerelTemizKopyaKaydet();
+      } else {
+        APP.ogretmenStrokes = APP.sonTemizlenenStrokes;
+        APP.tahtaDegisti = true;
+      }
+      APP.sonTemizlenenStrokes = null;
+      if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
+      paketTahtayiCiz();
     }
 
     pCanvas.addEventListener('pointerdown', (e) => {
       if (!cizimIzinliMi() || APP.paketEtkilesimModu || APP.oynatiliyor) return;
       e.preventDefault();
-      pCanvas.setPointerCapture(e.pointerId);
+      try { pCanvas.setPointerCapture(e.pointerId); } catch {}
       pCiziliyor = true;
+      redoTemizle();
+      APP.sonTemizlenenStrokes = null;
+      if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
+
       const pt = normalizeNokta(pCanvas, e);
       pAktifStroke = {
         tool: APP.tool,
@@ -2363,17 +3163,17 @@
       pCiziliyor = false;
       pAktifStroke = null;
       if (APP.tahtaModu === 'temiz') {
-        const fullId = paketAktifSoruId();
-        if (fullId) await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, { strokes: APP.temizStrokes, updatedAt: Date.now() });
+        await paketYerelTemizKopyaKaydet();
       } else {
         APP.tahtaDegisti = true;
       }
+      kalemDugmeleriniGuncelle();
     }
     pCanvas.addEventListener('pointerup', pCizimiBitir);
     pCanvas.addEventListener('pointercancel', pCizimiBitir);
 
     /* =========================================================================
-       MODÜL 7B: KLASİK TEKLİ TAHTA & ANİMASYON PENCERESİ
+       MODÜL 7B: KLASİK TEKLİ TAHTA & ANİMASYON PENCERESİ (GERİYE UYUMLULUK)
        ========================================================================= */
     const canvas = $('board-canvas');
     const ctx = canvas.getContext('2d');
@@ -2403,6 +3203,7 @@
       const dersteModu = APP.tahtaModu === 'derste';
       const cizimIzinli = cizimIzinliMi();
 
+      drawToolbarGorunurlugunuGuncelle(false);
       $('btn-mode-derste').classList.toggle('active', dersteModu);
       $('btn-mode-temiz').classList.toggle('active', !dersteModu);
       $('draw-tools').classList.toggle('hidden', !cizimIzinli);
@@ -2595,7 +3396,7 @@
     canvas.addEventListener('pointerdown', (e) => {
       if (!cizimIzinliMi() || APP.oynatiliyor) return;
       e.preventDefault();
-      canvas.setPointerCapture(e.pointerId);
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
       ciziliyor = true;
       const pt = normalizeNokta(canvas, e);
       aktifStroke = {
@@ -2637,9 +3438,11 @@
     }
     canvas.addEventListener('pointerup', cizimiBitir);
     canvas.addEventListener('pointercancel', cizimiBitir);
+/* === PARCA:04 SON === */
 
+/* === PARCA:05 BASLANGIC === */
     /* =========================================================================
-       MODÜL 8: ÖĞRETMEN PANELİ FONKSİYONLARI
+       MODÜL 8: ÖĞRETMEN PANELİ (6 SEKME: SINIF, KONU, PAKET, ÖĞRENCİ/A4, RAPOR, BİLDİRİM)
        ========================================================================= */
     async function ogretmenPaneliniAc() {
       ekraniGoster('view-teacher');
@@ -2649,7 +3452,9 @@
           if (res.tumSiniflar) APP.tumSiniflar = res.tumSiniflar;
           APP.konular = res.konular || [];
         }
-      } catch {}
+      } catch (err) {
+        showToast('Panel verileri yenilenemedi: ' + (err.message || ''), 'error');
+      }
 
       const sinifOpts = APP.tumSiniflar.map((s) =>
         `<option value="${escapeHtml(s.kod)}">${escapeHtml(s.kod)} — ${escapeHtml(s.gorunenAd)}</option>`
@@ -2658,16 +3463,23 @@
       $('t-sinif-select').innerHTML = sinifOpts;
       $('t-ogr-sinif').innerHTML = sinifOpts;
       $('t-ogr-filter-sinif').innerHTML = '<option value="">Tüm Sınıflar</option>' + sinifOpts;
+      if ($('t-rapor-sinif')) {
+        $('t-rapor-sinif').innerHTML = '<option value="">Tüm Sınıflar (7 Sınıf)</option>' + sinifOpts;
+      }
       if (APP.aktifSinif) $('t-sinif-select').value = APP.aktifSinif;
 
       const konuOpts = APP.konular.map((k) =>
         `<option value="${escapeHtml(k.konuKodu)}">${escapeHtml(k.konuKodu)} — ${escapeHtml(k.baslik)}</option>`
       ).join('');
       $('t-soru-konu').innerHTML = konuOpts || '<option value="">Önce 2. sekmeden konu ekleyin</option>';
+      if ($('t-rapor-konu')) {
+        $('t-rapor-konu').innerHTML = '<option value="">Tüm Konular</option>' + konuOpts;
+      }
 
       sinifFormunuDoldur();
       konuListesiniCiz();
       await ogretmenIcerikListesiniYukle();
+      bildirimRozetiniGuncelle();
     }
 
     function sinifFormunuDoldur() {
@@ -2774,16 +3586,121 @@
           b.addEventListener('click', async () => {
             const onay = await customConfirm('Bu tekli içerik silinsin mi?', 'Sil');
             if (!onay) return;
-            const dRes = await apiCagir('ogretmenSoruSil', { soruId: b.getAttribute('data-del-item') });
-            if (dRes.ok) {
-              showToast('Silindi.', 'success');
-              await ogretmenIcerikListesiniYukle();
+            try {
+              const dRes = await apiCagir('ogretmenSoruSil', { soruId: b.getAttribute('data-del-item') });
+              if (dRes.ok) {
+                showToast('Silindi.', 'success');
+                await ogretmenIcerikListesiniYukle();
+              }
+            } catch (err) {
+              showToast('Silinemedi: ' + err.message, 'error');
             }
           });
         });
       } catch (err) {
         pBaslik.textContent = 'Kontrol edilemedi: ' + err.message;
       }
+    }
+
+    /* =========================================================================
+       MODÜL 8B: KESİLEBİLİR A4 ŞİFRE ŞERİDİ YÖNETİMİ (SEKME 4)
+       ========================================================================= */
+    function sifreSeridiEkleVeGoster(yeniKayitlar) {
+      if (!Array.isArray(yeniKayitlar) || yeniKayitlar.length === 0) return;
+
+      // Aynı kullanıcı sıfırlandıysa günceller; yeni eklenenleri listeye biriktirir
+      yeniKayitlar.forEach((yeni) => {
+        const idx = APP.sifreSeridiKayitlari.findIndex(
+          (k) => k.kullaniciAdi === yeni.kullaniciAdi
+        );
+        const temizKayit = {
+          kullaniciAdi: String(yeni.kullaniciAdi || ''),
+          adSoyad: String(yeni.adSoyad || ''),
+          sinif: String(yeni.sinif || ''),
+          geciciSifre: String(yeni.geciciSifre || '')
+        };
+        if (idx !== -1) {
+          APP.sifreSeridiKayitlari[idx] = temizKayit;
+        } else {
+          APP.sifreSeridiKayitlari.push(temizKayit);
+        }
+      });
+
+      sifreSeridiCiz();
+    }
+
+    function sifreSeridiCiz() {
+      const box = $('t-new-pw-output');
+      const listEl = $('t-new-pw-list');
+      const countEl = $('t-pw-strip-count');
+      const kayitlar = APP.sifreSeridiKayitlari || [];
+
+      if (kayitlar.length === 0) {
+        box.classList.add('hidden');
+        listEl.innerHTML = '';
+        if (countEl) countEl.textContent = '0';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      if (countEl) countEl.textContent = String(kayitlar.length);
+
+      listEl.innerHTML = kayitlar.map((o) => `
+        <div style="padding: 6px 8px; border-radius: 7px; background: var(--bg-surface); border: 1px dashed var(--border-strong);">
+          <strong>${escapeHtml(o.adSoyad)}</strong> (${escapeHtml(o.sinif)}) —
+          Kullanıcı: <code>${escapeHtml(o.kullaniciAdi)}</code> |
+          Geçici Şifre: <strong style="color: var(--danger);">${escapeHtml(o.geciciSifre)}</strong>
+        </div>
+      `).join('');
+    }
+
+    function sifreSeridiYazdir() {
+      const kayitlar = APP.sifreSeridiKayitlari || [];
+      if (kayitlar.length === 0) {
+        showToast('Yazdırılacak geçici şifre kaydı bulunmuyor.', 'error');
+        return;
+      }
+
+      let printArea = $('print-pw-area');
+      if (!printArea) {
+        printArea = document.createElement('section');
+        printArea.id = 'print-pw-area';
+        document.body.appendChild(printArea);
+      }
+
+      const bugun = new Date().toLocaleDateString('tr-TR', {
+        year: 'numeric', month: '2-digit', day: '2-digit'
+      });
+
+      const kartlarHtml = kayitlar.map((o) => `
+        <div class="pw-strip-card">
+          <span class="pw-strip-cut">✂️ kesiniz</span>
+          <div class="pw-strip-brand">Ökkeş Boyraz — Matematik &amp; Geometri Çalışma Alanı</div>
+          <div class="pw-strip-student">${escapeHtml(o.adSoyad)} &nbsp;•&nbsp; ${escapeHtml(o.sinif)}</div>
+          <div class="pw-strip-url">Giriş Adresi: ${escapeHtml(PORTAL_CANLI_URL)}</div>
+          <div class="pw-strip-creds">
+            <div>
+              <div class="pw-strip-label">Kullanıcı Adı</div>
+              <div class="pw-strip-value">${escapeHtml(o.kullaniciAdi)}</div>
+            </div>
+            <div>
+              <div class="pw-strip-label">Tek Kullanımlık Şifre</div>
+              <div class="pw-strip-value">${escapeHtml(o.geciciSifre)}</div>
+            </div>
+          </div>
+          <div class="pw-strip-note">İlk girişte kendi şifreni belirleyeceksin. Bu kâğıdı başkasıyla paylaşma.</div>
+        </div>
+      `).join('');
+
+      printArea.innerHTML = `
+        <div class="print-sheet-header">
+          <strong>Ökkeş Boyraz — Kesilebilir Öğrenci Şifre Şeritleri</strong>
+          <span>Tarih: ${escapeHtml(bugun)} • Toplam ${kayitlar.length} öğrenci</span>
+        </div>
+        <div class="pw-strip-grid">${kartlarHtml}</div>
+      `;
+
+      window.print();
     }
 
     async function ogrenciListesiniYukle() {
@@ -2815,20 +3732,317 @@
             const kAdi = b.getAttribute('data-reset-pw');
             const onay = await customConfirm(`"${kAdi}" kullanıcısının şifresi sıfırlanıp yeni geçici şifre üretilsin mi?`, 'Şifre Sıfırla');
             if (!onay) return;
-            const r = await apiCagir('ogretmenSifreSifirla', { kullaniciAdi: kAdi });
-            if (r.ok) {
-              $('t-new-pw-output').classList.remove('hidden');
-              $('t-new-pw-list').textContent = `${r.adSoyad} (${r.sinif})\nKullanıcı: ${r.kullaniciAdi} | Yeni Geçici Şifre: ${r.geciciSifre}`;
-              showToast('Yeni geçici şifre sol kutuda gösterildi.', 'success');
-              await ogrenciListesiniYukle();
-            } else {
-              showToast(r.hata || 'Sıfırlanamadı.', 'error');
+            try {
+              const r = await apiCagir('ogretmenSifreSifirla', { kullaniciAdi: kAdi });
+              if (r.ok) {
+                sifreSeridiEkleVeGoster([{
+                  kullaniciAdi: r.kullaniciAdi,
+                  adSoyad: r.adSoyad,
+                  sinif: r.sinif,
+                  geciciSifre: r.geciciSifre
+                }]);
+                showToast('Yeni geçici şifre A4 Şifre Şeridine eklendi.', 'success');
+                await ogrenciListesiniYukle();
+              } else {
+                showToast(r.hata || 'Sıfırlanamadı.', 'error');
+              }
+            } catch (err) {
+              showToast('Sıfırlanamadı: ' + err.message, 'error');
             }
           });
         });
       } catch (err) {
         list.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
       }
+    }
+
+    /* =========================================================================
+       MODÜL 8C: 5. SEKME — EKSİK TAKİP RAPORU (PUANSIZ, YARIŞMASIZ)
+       ========================================================================= */
+    function durumRozetiHtml(durum) {
+      if (durum === 'Takildim') return '<span class="badge badge-danger">Takıldım</span>';
+      if (durum === 'Tam_Oturmadi') return '<span class="badge badge-warning">Tam Oturmadı</span>';
+      if (durum === 'Anladim') return '<span class="badge badge-success">Anladım</span>';
+      if (durum === 'Yaptim') return '<span class="badge badge-success">Yaptım</span>';
+      if (durum === 'Bos') return '<span class="badge badge-muted">Boş</span>';
+      return `<span class="badge badge-muted">${escapeHtml(durum || '—')}</span>`;
+    }
+
+    function soruIdOkunurEtiket(soruId) {
+      const ham = String(soruId || '').trim();
+      if (!ham) return '—';
+      // PAKET__KONU__SEKME__KARTID yapısını okunur hale getir
+      if (ham.startsWith('PAKET__')) {
+        const parcalar = ham.split('__');
+        const sekme = parcalar[2] || '';
+        const kart = parcalar.slice(3).join('__') || parcalar[parcalar.length - 1];
+        const sekmeAd = sekme === 'Ders' ? 'Ders' : (sekme === 'Osym' ? 'ÖSYM' : (sekme === 'Odev' ? 'Ödev' : sekme));
+        return sekmeAd ? `${kart} (${sekmeAd})` : kart;
+      }
+      return ham;
+    }
+
+    function konuBaslikBul(konuKodu) {
+      const k = APP.konular.find((x) => x.konuKodu === konuKodu);
+      return k ? `${k.baslik}` : (konuKodu || '—');
+    }
+
+    async function eksikRaporunuYukle() {
+      const sinifKodu = $('t-rapor-sinif') ? $('t-rapor-sinif').value : '';
+      const konuKodu = $('t-rapor-konu') ? $('t-rapor-konu').value : '';
+      const tbody = $('t-rapor-table-body');
+      const hotspots = $('t-rapor-hotspots');
+
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 22px;">Eksik raporu yükleniyor...</td></tr>';
+      hotspots.innerHTML = '<div style="color: var(--text-muted); font-size: 0.86rem;">Analiz hazırlanıyor...</div>';
+
+      try {
+        const res = await apiCagir('ogretmenEksikRaporu', { sinifKodu, konuKodu });
+        if (!res.ok) {
+          tbody.innerHTML = `<tr><td colspan="6"><div class="alert alert-error">${escapeHtml(res.hata || 'Rapor alınamadı.')}</div></td></tr>`;
+          hotspots.innerHTML = '';
+          return;
+        }
+        APP.raporKayitlari = Array.isArray(res.kayitlar) ? res.kayitlar : [];
+        eksikRaporunuCiz();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="alert alert-error">${escapeHtml(err.message)}</div></td></tr>`;
+        hotspots.innerHTML = '';
+      }
+    }
+
+    function eksikRaporunuCiz() {
+      const tumu = APP.raporKayitlari || [];
+      const durumFiltre = $('t-rapor-durum') ? $('t-rapor-durum').value : 'eksikler';
+
+      // Özet sayılar (kesinlikle puan/sıralama olmadan)
+      let takildimSay = 0;
+      let tamOturmadiSay = 0;
+      let anladimSay = 0;
+      const benzersizOgrenciler = new Set();
+
+      tumu.forEach((k) => {
+        if (k.durum === 'Takildim') { takildimSay++; benzersizOgrenciler.add(k.kullaniciAdi); }
+        else if (k.durum === 'Tam_Oturmadi') { tamOturmadiSay++; benzersizOgrenciler.add(k.kullaniciAdi); }
+        else if (k.durum === 'Anladim' || k.durum === 'Yaptim') { anladimSay++; }
+      });
+
+      $('t-rapor-kpis').innerHTML = `
+        <div class="report-kpi">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--danger);">Takıldım İşaretlemeleri</div>
+          <div class="report-kpi-val" style="color: var(--danger);">${takildimSay}</div>
+        </div>
+        <div class="report-kpi">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--warning);">Tam Oturmadı</div>
+          <div class="report-kpi-val" style="color: var(--warning);">${tamOturmadiSay}</div>
+        </div>
+        <div class="report-kpi">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--primary);">Destek Bekleyen Öğrenci</div>
+          <div class="report-kpi-val" style="color: var(--primary);">${benzersizOgrenciler.size}</div>
+        </div>
+        <div class="report-kpi">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--success);">Anladım / Tamamlandı</div>
+          <div class="report-kpi-val" style="color: var(--success);">${anladimSay}</div>
+        </div>
+      `;
+
+      // En çok "Takıldım / Tam Oturmadı" işaretlenen bölümler / sorular
+      const bolumHaritasi = {};
+      tumu.forEach((k) => {
+        if (k.durum !== 'Takildim' && k.durum !== 'Tam_Oturmadi') return;
+        const anahtar = `${k.konuKodu}|||${k.soruId}`;
+        if (!bolumHaritasi[anahtar]) {
+          bolumHaritasi[anahtar] = {
+            konuKodu: k.konuKodu,
+            soruId: k.soruId,
+            takildim: 0,
+            tamOturmadi: 0,
+            ogrenciler: []
+          };
+        }
+        if (k.durum === 'Takildim') bolumHaritasi[anahtar].takildim++;
+        else bolumHaritasi[anahtar].tamOturmadi++;
+        bolumHaritasi[anahtar].ogrenciler.push(`${k.adSoyad} (${k.sinif})`);
+      });
+
+      const sicakNoktalar = Object.values(bolumHaritasi)
+        .sort((a, b) => (b.takildim * 2 + b.tamOturmadi) - (a.takildim * 2 + a.tamOturmadi))
+        .slice(0, 8);
+
+      const hotspotsEl = $('t-rapor-hotspots');
+      if (sicakNoktalar.length === 0) {
+        hotspotsEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.88rem; padding: 8px 0;">Seçili filtrede "Takıldım" veya "Tam Oturmadı" işareti bulunmuyor.</div>';
+      } else {
+        hotspotsEl.innerHTML = sicakNoktalar.map((h) => `
+          <div class="hotspot-card ${h.takildim === 0 ? 'warn-only' : ''}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+              <strong style="font-size: 0.92rem;">${escapeHtml(soruIdOkunurEtiket(h.soruId))}</strong>
+              <span class="badge badge-muted">${escapeHtml(konuBaslikBul(h.konuKodu))}</span>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              ${h.takildim > 0 ? `<span class="badge badge-danger">${h.takildim} Takıldım</span>` : ''}
+              ${h.tamOturmadi > 0 ? `<span class="badge badge-warning">${h.tamOturmadi} Tam Oturmadı</span>` : ''}
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">
+              ${escapeHtml(h.ogrenciler.slice(0, 4).join(', '))}${h.ogrenciler.length > 4 ? ` +${h.ogrenciler.length - 4} öğrenci` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Tablo için durum filtresi uygula (sıralama: sınıf ve ada göre alfabetik — yarışma/puan yok)
+      const gorunen = tumu.filter((k) => {
+        if (durumFiltre === 'eksikler') return k.durum === 'Takildim' || k.durum === 'Tam_Oturmadi';
+        if (durumFiltre === 'tumu') return true;
+        return k.durum === durumFiltre;
+      }).sort((a, b) => {
+        const sKars = String(a.sinif).localeCompare(String(b.sinif), 'tr');
+        if (sKars !== 0) return sKars;
+        const adKars = String(a.adSoyad).localeCompare(String(b.adSoyad), 'tr');
+        if (adKars !== 0) return adKars;
+        return String(b.tarih || '').localeCompare(String(a.tarih || ''));
+      });
+
+      $('t-rapor-kayit-sayisi').textContent = `${gorunen.length} kayıt`;
+      const tbody = $('t-rapor-table-body');
+
+      if (gorunen.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 22px;">Seçili filtrelere uygun kayıt bulunamadı.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = gorunen.map((k) => `
+        <tr>
+          <td><strong>${escapeHtml(k.adSoyad)}</strong> <span style="font-size: 0.78rem; color: var(--text-muted);">@${escapeHtml(k.kullaniciAdi)}</span></td>
+          <td><span class="badge badge-muted">${escapeHtml(k.sinif)}</span></td>
+          <td>${escapeHtml(konuBaslikBul(k.konuKodu))}</td>
+          <td><strong>${escapeHtml(soruIdOkunurEtiket(k.soruId))}</strong></td>
+          <td>${durumRozetiHtml(k.durum)}</td>
+          <td style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">${escapeHtml(k.tarih || '—')}</td>
+        </tr>
+      `).join('');
+    }
+
+    /* =========================================================================
+       MODÜL 8D: 6. SEKME — HATA / BİLDİRİM KUTUSU VE ROZET SAYACI
+       ========================================================================= */
+    function bildirimNormalizeEt(b) {
+      return {
+        id: String(b.Bildirim_ID || b.bildirimId || ''),
+        tip: String(b.Tip || b.tip || 'Hata'),
+        kullaniciAdi: String(b.Kullanici_Adi || b.kullaniciAdi || ''),
+        sinif: String(b.Sinif || b.sinif || ''),
+        soruId: String(b.Soru_ID || b.soruId || ''),
+        not: String(b.Not || b.not || ''),
+        durum: String(b.Durum || b.durum || 'Yeni'),
+        tarih: String(b.Tarih || b.tarih || '')
+      };
+    }
+
+    function bildirimRozetleriniEkranaYaz(yeniSayisi) {
+      ['header-notif-badge', 't-notif-tab-badge'].forEach((id) => {
+        const el = $(id);
+        if (!el) return;
+        el.textContent = String(yeniSayisi);
+        el.classList.toggle('hidden', yeniSayisi <= 0);
+      });
+    }
+
+    async function bildirimRozetiniGuncelle() {
+      if (!APP.user || APP.user.rol !== 'OGRETMEN') return;
+      try {
+        const res = await apiCagir('ogretmenBildirimler');
+        if (!res.ok) return;
+        const liste = (res.bildirimler || []).map(bildirimNormalizeEt);
+        APP.bildirimlerCache = liste;
+        const yeniSay = liste.filter((b) => b.durum.toLowerCase() !== 'cozuldu').length;
+        bildirimRozetleriniEkranaYaz(yeniSay);
+      } catch {}
+    }
+
+    async function bildirimleriYukle() {
+      const listEl = $('t-bildirim-list');
+      listEl.innerHTML = '<div style="color: var(--text-muted);">Bildirimler yükleniyor...</div>';
+      try {
+        const res = await apiCagir('ogretmenBildirimler');
+        if (!res.ok) {
+          listEl.innerHTML = `<div class="alert alert-error">${escapeHtml(res.hata || 'Bildirimler alınamadı.')}</div>`;
+          return;
+        }
+        APP.bildirimlerCache = (res.bildirimler || []).map(bildirimNormalizeEt);
+        const yeniSay = APP.bildirimlerCache.filter((b) => b.durum.toLowerCase() !== 'cozuldu').length;
+        bildirimRozetleriniEkranaYaz(yeniSay);
+        bildirimListesiniCiz();
+      } catch (err) {
+        listEl.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function bildirimListesiniCiz() {
+      const listEl = $('t-bildirim-list');
+      const filtre = $('t-bildirim-filtre') ? $('t-bildirim-filtre').value : 'Yeni';
+      const liste = (APP.bildirimlerCache || []).filter((b) => {
+        const cozuldu = b.durum.toLowerCase() === 'cozuldu';
+        if (filtre === 'Yeni') return !cozuldu;
+        if (filtre === 'Cozuldu') return cozuldu;
+        return true;
+      });
+
+      if (liste.length === 0) {
+        listEl.innerHTML = `<div style="text-align: center; padding: 28px 16px; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: 12px;">
+          ${filtre === 'Yeni' ? 'Harika! Bekleyen yeni hata veya eksik bildirimi yok.' : 'Bu filtrede gösterilecek bildirim bulunmuyor.'}
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = liste.map((b) => {
+        const cozuldu = b.durum.toLowerCase() === 'cozuldu';
+        return `
+          <div class="notif-card ${cozuldu ? 'resolved' : ''}">
+            <div style="flex: 1; min-width: 240px;">
+              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
+                <span class="badge ${cozuldu ? 'badge-success' : 'badge-danger'}">${cozuldu ? '✓ Çözüldü' : '● Yeni'}</span>
+                <span class="badge badge-primary">${escapeHtml(b.sinif || '—')}</span>
+                <span class="badge badge-muted">${escapeHtml(b.tip)}</span>
+                ${b.soruId ? `<span class="badge badge-anim">${escapeHtml(soruIdOkunurEtiket(b.soruId))}</span>` : ''}
+                <span style="font-size: 0.78rem; color: var(--text-muted);">@${escapeHtml(b.kullaniciAdi)} • ${escapeHtml(b.tarih)}</span>
+              </div>
+              <div style="font-size: 0.94rem; font-weight: 600; white-space: pre-wrap;">${escapeHtml(b.not)}</div>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              ${cozuldu
+                ? `<button type="button" class="btn btn-sm" data-notif-status="Yeni" data-notif-id="${escapeHtml(b.id)}">↺ Tekrar Aç</button>`
+                : `<button type="button" class="btn btn-success btn-sm" data-notif-status="Cozuldu" data-notif-id="${escapeHtml(b.id)}">✓ Çözüldü</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-notif-id]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const bildirimId = btn.getAttribute('data-notif-id');
+          const yeniDurum = btn.getAttribute('data-notif-status');
+          btn.disabled = true;
+          try {
+            const res = await apiCagir('ogretmenBildirimDurumGuncelle', { bildirimId, durum: yeniDurum });
+            if (res.ok) {
+              const hedef = APP.bildirimlerCache.find((x) => x.id === bildirimId);
+              if (hedef) hedef.durum = yeniDurum;
+              const yeniSay = APP.bildirimlerCache.filter((x) => x.durum.toLowerCase() !== 'cozuldu').length;
+              bildirimRozetleriniEkranaYaz(yeniSay);
+              bildirimListesiniCiz();
+              showToast(yeniDurum === 'Cozuldu' ? 'Bildirim çözüldü olarak işaretlendi.' : 'Bildirim tekrar açıldı.', 'success');
+            } else {
+              showToast(res.hata || 'Güncellenemedi.', 'error');
+              btn.disabled = false;
+            }
+          } catch (err) {
+            showToast('Güncellenemedi: ' + err.message, 'error');
+            btn.disabled = false;
+          }
+        });
+      });
     }
 
     function gorselWebpCevir(blobOrFile) {
@@ -2854,7 +4068,7 @@
     }
 
     /* =========================================================================
-       MODÜL 9: OLAY BAĞLANTILARI
+       MODÜL 9: OLAY BAĞLANTILARI VE KLAVYE KISAYOLLARI
        ========================================================================= */
     // Kurulum & Giriş
     $('btn-test-save-api').addEventListener('click', async () => {
@@ -2996,14 +4210,19 @@
     $('btn-close-pw-modal').addEventListener('click', () => $('modal-pw').classList.add('hidden'));
     $('form-change-pw').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const res = await apiCagir('sifreDegistir', { eskiSifre: $('pw-old').value, yeniSifre: $('pw-new').value });
-      if (!res.ok) {
-        $('modal-pw-alert').textContent = res.hata || 'Hata oluştu.';
+      try {
+        const res = await apiCagir('sifreDegistir', { eskiSifre: $('pw-old').value, yeniSifre: $('pw-new').value });
+        if (!res.ok) {
+          $('modal-pw-alert').textContent = res.hata || 'Hata oluştu.';
+          $('modal-pw-alert').classList.remove('hidden');
+          return;
+        }
+        $('modal-pw').classList.add('hidden');
+        showToast('Şifreniz güncellendi.', 'success');
+      } catch (err) {
+        $('modal-pw-alert').textContent = err.message;
         $('modal-pw-alert').classList.remove('hidden');
-        return;
       }
-      $('modal-pw').classList.add('hidden');
-      showToast('Şifreniz güncellendi.', 'success');
     });
 
     // 3 Başlık sekmeleri
@@ -3014,7 +4233,7 @@
       });
     });
 
-    // Paket çalışma alanı olayları
+    // Paket çalışma alanı & Taşınabilir Kalem Çubuğu (#draw-toolbar) olayları
     $('btn-paket-prev').addEventListener('click', () => {
       if (APP.aktifPaket && APP.aktifPaketKartIndex > 0) paketKartiniGoster(APP.aktifPaketKartIndex - 1, true);
     });
@@ -3050,53 +4269,10 @@
     });
     $('select-p-stroke-size').addEventListener('change', (e) => { APP.strokeSizeKey = e.target.value; });
 
-    $('btn-p-undo').addEventListener('click', async () => {
-      if (!cizimIzinliMi() || APP.paketEtkilesimModu) return;
-      const liste = aktifStrokeListesi();
-      if (liste.length === 0) return;
-      liste.pop();
-      paketTahtayiCiz();
-      if (APP.tahtaModu === 'temiz') {
-        const fullId = paketAktifSoruId();
-        if (fullId) await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, { strokes: APP.temizStrokes, updatedAt: Date.now() });
-      } else {
-        APP.tahtaDegisti = true;
-      }
-    });
-
-    $('btn-p-clear').addEventListener('click', async () => {
-      if (!cizimIzinliMi() || APP.paketEtkilesimModu) return;
-      const mevcut = aktifStrokeListesi();
-      if (mevcut.length === 0) return;
-      const onay = await customConfirm('Bu bölümdeki çizimler temizlensin mi?', 'Tahtayı Temizle');
-      if (!onay) return;
-      APP.sonTemizlenenStrokes = mevcut.slice();
-      $('btn-p-undo-clear').classList.remove('hidden');
-      if (APP.tahtaModu === 'temiz') {
-        APP.temizStrokes = [];
-        const fullId = paketAktifSoruId();
-        if (fullId) await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, { strokes: [], updatedAt: Date.now() });
-      } else {
-        APP.ogretmenStrokes = [];
-        APP.tahtaDegisti = true;
-      }
-      paketTahtayiCiz();
-    });
-
-    $('btn-p-undo-clear').addEventListener('click', async () => {
-      if (!APP.sonTemizlenenStrokes) return;
-      if (APP.tahtaModu === 'temiz') {
-        APP.temizStrokes = APP.sonTemizlenenStrokes;
-        const fullId = paketAktifSoruId();
-        if (fullId) await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, { strokes: APP.temizStrokes, updatedAt: Date.now() });
-      } else {
-        APP.ogretmenStrokes = APP.sonTemizlenenStrokes;
-        APP.tahtaDegisti = true;
-      }
-      APP.sonTemizlenenStrokes = null;
-      $('btn-p-undo-clear').classList.add('hidden');
-      paketTahtayiCiz();
-    });
+    $('btn-p-undo').addEventListener('click', paketGeriAl);
+    if ($('btn-p-redo')) $('btn-p-redo').addEventListener('click', paketIleriAl);
+    $('btn-p-clear').addEventListener('click', paketTemizle);
+    $('btn-p-undo-clear').addEventListener('click', paketTemizlemeyiGeriAl);
 
     $('btn-p-replay').addEventListener('click', () => {
       if (APP.oynatiliyor) { oynatmayiDurdur(); paketTahtayiCiz(); return; }
@@ -3222,17 +4398,21 @@
     $('btn-save-class-board').addEventListener('click', async () => {
       const soru = APP.sorular[APP.aktifSoruIndex];
       if (!soru) return;
-      const res = await apiCagir('ogretmenTahtaKaydet', {
-        sinifKodu: APP.aktifSinif,
-        soruId: soru.soruId,
-        cizimJson: { strokes: APP.ogretmenStrokes },
-        kartAcikMi: false
-      });
-      if (res.ok) {
-        APP.tahtaDegisti = false;
-        showToast(res.mesaj || 'Kaydedildi.', 'success');
-      } else {
-        showToast(res.hata || 'Kaydedilemedi.', 'error');
+      try {
+        const res = await apiCagir('ogretmenTahtaKaydet', {
+          sinifKodu: APP.aktifSinif,
+          soruId: soru.soruId,
+          cizimJson: { strokes: APP.ogretmenStrokes },
+          kartAcikMi: false
+        });
+        if (res.ok) {
+          APP.tahtaDegisti = false;
+          showToast(res.mesaj || 'Kaydedildi.', 'success');
+        } else {
+          showToast(res.hata || 'Kaydedilemedi.', 'error');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
       }
     });
     $('btn-toggle-answer').addEventListener('click', () => {
@@ -3244,15 +4424,17 @@
         const soru = APP.sorular[APP.aktifSoruIndex];
         if (!soru || !APP.aktifKonu) return;
         const durum = btn.getAttribute('data-status');
-        const res = await apiCagir('eksikDurumKaydet', { konuKodu: APP.aktifKonu.konuKodu, soruId: soru.soruId, durum });
-        if (res.ok) {
-          soru.takip = { durum };
-          document.querySelectorAll('.track-btn:not(.p-track-btn)').forEach((b) => {
-            const st = b.getAttribute('data-status');
-            b.className = 'track-btn' + (st === durum ? ' selected-' + st : '');
-          });
-          showToast('Durumun kaydedildi.', 'success');
-        }
+        try {
+          const res = await apiCagir('eksikDurumKaydet', { konuKodu: APP.aktifKonu.konuKodu, soruId: soru.soruId, durum });
+          if (res.ok) {
+            soru.takip = { durum };
+            document.querySelectorAll('.track-btn:not(.p-track-btn)').forEach((b) => {
+              const st = b.getAttribute('data-status');
+              b.className = 'track-btn' + (st === durum ? ' selected-' + st : '');
+            });
+            showToast('Durumun kaydedildi.', 'success');
+          }
+        } catch { showToast('Kaydedilemedi.', 'error'); }
       });
     });
 
@@ -3314,55 +4496,64 @@
       } catch { showToast('Gönderilemedi.', 'error'); }
     });
 
-    // Öğretmen Paneli sekme geçişleri
+    // Öğretmen Paneli 6 sekme geçişi
     document.querySelectorAll('[data-ttab]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const hedef = btn.getAttribute('data-ttab');
         document.querySelectorAll('[data-ttab]').forEach((b) => b.classList.toggle('btn-active-toggle', b === btn));
-        ['sinif', 'konu', 'soru', 'ogrenci'].forEach((t) => $('ttab-' + t).classList.toggle('hidden', t !== hedef));
+        ['sinif', 'konu', 'soru', 'ogrenci', 'eksik', 'bildirim'].forEach((t) => {
+          if ($('ttab-' + t)) $('ttab-' + t).classList.toggle('hidden', t !== hedef);
+        });
         if (hedef === 'soru') await ogretmenIcerikListesiniYukle();
         if (hedef === 'ogrenci') await ogrenciListesiniYukle();
+        if (hedef === 'eksik') await eksikRaporunuYukle();
+        if (hedef === 'bildirim') await bildirimleriYukle();
       });
     });
 
+    // Sekme 1 & 2 kayıtları
     $('t-sinif-select').addEventListener('change', sinifFormunuDoldur);
     $('btn-t-save-sinif').addEventListener('click', async () => {
       const sinifKodu = $('t-sinif-select').value;
       const aktifKonular = Array.from(document.querySelectorAll('.t-sinif-konu-cb:checked')).map((cb) => cb.value);
-      const res = await apiCagir('ogretmenSinifGuncelle', {
-        sinifKodu,
-        gorunenAd: $('t-sinif-ad').value.trim(),
-        duyuru: $('t-sinif-duyuru').value.trim(),
-        aktifKonular
-      });
-      if (res.ok) {
-        showToast('Sınıf bilgileri güncellendi.', 'success');
-        const idx = APP.tumSiniflar.findIndex((s) => s.kod === sinifKodu);
-        if (idx !== -1) {
-          APP.tumSiniflar[idx].gorunenAd = $('t-sinif-ad').value.trim();
-          APP.tumSiniflar[idx].duyuru = $('t-sinif-duyuru').value.trim();
-          APP.tumSiniflar[idx].aktifKonular = aktifKonular;
-        }
-      } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
+      try {
+        const res = await apiCagir('ogretmenSinifGuncelle', {
+          sinifKodu,
+          gorunenAd: $('t-sinif-ad').value.trim(),
+          duyuru: $('t-sinif-duyuru').value.trim(),
+          aktifKonular
+        });
+        if (res.ok) {
+          showToast('Sınıf bilgileri güncellendi.', 'success');
+          const idx = APP.tumSiniflar.findIndex((s) => s.kod === sinifKodu);
+          if (idx !== -1) {
+            APP.tumSiniflar[idx].gorunenAd = $('t-sinif-ad').value.trim();
+            APP.tumSiniflar[idx].duyuru = $('t-sinif-duyuru').value.trim();
+            APP.tumSiniflar[idx].aktifKonular = aktifKonular;
+          }
+        } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
     $('btn-t-save-konu').addEventListener('click', async () => {
-      const res = await apiCagir('ogretmenKonuKaydet', {
-        konuKodu: $('t-konu-kod').value.trim(),
-        baslik: $('t-konu-baslik').value.trim(),
-        kapsam: $('t-konu-kapsam').value.trim(),
-        durum: $('t-konu-durum').value,
-        dersAcik: $('t-konu-ders').checked,
-        osymAcik: $('t-konu-osym').checked,
-        odevAcik: $('t-konu-odev').checked
-      });
-      if (res.ok) {
-        showToast('Konu kaydedildi!', 'success');
-        await ogretmenPaneliniAc();
-      } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
+      try {
+        const res = await apiCagir('ogretmenKonuKaydet', {
+          konuKodu: $('t-konu-kod').value.trim(),
+          baslik: $('t-konu-baslik').value.trim(),
+          kapsam: $('t-konu-kapsam').value.trim(),
+          durum: $('t-konu-durum').value,
+          dersAcik: $('t-konu-ders').checked,
+          osymAcik: $('t-konu-osym').checked,
+          odevAcik: $('t-konu-odev').checked
+        });
+        if (res.ok) {
+          showToast('Konu kaydedildi!', 'success');
+          await ogretmenPaneliniAc();
+        } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
-    // Tek Dosya HTML Konu Paketi Yükleme
+    // Sekme 3: Tek Dosya HTML Konu Paketi Yükleme
     $('t-soru-konu').addEventListener('change', ogretmenIcerikListesiniYukle);
     $('t-soru-sekme').addEventListener('change', ogretmenIcerikListesiniYukle);
 
@@ -3450,8 +4641,10 @@
       const sekme = $('t-soru-sekme').value;
       const onay = await customConfirm('Bu konu ve sekmedeki HTML paketi kaldırılsın mı?', 'Paketi Kaldır');
       if (!onay) return;
-      const res = await apiCagir('ogretmenHtmlPaketSil', { konuKodu, sekme });
-      if (res.ok) { showToast('Paket kaldırıldı.', 'success'); await ogretmenIcerikListesiniYukle(); }
+      try {
+        const res = await apiCagir('ogretmenHtmlPaketSil', { konuKodu, sekme });
+        if (res.ok) { showToast('Paket kaldırıldı.', 'success'); await ogretmenIcerikListesiniYukle(); }
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
     $('btn-t-paket-sample').addEventListener('click', () => {
@@ -3646,30 +4839,32 @@ window.cevapla=function(i,sec){
       const yanTur = $('t-yan-tur').value;
       const yanPanelTipi = yanTur ? `${yanTur}|${$('t-yan-gorunum').value}` : '';
 
-      const res = await apiCagir('ogretmenSoruKaydet', {
-        soruId: $('t-soru-id').value || undefined,
-        konuKodu,
-        sekme: $('t-soru-sekme').value,
-        sira: Number($('t-soru-sira').value) || 1,
-        metin: $('t-soru-metin').value.trim(),
-        cevap: $('t-soru-cevap').value.trim(),
-        gorselBase64: APP.pendingImageDataUrl || '',
-        yontemKodlari: yontemler,
-        yanPanelTipi,
-        yanPanelVeri: yanTur ? $('t-yan-veri').value.trim() : ''
-      });
-      if (res.ok) {
-        showToast('Tekli içerik kaydedildi.', 'success');
-        $('t-soru-id').value = '';
-        $('t-soru-metin').value = '';
-        $('t-soru-cevap').value = '';
-        $('t-yan-veri').value = '';
-        $('btn-t-clear-img').click();
-        await ogretmenIcerikListesiniYukle();
-      } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
+      try {
+        const res = await apiCagir('ogretmenSoruKaydet', {
+          soruId: $('t-soru-id').value || undefined,
+          konuKodu,
+          sekme: $('t-soru-sekme').value,
+          sira: Number($('t-soru-sira').value) || 1,
+          metin: $('t-soru-metin').value.trim(),
+          cevap: $('t-soru-cevap').value.trim(),
+          gorselBase64: APP.pendingImageDataUrl || '',
+          yontemKodlari: yontemler,
+          yanPanelTipi,
+          yanPanelVeri: yanTur ? $('t-yan-veri').value.trim() : ''
+        });
+        if (res.ok) {
+          showToast('Tekli içerik kaydedildi.', 'success');
+          $('t-soru-id').value = '';
+          $('t-soru-metin').value = '';
+          $('t-soru-cevap').value = '';
+          $('t-yan-veri').value = '';
+          $('btn-t-clear-img').click();
+          await ogretmenIcerikListesiniYukle();
+        } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
+      } catch (err) { showToast(err.message, 'error'); }
     });
 
-    // Toplu öğrenci ekleme
+    // Sekme 4: Toplu öğrenci ekleme & A4 Şifre Şeridi
     $('btn-t-add-students').addEventListener('click', async () => {
       const sinif = $('t-ogr-sinif').value;
       const satirlar = $('t-ogr-bulk').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
@@ -3679,26 +4874,43 @@ window.cevapla=function(i,sec){
       });
       if (ogrenciler.length === 0) { showToast('En az bir satır girin.', 'error'); return; }
 
-      const res = await apiCagir('ogretmenOgrenciEkleToplu', { ogrenciler });
-      if (!res.ok) { showToast(res.hata || 'Eklenemedi.', 'error'); return; }
+      try {
+        const res = await apiCagir('ogretmenOgrenciEkleToplu', { ogrenciler });
+        if (!res.ok) { showToast(res.hata || 'Eklenemedi.', 'error'); return; }
 
-      if (res.eklenenler && res.eklenenler.length > 0) {
-        $('t-new-pw-output').classList.remove('hidden');
-        $('t-new-pw-list').textContent = res.eklenenler.map((o) =>
-          `${o.adSoyad} (${o.sinif}) — Kullanıcı: ${o.kullaniciAdi} | Geçici Şifre: ${o.geciciSifre}`
-        ).join('\n');
-        $('t-ogr-bulk').value = '';
-        showToast(`${res.eklenenler.length} öğrenci eklendi!`, 'success');
-        await ogrenciListesiniYukle();
-      } else {
-        showToast('Hiç yeni öğrenci eklenemedi (kullanıcı adları zaten kayıtlı olabilir).', 'error');
+        if (res.eklenenler && res.eklenenler.length > 0) {
+          sifreSeridiEkleVeGoster(res.eklenenler);
+          $('t-ogr-bulk').value = '';
+          showToast(`${res.eklenenler.length} öğrenci eklendi ve A4 Şifre Şeridi hazırlandı!`, 'success');
+          await ogrenciListesiniYukle();
+        } else {
+          showToast('Hiç yeni öğrenci eklenemedi (kullanıcı adları zaten kayıtlı olabilir).', 'error');
+        }
+      } catch (err) {
+        showToast('Öğrenciler eklenemedi: ' + err.message, 'error');
       }
     });
     $('btn-t-refresh-students').addEventListener('click', ogrenciListesiniYukle);
     $('t-ogr-filter-sinif').addEventListener('change', ogrenciListesiniYukle);
-    $('btn-print-pw-strip').addEventListener('click', () => window.print());
+    $('btn-print-pw-strip').addEventListener('click', sifreSeridiYazdir);
+    if ($('btn-clear-pw-strip')) {
+      $('btn-clear-pw-strip').addEventListener('click', () => {
+        APP.sifreSeridiKayitlari = [];
+        sifreSeridiCiz();
+      });
+    }
 
-    // Klavye kısayolları (← / → / Ctrl+Z)
+    // Sekme 5: Eksik Takip Raporu filtre olayları
+    if ($('t-rapor-sinif')) $('t-rapor-sinif').addEventListener('change', eksikRaporunuYukle);
+    if ($('t-rapor-konu')) $('t-rapor-konu').addEventListener('change', eksikRaporunuYukle);
+    if ($('t-rapor-durum')) $('t-rapor-durum').addEventListener('change', eksikRaporunuCiz);
+    if ($('btn-t-refresh-rapor')) $('btn-t-refresh-rapor').addEventListener('click', eksikRaporunuYukle);
+
+    // Sekme 6: Hata / Bildirim Kutusu filtre olayları
+    if ($('t-bildirim-filtre')) $('t-bildirim-filtre').addEventListener('change', bildirimListesiniCiz);
+    if ($('btn-t-refresh-bildirim')) $('btn-t-refresh-bildirim').addEventListener('click', bildirimleriYukle);
+
+    // Klavye kısayolları (← / → / Ctrl+Z / Ctrl+Y)
     document.addEventListener('keydown', (e) => {
       if ($('view-topic').classList.contains('hidden')) return;
       if (!$('modal-anim').classList.contains('hidden')) return;
@@ -3706,9 +4918,20 @@ window.cevapla=function(i,sec){
 
       const paketAktif = !$('paket-workspace').classList.contains('hidden') && APP.aktifPaket;
       if (paketAktif) {
-        if (e.key === 'ArrowLeft' && APP.aktifPaketKartIndex > 0) paketKartiniGoster(APP.aktifPaketKartIndex - 1, true);
-        else if (e.key === 'ArrowRight' && APP.aktifPaketKartIndex < APP.aktifPaket.kartlar.length - 1) paketKartiniGoster(APP.aktifPaketKartIndex + 1, true);
-        else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('btn-p-undo').click(); }
+        if (e.key === 'ArrowLeft' && APP.aktifPaketKartIndex > 0) {
+          paketKartiniGoster(APP.aktifPaketKartIndex - 1, true);
+        } else if (e.key === 'ArrowRight' && APP.aktifPaketKartIndex < APP.aktifPaket.kartlar.length - 1) {
+          paketKartiniGoster(APP.aktifPaketKartIndex + 1, true);
+        } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          paketIleriAl();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          paketIleriAl();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          paketGeriAl();
+        }
         return;
       }
 
@@ -3717,18 +4940,20 @@ window.cevapla=function(i,sec){
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('btn-undo').click(); }
     });
 
-    // Pencere yeniden boyutlandırma
+    // Pencere yeniden boyutlandırma (tuval + taşınabilir kalem çubuğu sınır kontrolü)
     window.addEventListener('resize', () => {
       canvasBoyutlandir();
       paketCanvasBoyutlandir();
+      clampDrawToolbarPosition();
     });
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(() => canvasBoyutlandir()).observe($('board-stage'));
       new ResizeObserver(() => paketCanvasBoyutlandir()).observe($('paket-stage'));
     }
 
-    // Başlat
+    // Uygulamayı başlat
     baslat();
+/* === PARCA:05 SON === */
   </script>
 </body>
 </html>
