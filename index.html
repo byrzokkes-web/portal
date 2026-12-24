@@ -1222,13 +1222,13 @@
   <!-- =========================================================================
        EKRAN 1: İLK BAĞLANTI (GOOGLE APPS SCRIPT URL TANIMLAMA)
        ========================================================================= -->
-  <section id="view-setup" class="auth-shell hidden no-print">
+  <section id="view-setup" class="auth-shell hidden">
     <div class="auth-card">
       <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
         <div class="brand-mark">ÖB</div>
         <div>
           <h2 style="font-size: 1.15rem;">1. Adım: Google API Adresini Bağla</h2>
-          <p style="font-size: 0.84rem; color: var(--text-muted);">Web Uygulaması bağlantısını bir kez yapıştırın.</p>
+          <p style="font-size: 0.84rem; color: var(--text-muted);">Faz 1'de kopyaladığınız Web Uygulaması bağlantısını bir kez yapıştırın.</p>
         </div>
       </div>
 
@@ -1236,7 +1236,7 @@
 
       <div class="field">
         <label for="setup-api-url">Apps Script Web Uygulaması URL'si</label>
-        <input id="setup-api-url" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <input id="setup-api-url" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec">
       </div>
 
       <button id="btn-test-save-api" class="btn btn-primary" style="width: 100%; padding: 11px;">Bağlantıyı Test Et ve Kaydet</button>
@@ -1249,7 +1249,7 @@
   <!-- =========================================================================
        EKRAN 2: KAPALI GİRİŞ EKRANI
        ========================================================================= -->
-  <section id="view-login" class="auth-shell hidden no-print">
+  <section id="view-login" class="auth-shell hidden">
     <div class="auth-card">
       <div style="text-align: center; margin-bottom: 18px;">
         <div class="brand-mark" style="margin: 0 auto 10px; width: 46px; height: 46px; font-size: 1.25rem;">ÖB</div>
@@ -1262,11 +1262,11 @@
       <form id="form-login">
         <div class="field">
           <label for="login-username">Kullanıcı Adı</label>
-          <input id="login-username" class="input" type="text" autocomplete="username" required placeholder="Örn: byrzokkes" />
+          <input id="login-username" class="input" type="text" autocomplete="username" required="" placeholder="Örn: byrzokkes">
         </div>
         <div class="field">
           <label for="login-password">Şifre</label>
-          <input id="login-password" class="input" type="password" autocomplete="current-password" required placeholder="••••••••" />
+          <input id="login-password" class="input" type="password" autocomplete="current-password" required="" placeholder="••••••••">
         </div>
         <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width: 100%; padding: 11px;">Giriş Yap</button>
       </form>
@@ -1280,7 +1280,7 @@
   <!-- =========================================================================
        EKRAN 3: ZORUNLU İLK ŞİFRE DEĞİŞİMİ
        ========================================================================= -->
-  <section id="view-force-pw" class="auth-shell hidden no-print">
+  <section id="view-force-pw" class="auth-shell hidden">
     <div class="auth-card">
       <h2 style="font-size: 1.18rem; margin-bottom: 6px;">İlk Giriş — Kendi Şifreni Belirle</h2>
       <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
@@ -1292,11 +1292,11 @@
       <form id="form-force-pw">
         <div class="field">
           <label for="force-pw-new">Yeni Şifre (en az 6 karakter)</label>
-          <input id="force-pw-new" class="input" type="password" minlength="6" required />
+          <input id="force-pw-new" class="input" type="password" minlength="6" required="">
         </div>
         <div class="field">
           <label for="force-pw-confirm">Yeni Şifre (Tekrar)</label>
-          <input id="force-pw-confirm" class="input" type="password" minlength="6" required />
+          <input id="force-pw-confirm" class="input" type="password" minlength="6" required="">
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">Şifreyi Kaydet ve Portala Gir</button>
       </form>
@@ -1306,7 +1306,7 @@
   <!-- =========================================================================
        EKRAN 4: OTOMATİK SINIF ANA SAYFASI
        ========================================================================= -->
-  <section id="view-home" class="container hidden no-print">
+  <section id="view-home" class="container hidden">
     <div class="announcement-bar">
       <div>
         <div style="font-weight: 800; font-size: 1.05rem;" id="home-class-title">Sınıf Yükleniyor...</div>
@@ -1341,7 +1341,7 @@
   <!-- =========================================================================
        EKRAN 5: KONU ÇALIŞMA EKRANI (3 BAŞLIK + HTML PAKET + TAHTA)
        ========================================================================= -->
-  <section id="view-topic" class="container hidden no-print">
+  <section id="view-topic" class="container hidden">
     <div class="topic-topbar">
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <button id="btn-back-home" class="btn btn-sm">← Konular</button>
@@ -1449,7 +1449,7 @@
 
           <select class="select-input compact" id="select-stroke-size" style="padding: 4px 8px; font-size: 0.82rem;">
             <option value="ince">İnce</option>
-            <option value="orta" selected>Orta</option>
+            <option value="orta" selected="">Orta</option>
             <option value="kalin">Kalın</option>
           </select>
 
@@ -1467,7 +1467,7 @@
       <div class="stage-split-wrap" id="stage-split-wrap">
         <div class="board-stage" id="board-stage">
           <div id="question-text-box" class="question-text-box hidden"></div>
-          <img id="question-image" class="question-image hidden" alt="Soru Görseli" />
+          <img id="question-image" class="question-image hidden" alt="Soru Görseli">
           <canvas id="board-canvas" class="board-canvas"></canvas>
           <button id="btn-open-anim-popup" class="btn btn-anim btn-sm anim-corner-trigger hidden">✦ Animasyonu Aç</button>
           <div id="board-readonly-banner" class="board-readonly-banner hidden">Derste İşlenen (Salt Okunur)</div>
@@ -1506,16 +1506,16 @@
   <!-- =========================================================================
        TAŞINABİLİR AKILLI TAHTA KALEM ÇUBUĞU (#draw-toolbar)
        ========================================================================= -->
-  <div id="draw-toolbar" class="hidden no-print" role="toolbar" aria-label="Taşınabilir Kalem Çubuğu">
+  <div id="draw-toolbar" class="hidden no-print" role="toolbar" aria-label="Akıllı Tahta Kalem Çubuğu">
     <div class="dtb-header">
-      <div id="dtb-drag-handle" class="dtb-drag-handle" title="Sürükleyerek taşıyın • Çift tıklayarak başlangıç konumuna döndürün">
-        ⋮⋮ Tahta Kalemi
+      <div id="dtb-drag-handle" class="dtb-drag-handle" title="Sürükleyerek taşı • Çift tıkla başlangıç konumuna dön">
+        ⠿ Taşı (Çift Tık: Sıfırla)
       </div>
 
       <div class="dtb-row">
         <button type="button" class="btn btn-xs" id="btn-p-keep-drawing" title="Açıkken kartlar arasında geçerken ekrandaki çizim korunur">📌 Çizimi Koru</button>
         <button type="button" class="btn btn-xs" id="btn-dtb-collapse" title="Tek satıra küçült / Genişlet">▾ Küçült</button>
-        <button type="button" class="btn btn-xs btn-ghost" id="btn-dtb-to-interact" title="Etkileşim moduna geç (Animasyon & İpucu)">👆 Etkileş</button>
+        <button type="button" class="btn btn-xs btn-ghost" id="btn-dtb-to-interact" title="Etkileşim moduna geç (Animasyon &amp; İpucu)">👆 Etkileş</button>
       </div>
     </div>
 
@@ -1537,27 +1537,27 @@
 
       <select class="select-input compact" id="select-p-stroke-size" style="padding: 4px 8px; font-size: 0.82rem;" title="Kalem Kalınlığı">
         <option value="ince">İnce</option>
-        <option value="orta" selected>Orta</option>
+        <option value="orta" selected="">Orta</option>
         <option value="kalin">Kalın</option>
       </select>
 
       <span class="dtb-divider"></span>
 
       <button type="button" class="btn btn-sm" id="btn-p-undo" title="Geri Al (Ctrl+Z)">↶ Geri</button>
-      <button type="button" class="btn btn-sm" id="btn-p-redo" title="İleri Al (Ctrl+Y)" disabled>↷ İleri</button>
+      <button type="button" class="btn btn-sm" id="btn-p-redo" title="İleri Al (Ctrl+Y)" disabled="">↷ İleri</button>
       <button type="button" class="btn btn-sm" id="btn-p-clear" title="Tahtayı Temizle">🗑 Temizle</button>
       <button type="button" class="btn btn-sm btn-warning hidden" id="btn-p-undo-clear" title="Yanlışlıkla temizlenen çizimi geri getir">↩ Temizlemeyi Geri Al</button>
     </div>
   </div>
 
   <!-- =========================================================================
-       EKRAN 6: ÖĞRETMEN YÖNETİM PANELİ (6 SEKMELİ)
+       EKRAN 6: ÖĞRETMEN YÖNETİM PANELİ (6 SEKME)
        ========================================================================= -->
-  <section id="view-teacher" class="container hidden no-print">
+  <section id="view-teacher" class="container hidden">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
       <div>
         <h2 style="font-size: 1.2rem;">Öğretmen Yönetim Paneli</h2>
-        <p style="font-size: 0.86rem; color: var(--text-muted);">Tüm sınıf, konu, HTML paketi, öğrenci, puansız eksik raporu ve bildirim yönetimi buradan yapılır.</p>
+        <p style="font-size: 0.86rem; color: var(--text-muted);">Tüm sınıf, konu, HTML paketi, A4 şifre şeridi, eksik takibi ve bildirim yönetimi buradan yapılır.</p>
       </div>
       <button id="btn-teacher-back" class="btn">← Portal Görünümüne Dön</button>
     </div>
@@ -1583,12 +1583,12 @@
         </div>
         <div class="field">
           <label for="t-sinif-ad">Görünen Sınıf Adı</label>
-          <input id="t-sinif-ad" class="input" type="text" />
+          <input id="t-sinif-ad" class="input" type="text">
         </div>
       </div>
       <div class="field">
         <label for="t-sinif-duyuru">Sınıf Duyuru Metni</label>
-        <input id="t-sinif-duyuru" class="input" type="text" placeholder="Bu sınıfa özel tek satırlık duyuru..." />
+        <input id="t-sinif-duyuru" class="input" type="text" placeholder="Bu sınıfa özel tek satırlık duyuru...">
       </div>
       <div class="field">
         <label>Bu Sınıfa Açık Konular</label>
@@ -1603,17 +1603,17 @@
       <div class="two-col">
         <div class="field">
           <label for="t-konu-kod">Konu Kodu (Benzersiz, Türkçe karaktersiz)</label>
-          <input id="t-konu-kod" class="input" type="text" placeholder="Örn: CEMBER_H1" />
+          <input id="t-konu-kod" class="input" type="text" placeholder="Örn: CEMBER_H1">
         </div>
         <div class="field">
           <label for="t-konu-baslik">Konu Başlığı</label>
-          <input id="t-konu-baslik" class="input" type="text" placeholder="Örn: Çemberde Açılar" />
+          <input id="t-konu-baslik" class="input" type="text" placeholder="Örn: Çemberde Açılar">
         </div>
       </div>
       <div class="two-col">
         <div class="field">
           <label for="t-konu-kapsam">Kısa Açıklama / Kapsam</label>
-          <input id="t-konu-kapsam" class="input" type="text" placeholder="Örn: Merkez, çevre, teğet-kiriş açılar" />
+          <input id="t-konu-kapsam" class="input" type="text" placeholder="Örn: Merkez, çevre, teğet-kiriş açılar">
         </div>
         <div class="field">
           <label for="t-konu-durum">Yayın Durumu</label>
@@ -1626,13 +1626,13 @@
 
       <div style="display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0 16px;">
         <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
-          <input type="checkbox" id="t-konu-ders" checked /> 1. Ders İşleme Açık
+          <input type="checkbox" id="t-konu-ders" checked=""> 1. Ders İşleme Açık
         </label>
         <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
-          <input type="checkbox" id="t-konu-osym" /> 2. ÖSYM &amp; Yeni Nesil Açık
+          <input type="checkbox" id="t-konu-osym"> 2. ÖSYM &amp; Yeni Nesil Açık
         </label>
         <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
-          <input type="checkbox" id="t-konu-odev" /> 3. Ödev Açık
+          <input type="checkbox" id="t-konu-odev"> 3. Ödev Açık
         </label>
       </div>
 
@@ -1686,13 +1686,13 @@
         <div style="font-size: 0.84rem; color: var(--text-muted);">
           İçindeki Konu Anlatımı, Etkinlik, Soru ve Animasyon bölümleri otomatik tanınır. Boyut sınırı yoktur (Kapalı Drive).
         </div>
-        <input type="file" id="t-paket-file" accept=".html,.htm" class="hidden" />
+        <input type="file" id="t-paket-file" accept=".html,.htm" class="hidden">
       </div>
 
       <div id="t-paket-secilen-bilgi" class="alert alert-info hidden" style="margin-top: 12px;"></div>
 
       <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center;">
-        <button type="button" class="btn btn-primary" id="btn-t-paket-upload" disabled>Seçili HTML Paketini Kaydet ve Yayınla</button>
+        <button type="button" class="btn btn-primary" id="btn-t-paket-upload" disabled="">Seçili HTML Paketini Kaydet ve Yayınla</button>
         <button type="button" class="btn btn-anim" id="btn-t-paket-sample">✦ Örnek Föy Paketi Yükle (Hızlı Test)</button>
         <button type="button" class="btn btn-sm hidden" id="btn-t-paket-preview">👁 Önizle</button>
       </div>
@@ -1708,7 +1708,7 @@
             <h3 id="t-soru-form-baslik">Tekli İçerik Ekle</h3>
             <button type="button" class="btn btn-sm hidden" id="btn-t-cancel-edit">Yeni İçerik Moduna Dön</button>
           </div>
-          <input type="hidden" id="t-soru-id" value="" />
+          <input type="hidden" id="t-soru-id" value="">
 
           <div class="two-col">
             <div>
@@ -1718,12 +1718,12 @@
                   <select id="t-soru-tip" class="select-input">
                     <option value="konu">Konu Anlatımı</option>
                     <option value="etkinlik">Etkinlik</option>
-                    <option value="soru" selected>Soru</option>
+                    <option value="soru" selected="">Soru</option>
                   </select>
                 </div>
                 <div class="field">
                   <label for="t-soru-sira">Sıra No</label>
-                  <input type="number" id="t-soru-sira" class="input" value="1" min="1" />
+                  <input type="number" id="t-soru-sira" class="input" value="1" min="1">
                 </div>
               </div>
               <div class="field">
@@ -1732,14 +1732,14 @@
               </div>
               <div class="field">
                 <label for="t-soru-cevap">Doğru Cevap (İsteğe bağlı)</label>
-                <input type="text" id="t-soru-cevap" class="input" placeholder="Örn: 55°" />
+                <input type="text" id="t-soru-cevap" class="input" placeholder="Örn: 55°">
               </div>
               <div class="field">
                 <label>Görsel (Ctrl+V ile Yapıştır veya Seç)</label>
                 <div class="paste-zone" id="t-paste-zone" tabindex="0">
                   <div style="font-weight: 700;">Görseli buraya yapıştırın (Ctrl+V) veya tıklayın</div>
-                  <input type="file" id="t-soru-file" accept="image/*" class="hidden" />
-                  <img id="t-soru-preview" class="paste-preview hidden" alt="Önizleme" />
+                  <input type="file" id="t-soru-file" accept="image/*" class="hidden">
+                  <img id="t-soru-preview" class="paste-preview hidden" alt="Önizleme">
                 </div>
                 <button type="button" class="btn btn-sm hidden" id="btn-t-clear-img" style="margin-top: 6px; align-self: flex-start;">Görseli Kaldır</button>
               </div>
@@ -1770,10 +1770,10 @@
                 <div id="t-yan-veri-wrap" class="hidden">
                   <div class="field">
                     <label for="t-yan-baslik">Başlık</label>
-                    <input type="text" id="t-yan-baslik" class="input" placeholder="Örn: Animasyonu Aç" />
+                    <input type="text" id="t-yan-baslik" class="input" placeholder="Örn: Animasyonu Aç">
                   </div>
                   <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
-                    <input type="file" id="t-html-file-input" accept=".html,.htm,.svg,.txt" class="hidden" />
+                    <input type="file" id="t-html-file-input" accept=".html,.htm,.svg,.txt" class="hidden">
                     <button type="button" class="btn btn-sm" id="btn-t-load-html-file">📄 .html Seç</button>
                     <button type="button" class="btn btn-anim btn-sm" id="btn-t-preview-anim">👁 Önizle</button>
                   </div>
@@ -1809,7 +1809,8 @@
           </div>
           <div class="field">
             <label for="t-ogr-bulk">Öğrenci Listesi</label>
-            <textarea id="t-ogr-bulk" class="textarea" rows="6" placeholder="ali.yilmaz, Ali Yılmaz&#10;ayse.kaya, Ayşe Kaya"></textarea>
+            <textarea id="t-ogr-bulk" class="textarea" rows="6" placeholder="ali.yilmaz, Ali Yılmaz
+ayse.kaya, Ayşe Kaya"></textarea>
           </div>
           <button id="btn-t-add-students" class="btn btn-primary">Öğrencileri Ekle ve Geçici Şifre Üret</button>
 
@@ -1865,7 +1866,7 @@
         <div class="field" style="margin-bottom: 0; min-width: 190px; flex: 1;">
           <label for="t-rapor-durum">Durum Filtresi</label>
           <select id="t-rapor-durum" class="select-input">
-            <option value="eksikler" selected>Sadece Eksikler (Takıldım + Tam Oturmadı)</option>
+            <option value="eksikler" selected="">Sadece Eksikler (Takıldım + Tam Oturmadı)</option>
             <option value="tumu">Tüm İşaretlemeler</option>
             <option value="Takildim">Sadece Takıldım</option>
             <option value="Tam_Oturmadi">Sadece Tam Oturmadı</option>
@@ -1917,7 +1918,7 @@
         </div>
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
           <select id="t-bildirim-filtre" class="select-input compact">
-            <option value="Yeni" selected>Sadece Bekleyenler (Yeni)</option>
+            <option value="Yeni" selected="">Sadece Bekleyenler (Yeni)</option>
             <option value="Tumu">Tümü</option>
             <option value="Cozuldu">Çözülenler</option>
           </select>
@@ -1934,18 +1935,18 @@
   <!-- =========================================================================
        MODALLAR (ŞİFRE DEĞİŞTİR, BİLDİRİM, ANİMASYON PENCERESİ, ONAY)
        ========================================================================= -->
-  <div id="modal-pw" class="modal-backdrop hidden no-print">
+  <div id="modal-pw" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 style="margin-bottom: 10px;">Şifremi Değiştir</h3>
       <div id="modal-pw-alert" class="alert alert-error hidden"></div>
       <form id="form-change-pw">
         <div class="field">
           <label for="pw-old">Mevcut Şifre</label>
-          <input id="pw-old" class="input" type="password" required />
+          <input id="pw-old" class="input" type="password" required="">
         </div>
         <div class="field">
           <label for="pw-new">Yeni Şifre (en az 6 karakter)</label>
-          <input id="pw-new" class="input" type="password" minlength="6" required />
+          <input id="pw-new" class="input" type="password" minlength="6" required="">
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 8px;">
           <button type="button" class="btn" id="btn-close-pw-modal">Vazgeç</button>
@@ -1955,7 +1956,7 @@
     </div>
   </div>
 
-  <div id="modal-report" class="modal-backdrop hidden no-print">
+  <div id="modal-report" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 style="margin-bottom: 6px;">Hata / Eksik Bildir</h3>
       <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">
@@ -1964,7 +1965,7 @@
       <form id="form-report">
         <div class="field">
           <label for="report-note">Açıklamanız</label>
-          <textarea id="report-note" class="textarea" rows="4" required placeholder="Örn: 3. soruda açı değeri okunmuyor..."></textarea>
+          <textarea id="report-note" class="textarea" rows="4" required="" placeholder="Örn: 3. soruda açı değeri okunmuyor..."></textarea>
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 8px;">
           <button type="button" class="btn" id="btn-close-report">Vazgeç</button>
@@ -1974,7 +1975,7 @@
     </div>
   </div>
 
-  <div id="modal-anim" class="modal-backdrop hidden no-print">
+  <div id="modal-anim" class="modal-backdrop hidden">
     <div class="modal-card modal-wide">
       <div class="side-anim-header">
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -1990,7 +1991,7 @@
     </div>
   </div>
 
-  <div id="modal-confirm" class="modal-backdrop hidden no-print">
+  <div id="modal-confirm" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 id="confirm-title" style="margin-bottom: 8px;">Onay</h3>
       <p id="confirm-message" style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;"></p>
@@ -2003,10 +2004,8 @@
 
   <div id="toast-container" class="toast-container no-print"></div>
 
-  <!-- =========================================================================
-       YAZDIRILABİLİR A4 ŞİFRE ŞERİDİ ALANI (EKRANDA GİZLİ, SADECE YAZDIRMADA AÇIK)
-       ========================================================================= -->
-  <div id="print-pw-area" aria-hidden="true"></div>
+  <!-- KESİLEBİLİR A4 ŞİFRE ŞERİDİ YAZDIRMA ALANI (Sadece yazdırırken görünür) -->
+  <section id="print-pw-area" aria-hidden="true"></section>
 <!-- === PARCA:02 SON === -->
 
   <script>
@@ -2052,6 +2051,7 @@
       aktifSinif: '',
       tumSiniflar: [],
       konular: [],
+      kapaliKonulariGoster: false,
       aktifKonu: null,
       aktifSekme: 'Ders',
       sorular: [],
@@ -2297,8 +2297,85 @@
       }
     }
 
+    function anasayfaKonulariniCiz() {
+      const ogretmenMi = APP.user && APP.user.rol === 'OGRETMEN';
+      const grid = $('home-topics-grid');
+      const countEl = $('home-topics-count');
+
+      const aktifKonular = ogretmenMi
+        ? APP.konular.filter((k) => Boolean(k.buSiniftaAktif))
+        : APP.konular;
+      const kapaliKonular = ogretmenMi
+        ? APP.konular.filter((k) => !k.buSiniftaAktif)
+        : [];
+
+      const gosterilecek = (ogretmenMi && APP.kapaliKonulariGoster)
+        ? aktifKonular.concat(kapaliKonular)
+        : aktifKonular;
+
+      if (ogretmenMi && kapaliKonular.length > 0) {
+        const btnMetin = APP.kapaliKonulariGoster
+          ? `🙈 Kapalıları Gizle (${kapaliKonular.length})`
+          : `👁 Kapalıları Göster (${kapaliKonular.length})`;
+        countEl.innerHTML = `<span>${aktifKonular.length} aktif konu</span> <button type="button" id="btn-toggle-closed-topics" class="btn btn-xs ${APP.kapaliKonulariGoster ? 'btn-active-toggle' : ''}" style="margin-left: 8px;">${btnMetin}</button>`;
+        const toggleBtn = $('btn-toggle-closed-topics');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            APP.kapaliKonulariGoster = !APP.kapaliKonulariGoster;
+            anasayfaKonulariniCiz();
+          });
+        }
+      } else {
+        countEl.textContent = `${gosterilecek.length} konu`;
+      }
+
+      if (gosterilecek.length === 0) {
+        let baslik = 'Bu sınıf için henüz açılmış konu bulunmuyor.';
+        let aciklama = 'Öğretmeniniz ilk üniteyi açtığında burada görünecektir.';
+        if (ogretmenMi) {
+          if (APP.konular.length === 0) {
+            baslik = 'Henüz konu eklenmedi.';
+            aciklama = 'Üstteki Öğretmen Paneli > 2. Konu Ekle sekmesinden ilk konuyu oluşturup 3. sekmeden HTML paketini yükleyebilirsiniz.';
+          } else {
+            baslik = `${APP.aktifSinif} sınıfında henüz aktif konu yok.`;
+            aciklama = 'Öğretmen Paneli > 1. Sınıf Duyuru & Aktif Konular sekmesinden bu sınıfın kaynağına ait föyleri işaretleyebilirsiniz.';
+          }
+        }
+        grid.innerHTML = `<div class="card" style="grid-column: 1 / -1; text-align: center; padding: 30px;">
+          <strong>${escapeHtml(baslik)}</strong>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">${escapeHtml(aciklama)}</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = gosterilecek.map((k) => {
+        const rozetler = [];
+        if (k.dersAcik) rozetler.push('<span class="badge badge-primary">Ders İşleme</span>');
+        if (k.osymAcik) rozetler.push('<span class="badge badge-anim">ÖSYM &amp; Yeni Nesil</span>');
+        if (k.odevAcik) rozetler.push('<span class="badge badge-success">Ödev</span>');
+        const kapaliMi = ogretmenMi && !k.buSiniftaAktif;
+        if (kapaliMi) rozetler.push('<span class="badge badge-muted">Bu Sınıfta Kapalı</span>');
+        if (ogretmenMi && k.durum !== 'Yayinda') rozetler.push('<span class="badge badge-warning">Taslak</span>');
+
+        const pasifStil = kapaliMi ? ' style="opacity: 0.68; border-style: dashed;"' : '';
+        return `<div class="topic-card" data-open-topic="${escapeHtml(k.konuKodu)}"${pasifStil}>
+          <div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">${escapeHtml(k.konuKodu)}</div>
+            <h3 style="font-size: 1.05rem; margin: 4px 0;">${escapeHtml(k.baslik)}</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">${escapeHtml(k.kapsam || 'Çalışma alanı')}</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">${rozetler.join('')}</div>
+        </div>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-open-topic]').forEach((card) => {
+        card.addEventListener('click', () => konuyuAc(card.getAttribute('data-open-topic'), 'Ders', 0));
+      });
+    }
+
     async function anasayfayiYukle(sinifKodu = '') {
       ekraniGoster('view-home');
+      APP.kapaliKonulariGoster = false;
       try {
         const hedefSinif = sinifKodu || APP.aktifSinif || (APP.user.rol === 'OGRENCI' ? APP.user.sinif : '');
         const res = await apiCagir('anasayfaVerisi', { sinifKodu: hedefSinif });
@@ -2322,12 +2399,12 @@
         $('home-class-code').textContent = res.sinif.kod;
         $('home-announcement').textContent = res.sinif.duyuru || 'Hoş geldiniz.';
 
-        // Kaldığın yerden devam et
+        // Kaldığın yerden devam et (yalnızca bu sınıfta aktif olan konular için göster)
         const lastRaw = SafeStorage.get(STORAGE_KEYS.LAST_VISIT + '_' + APP.user.kullaniciAdi);
         if (lastRaw) {
           try {
             const last = JSON.parse(lastRaw);
-            const konu = APP.konular.find((k) => k.konuKodu === last.konuKodu);
+            const konu = APP.konular.find((k) => k.konuKodu === last.konuKodu && (APP.user.rol !== 'OGRETMEN' || k.buSiniftaAktif));
             if (konu) {
               $('card-resume').classList.remove('hidden');
               $('resume-text').textContent = `${konu.baslik} • Bölüm ${last.soruNo || 1}`;
@@ -2352,41 +2429,8 @@
             : 'Harika! Şu an işaretli bir eksiğin görünmüyor.';
         }
 
-        // Konu kartları
-        const grid = $('home-topics-grid');
-        $('home-topics-count').textContent = `${APP.konular.length} konu`;
-
-        if (APP.konular.length === 0) {
-          grid.innerHTML = `<div class="card" style="grid-column: 1 / -1; text-align: center; padding: 30px;">
-            <strong>${ogretmenMi ? 'Henüz konu eklenmedi.' : 'Bu sınıf için henüz açılmış konu bulunmuyor.'}</strong>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 6px;">
-              ${ogretmenMi ? 'Üstteki Öğretmen Paneli > 2. Konu Ekle sekmesinden ilk konuyu oluşturup 3. sekmeden HTML paketini yükleyebilirsiniz.' : 'Öğretmeniniz ilk üniteyi açtığında burada görünecektir.'}
-            </p>
-          </div>`;
-          return;
-        }
-
-        grid.innerHTML = APP.konular.map((k) => {
-          const rozetler = [];
-          if (k.dersAcik) rozetler.push('<span class="badge badge-primary">Ders İşleme</span>');
-          if (k.osymAcik) rozetler.push('<span class="badge badge-anim">ÖSYM &amp; Yeni Nesil</span>');
-          if (k.odevAcik) rozetler.push('<span class="badge badge-success">Ödev</span>');
-          if (ogretmenMi && !k.buSiniftaAktif) rozetler.push('<span class="badge badge-muted">Bu Sınıfta Kapalı</span>');
-          if (ogretmenMi && k.durum !== 'Yayinda') rozetler.push('<span class="badge badge-warning">Taslak</span>');
-
-          return `<div class="topic-card" data-open-topic="${escapeHtml(k.konuKodu)}">
-            <div>
-              <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">${escapeHtml(k.konuKodu)}</div>
-              <h3 style="font-size: 1.05rem; margin: 4px 0;">${escapeHtml(k.baslik)}</h3>
-              <p style="font-size: 0.85rem; color: var(--text-muted);">${escapeHtml(k.kapsam || 'Çalışma alanı')}</p>
-            </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 6px;">${rozetler.join('')}</div>
-          </div>`;
-        }).join('');
-
-        grid.querySelectorAll('[data-open-topic]').forEach((card) => {
-          card.addEventListener('click', () => konuyuAc(card.getAttribute('data-open-topic'), 'Ders', 0));
-        });
+        // Konu kartlarını sınıfa göre çiz
+        anasayfaKonulariniCiz();
       } catch (err) {
         showToast(err.message || 'Bağlantı hatası.', 'error');
       }
