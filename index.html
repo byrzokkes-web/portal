@@ -454,6 +454,116 @@
     .anim-star { font-size: 0.78rem; color: var(--anim-accent); }
     .q-pill.active .anim-star { color: #fde68a; }
 
+    /* =========================================================================
+       SAĞDAN BÖLÜM / SORU GEÇİŞ ŞERİDİ (#paket-side-nav — TÜM FÖYLERDE OTOMATİK)
+       ========================================================================= */
+    .paket-side-nav {
+      position: fixed;
+      right: 8px;
+      top: 50%;
+      z-index: 52;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .paket-side-toggle {
+      pointer-events: auto;
+      width: 24px;
+      height: 54px;
+      border: 1.5px solid var(--border-strong);
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text-main);
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: -4px 4px 14px rgba(15, 23, 42, 0.14);
+    }
+
+    body.dark-theme .paket-side-toggle {
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .paket-side-toggle:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .paket-side-panel {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 64px;
+      padding: 7px 5px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 13px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    body.dark-theme .paket-side-panel {
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .paket-side-nav.collapsed .paket-side-panel {
+      display: none !important;
+    }
+
+    .paket-side-nav.collapsed .paket-side-toggle {
+      border-right: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      width: 30px;
+      height: 58px;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .paket-side-arrow {
+      width: 100%;
+      height: 30px;
+      padding: 0 !important;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    .paket-side-pills {
+      width: 100%;
+      max-height: 56vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 2px 1px;
+      scrollbar-width: thin;
+    }
+
+    .paket-side-pills .q-pill {
+      width: 100%;
+      min-width: 0;
+      height: 31px;
+      padding: 0 3px;
+      font-size: 0.72rem;
+      border-radius: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .paket-side-counter {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1;
+      padding-top: 2px;
+    }
+
     .board-controls-bar {
       display: flex;
       align-items: center;
@@ -659,6 +769,41 @@
       gap: 8px;
       min-width: 196px;
       z-index: 60;
+    }
+
+    .dtb-popover.dtb-shapes-pop {
+      min-width: 248px;
+    }
+
+    .dtb-shapes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .dtb-shape-btn {
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 4px !important;
+      font-size: 0.72rem;
+      line-height: 1.15;
+    }
+
+    .dtb-shape-btn .s-ico {
+      font-size: 1.12rem;
+      line-height: 1;
+    }
+
+    .dtb-poly-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
     .dtb-popover.pop-below {
@@ -1522,6 +1667,17 @@
         <div id="paket-status-banner" class="board-readonly-banner">Etkileşim Modu (Animasyon &amp; İpucu Aktif)</div>
       </div>
 
+      <!-- SAĞDAN BÖLÜM / SORU GEÇİŞ ŞERİDİ (TÜM ESKİ VE YENİ FÖYLERDE OTOMATİK) -->
+      <aside id="paket-side-nav" class="paket-side-nav hidden no-print" aria-label="Sağdan Bölüm ve Soru Geçişi">
+        <button type="button" id="btn-side-nav-toggle" class="paket-side-toggle" title="Bölüm Geçiş Şeridini Gizle">❯</button>
+        <div class="paket-side-panel">
+          <button type="button" class="btn paket-side-arrow" id="btn-side-prev" title="Önceki Bölüm (←)">▲</button>
+          <div class="paket-side-pills" id="paket-side-pills"></div>
+          <button type="button" class="btn paket-side-arrow" id="btn-side-next" title="Sonraki Bölüm (→)">▼</button>
+          <span id="paket-side-counter" class="paket-side-counter">1/1</span>
+        </div>
+      </aside>
+
       <div class="question-footer">
         <div class="tracking-group" id="paket-tracking-group">
           <span id="paket-tracking-label" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">Bu bölüm sende nasıl?</span>
@@ -1620,7 +1776,7 @@
   </section>
 
   <!-- =========================================================================
-       SADE, ZOOM KORUMALI, HER ZAMAN GÖRÜNÜR KALEM ÇUBUĞU (#draw-toolbar)
+       SADE, ZOOM KORUMALI, GEOMETRİK ŞEKİLLİ KALEM ÇUBUĞU (#draw-toolbar)
        ========================================================================= -->
   <div id="draw-toolbar" class="hidden no-print" role="toolbar" aria-label="Akıllı Tahta Kalem Çubuğu">
     <button type="button" id="dtb-mini-fab" class="dtb-mini-fab" title="Araç Çubuğunu Aç (Sürükleyerek taşıyabilirsiniz)">🖱️</button>
@@ -1633,6 +1789,7 @@
       <button type="button" class="btn dtb-icon-btn" data-ptool="highlighter" id="ptool-highlighter" title="Fosforlu Kalem">🖍</button>
       <button type="button" class="btn dtb-icon-btn" data-ptool="line" id="ptool-line" title="Düz Çizgi">╱</button>
       <button type="button" class="btn dtb-icon-btn" data-ptool="dashed" id="ptool-dashed" title="Yardımcı Kesikli Çizgi">┄</button>
+      <button type="button" class="btn dtb-icon-btn" id="btn-dtb-shapes" title="Hazır Geometrik Şekiller (Kare, Dikdörtgen, Yuvarlak, Üçgen, Altıgen, Çokgen)">⬡</button>
       <button type="button" class="btn dtb-icon-btn" data-ptool="eraser" id="ptool-eraser" title="Silgi">⌫</button>
 
       <span class="dtb-divider"></span>
@@ -1656,6 +1813,39 @@
       <button type="button" class="btn dtb-icon-btn" id="btn-dtb-collapse" title="Simgeye Küçült ve İmlece Geç">✕</button>
     </div>
 
+    <!-- Açılır Geometrik Şekiller Paleti -->
+    <div id="dtb-shapes-popover" class="dtb-popover dtb-shapes-pop hidden">
+      <div class="dtb-shapes-grid">
+        <button type="button" class="btn dtb-shape-btn" data-pshape="square" title="Kare">
+          <span class="s-ico">□</span><span>Kare</span>
+        </button>
+        <button type="button" class="btn dtb-shape-btn" data-pshape="rect" title="Dikdörtgen">
+          <span class="s-ico">▭</span><span>Dikdörtgen</span>
+        </button>
+        <button type="button" class="btn dtb-shape-btn" data-pshape="circle" title="Yuvarlak / Çember">
+          <span class="s-ico">○</span><span>Yuvarlak</span>
+        </button>
+        <button type="button" class="btn dtb-shape-btn" data-pshape="triangle" title="Üçgen">
+          <span class="s-ico">△</span><span>Üçgen</span>
+        </button>
+        <button type="button" class="btn dtb-shape-btn" data-pshape="hexagon" title="Düzgün Altıgen">
+          <span class="s-ico">⬡</span><span>Altıgen</span>
+        </button>
+        <button type="button" class="btn dtb-shape-btn" data-pshape="polygon" title="Düzgün Çokgen">
+          <span class="s-ico">⬟</span><span>Çokgen</span>
+        </button>
+      </div>
+      <div class="dtb-poly-row">
+        <span>Çokgen kenar sayısı:</span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button type="button" class="btn btn-xs" id="btn-poly-minus" title="Kenar Sayısını Azalt">−</button>
+          <strong id="dtb-poly-sides-val" style="min-width: 18px; text-align: center; color: var(--text-main);">5</strong>
+          <button type="button" class="btn btn-xs" id="btn-poly-plus" title="Kenar Sayısını Artır">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Açılır Renk & Kalınlık Paleti -->
     <div id="dtb-style-popover" class="dtb-popover hidden">
       <div class="dtb-popover-row">
         <button type="button" class="color-dot p-color-dot active" data-pcolor="#18212f" style="background: #18212f;" title="Siyah"></button>
@@ -2668,8 +2858,30 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
 /* === PARCA:04 BASLANGIC === */
     /* =========================================================================
-       MODÜL 6: ORTAK KALEM, GEÇMİŞ (GERİ AL / İLERİ AL) VE ÇİZİM YARDIMCILARI
+       MODÜL 6: ORTAK KALEM, GEOMETRİK ŞEKİLLER, GEÇMİŞ (GERİ/İLERİ AL) VE ÇİZİM
        ========================================================================= */
+    const SEKIL_IKONLARI = {
+      square: '□',
+      rect: '▭',
+      circle: '○',
+      triangle: '△',
+      hexagon: '⬡',
+      polygon: '⬟'
+    };
+
+    const SEKIL_ADLARI = {
+      square: 'Kare',
+      rect: 'Dikdörtgen',
+      circle: 'Yuvarlak (Çember)',
+      triangle: 'Üçgen',
+      hexagon: 'Düzgün Altıgen',
+      polygon: 'Çokgen'
+    };
+
+    if (!APP.activeShape) APP.activeShape = 'square';
+    if (!APP.polygonSides) APP.polygonSides = 5;
+    if (typeof APP.sideNavCollapsed !== 'boolean') APP.sideNavCollapsed = false;
+
     function cizimIzinliMi() {
       if (!APP.user) return false;
       if (APP.tahtaModu === 'temiz') return true;
@@ -2690,6 +2902,91 @@ ayse.kaya, Ayşe Kaya"></textarea>
       } else {
         APP.ogretmenRedo = [];
       }
+    }
+
+    function sekilNoktalariUret(tur, basPt, bitPt, kenarSayisi = 5) {
+      const [x1, y1] = basPt;
+      const [x2, y2] = bitPt;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      if (Math.hypot(dx, dy) < 0.0015) return [basPt];
+
+      const r4 = (v) => Number(v.toFixed(4));
+
+      if (tur === 'rect') {
+        return [
+          [r4(x1), r4(y1)],
+          [r4(x2), r4(y1)],
+          [r4(x2), r4(y2)],
+          [r4(x1), r4(y2)],
+          [r4(x1), r4(y1)]
+        ];
+      }
+
+      if (tur === 'square') {
+        const kenar = Math.max(Math.abs(dx), Math.abs(dy));
+        const sx = dx >= 0 ? 1 : -1;
+        const sy = dy >= 0 ? 1 : -1;
+        const nx = x1 + sx * kenar;
+        const ny = y1 + sy * kenar;
+        return [
+          [r4(x1), r4(y1)],
+          [r4(nx), r4(y1)],
+          [r4(nx), r4(ny)],
+          [r4(x1), r4(ny)],
+          [r4(x1), r4(y1)]
+        ];
+      }
+
+      if (tur === 'triangle') {
+        const minX = Math.min(x1, x2);
+        const maxX = Math.max(x1, x2);
+        const minY = Math.min(y1, y2);
+        const maxY = Math.max(y1, y2);
+        const tepeX = (minX + maxX) / 2;
+        return [
+          [r4(tepeX), r4(minY)],
+          [r4(maxX), r4(maxY)],
+          [r4(minX), r4(maxY)],
+          [r4(tepeX), r4(minY)]
+        ];
+      }
+
+      if (tur === 'circle') {
+        const cap = Math.max(Math.abs(dx), Math.abs(dy));
+        const sx = dx >= 0 ? 1 : -1;
+        const sy = dy >= 0 ? 1 : -1;
+        const r = cap / 2;
+        const cx = x1 + sx * r;
+        const cy = y1 + sy * r;
+        const adim = 48;
+        const pts = [];
+        for (let i = 0; i <= adim; i++) {
+          const aci = (i / adim) * Math.PI * 2;
+          pts.push([r4(cx + r * Math.cos(aci)), r4(cy + r * Math.sin(aci))]);
+        }
+        return pts;
+      }
+
+      // Düzgün altıgen (6) veya düzgün çokgen (3..12) — tabanı tam yatay hizalı
+      const n = tur === 'hexagon' ? 6 : Math.max(3, Math.min(12, Number(kenarSayisi) || 5));
+      const cap = Math.max(Math.abs(dx), Math.abs(dy));
+      const sx = dx >= 0 ? 1 : -1;
+      const sy = dy >= 0 ? 1 : -1;
+      const r = cap / 2;
+      const cx = x1 + sx * r;
+      const cy = y1 + sy * r;
+
+      let baslangicAci = -Math.PI / 2;
+      if (n % 4 === 2) baslangicAci = 0;            // 6, 10: üst ve alt kenar tam yatay
+      else if (n % 4 === 0) baslangicAci = Math.PI / n; // 4, 8, 12: taban tam yatay
+
+      const pts = [];
+      for (let i = 0; i <= n; i++) {
+        const aci = baslangicAci + (i / n) * Math.PI * 2;
+        pts.push([r4(cx + r * Math.cos(aci)), r4(cy + r * Math.sin(aci))]);
+      }
+      return pts;
     }
 
     function kalemDugmeleriniGuncelle() {
@@ -2723,8 +3020,10 @@ ayse.kaya, Ayşe Kaya"></textarea>
         b.classList.toggle('btn-active-toggle', b.getAttribute('data-psize') === APP.strokeSizeKey);
       });
 
-      // İmleç ↔ Kalem görsel durumunu senkronize et
+      // İmleç ↔ Kalem ↔ Geometrik Şekil görsel durumunu senkronize et
       const etkilesimde = Boolean(APP.paketEtkilesimModu);
+      const sekilModu = !etkilesimde && APP.tool === 'shape';
+
       if ($('btn-dtb-cursor')) {
         $('btn-dtb-cursor').classList.toggle('dtb-cursor-active', etkilesimde);
       }
@@ -2733,14 +3032,33 @@ ayse.kaya, Ayşe Kaya"></textarea>
         b.classList.toggle('btn-active-toggle', aktif);
       });
 
+      const shapesBtn = $('btn-dtb-shapes');
+      if (shapesBtn) {
+        shapesBtn.classList.toggle('btn-active-toggle', sekilModu || DTB_STATE.shapesOpen);
+        shapesBtn.textContent = SEKIL_IKONLARI[APP.activeShape] || '⬡';
+        const sekilAd = APP.activeShape === 'polygon'
+          ? `${APP.polygonSides}-gen Çokgen`
+          : (SEKIL_ADLARI[APP.activeShape] || 'Geometrik Şekiller');
+        shapesBtn.title = `Hazır Geometrik Şekiller (Seçili: ${sekilAd})`;
+      }
+
+      document.querySelectorAll('[data-pshape]').forEach((b) => {
+        const secili = sekilModu && b.getAttribute('data-pshape') === APP.activeShape;
+        b.classList.toggle('btn-active-toggle', secili);
+      });
+
+      if ($('dtb-poly-sides-val')) {
+        $('dtb-poly-sides-val').textContent = String(APP.polygonSides);
+      }
+
       // Küçültülmüş mini düğme görünümü
       const miniFab = $('dtb-mini-fab');
       if (miniFab) {
-        miniFab.textContent = etkilesimde ? '🖱️' : '✏️';
+        miniFab.textContent = etkilesimde ? '🖱️' : (sekilModu ? (SEKIL_IKONLARI[APP.activeShape] || '⬡') : '✏️');
         miniFab.style.borderColor = etkilesimde ? 'var(--etk-accent)' : (APP.color || 'var(--primary)');
         miniFab.title = etkilesimde
           ? 'Araç Çubuğunu Aç (Şu an: İmleç Modu)'
-          : 'Araç Çubuğunu Aç (Şu an: Kalem Modu)';
+          : (sekilModu ? 'Araç Çubuğunu Aç (Şu an: Geometrik Şekil Modu)' : 'Araç Çubuğunu Aç (Şu an: Kalem Modu)');
       }
     }
 
@@ -2765,7 +3083,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
       return [Number(x.toFixed(4)), Number(y.toFixed(4))];
     }
 
-    // Genişliğe orantılı koordinat: sayfa boyu değişse veya ipucu açılsa bile çizim kaymaz/esnemez
+    // Genişliğe orantılı koordinat: sayfa boyu değişse veya ipucu açılsa bile çizim ve şekiller kaymaz/bozulmaz
     function normalizeNoktaGenislik(canvasEl, e, scrollY = 0) {
       const rect = canvasEl.getBoundingClientRect();
       const w = Math.max(1, rect.width);
@@ -2805,7 +3123,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
           if (s.tool === 'dashed') ctx.setLineDash([10, 7]);
         }
 
-        // Yeni çizimler (ym: 'w') genişlik oranlıdır; eski kayıtlar geriye dönük uyumlu kalır
+        // Yeni çizimler ve geometrik şekiller (ym: 'w') genişlik oranlıdır; eski kayıtlar uyumlu kalır
         const yOlcek = s.ym === 'w' ? w : h;
 
         ctx.beginPath();
@@ -2825,17 +3143,14 @@ ayse.kaya, Ayşe Kaya"></textarea>
     }
 
     /* =========================================================================
-       MODÜL 6B: SADE, ZOOM KORUMALI, HER ZAMAN GÖRÜNÜR KALEM ÇUBUĞU (#draw-toolbar)
-       - Hem İmleç (🖱️) hem Kalem (✏️) modunda ekranda kalır
-       - window.visualViewport ile yakınlaştırma (pinch/Ctrl+) yapılsa da ekrandan kaçmaz
-       - Dikey/Yatay (↕) dönebilir ve tek dokunuşla mini yuvarlak düğmeye (✕) küçülür
-       - Çift tıkla başlangıç konumuna (alt orta) sıfırlanır
+       MODÜL 6B: SADE, ZOOM KORUMALI KALEM ÇUBUĞU + GEOMETRİK ŞEKİLLER + SAĞ GEÇİŞ
        ========================================================================= */
     const DTB_STATE = {
       relX: 0.5,
       relY: 1,
       vertical: false,
       popoverOpen: false,
+      shapesOpen: false,
       vvBound: false
     };
 
@@ -2870,24 +3185,53 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
     function dtbPopoverKapat() {
       DTB_STATE.popoverOpen = false;
+      DTB_STATE.shapesOpen = false;
       if ($('dtb-style-popover')) $('dtb-style-popover').classList.add('hidden');
       if ($('btn-dtb-style')) $('btn-dtb-style').classList.remove('btn-active-toggle');
+      if ($('dtb-shapes-popover')) $('dtb-shapes-popover').classList.add('hidden');
+      kalemDugmeleriniGuncelle();
     }
 
-    function dtbPopoverKonumla() {
-      const pop = $('dtb-style-popover');
+    function dtbTekPopoverKonumla(pop) {
       const tb = $('draw-toolbar');
       if (!pop || !tb || pop.classList.contains('hidden')) return;
 
       pop.classList.remove('pop-below', 'pop-left', 'pop-right');
       if (DTB_STATE.vertical) {
         pop.classList.add(DTB_STATE.relX > 0.5 ? 'pop-left' : 'pop-right');
-      } else if (DTB_STATE.relY < 0.32) {
+      } else if (DTB_STATE.relY < 0.34) {
         pop.classList.add('pop-below');
       }
     }
 
+    function dtbPopoverKonumla() {
+      dtbTekPopoverKonumla($('dtb-style-popover'));
+      dtbTekPopoverKonumla($('dtb-shapes-popover'));
+    }
+
+    // Sağdaki bölüm/soru geçiş şeridini yakınlaştırmada (zoom) bile sağ kenarda sabit tutar
+    function clampSideNavPosition() {
+      const nav = $('paket-side-nav');
+      if (!nav || nav.classList.contains('hidden')) return;
+      if ($('paket-workspace') && $('paket-workspace').classList.contains('hidden')) return;
+
+      const vv = dtbViewportAl();
+      const invScale = vv.scale > 1.01 ? (1 / vv.scale) : 1;
+      const margin = 8 * invScale;
+
+      nav.style.transformOrigin = 'top right';
+      nav.style.transform = invScale < 0.999 ? `scale(${invScale.toFixed(4)})` : 'none';
+
+      const visH = nav.offsetHeight * invScale;
+      const targetTop = Math.max(vv.top + margin, vv.top + (vv.height - visH) / 2);
+      const targetRight = Math.max(margin, window.innerWidth - (vv.left + vv.width) + margin);
+
+      nav.style.top = Math.round(targetTop) + 'px';
+      nav.style.right = Math.round(targetRight) + 'px';
+    }
+
     function clampDrawToolbarPosition() {
+      clampSideNavPosition();
       const tb = $('draw-toolbar');
       if (!tb || tb.classList.contains('hidden')) return;
 
@@ -2959,12 +3303,45 @@ ayse.kaya, Ayşe Kaya"></textarea>
       }
     }
 
+    function sideNavOlaylariniKur() {
+      const nav = $('paket-side-nav');
+      if (!nav || nav.dataset.sideInit === '1') return;
+      nav.dataset.sideInit = '1';
+
+      if ($('btn-side-nav-toggle')) {
+        $('btn-side-nav-toggle').addEventListener('click', () => {
+          APP.sideNavCollapsed = !APP.sideNavCollapsed;
+          nav.classList.toggle('collapsed', APP.sideNavCollapsed);
+          $('btn-side-nav-toggle').textContent = APP.sideNavCollapsed ? '❮' : '❯';
+          $('btn-side-nav-toggle').title = APP.sideNavCollapsed ? 'Bölüm Geçiş Şeridini Aç' : 'Bölüm Geçiş Şeridini Gizle';
+          requestAnimationFrame(clampSideNavPosition);
+        });
+      }
+
+      if ($('btn-side-prev')) {
+        $('btn-side-prev').addEventListener('click', () => {
+          if (APP.aktifPaket && APP.aktifPaketKartIndex > 0) {
+            paketKartiniGoster(APP.aktifPaketKartIndex - 1, true);
+          }
+        });
+      }
+
+      if ($('btn-side-next')) {
+        $('btn-side-next').addEventListener('click', () => {
+          if (APP.aktifPaket && APP.aktifPaketKartIndex < APP.aktifPaket.kartlar.length - 1) {
+            paketKartiniGoster(APP.aktifPaketKartIndex + 1, true);
+          }
+        });
+      }
+    }
+
     function drawToolbarSuruklemeKur() {
+      sideNavOlaylariniKur();
       const tb = $('draw-toolbar');
       if (!tb || tb.dataset.dragInit === '1') return;
       tb.dataset.dragInit = '1';
 
-      // Yakınlaştırma (pinch-zoom / Ctrl+) sırasında çubuğu her zaman ekranda tut
+      // Yakınlaştırma (pinch-zoom / Ctrl+) sırasında çubuğu ve sağ geçiş şeridini her zaman ekranda tut
       if (!DTB_STATE.vvBound) {
         DTB_STATE.vvBound = true;
         if (window.visualViewport) {
@@ -3078,14 +3455,59 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       });
 
+      // Hazır Geometrik Şekiller açılır paleti (⬡)
+      if ($('btn-dtb-shapes')) {
+        $('btn-dtb-shapes').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const acilacak = !DTB_STATE.shapesOpen;
+          dtbPopoverKapat();
+          DTB_STATE.shapesOpen = acilacak;
+          if ($('dtb-shapes-popover')) {
+            $('dtb-shapes-popover').classList.toggle('hidden', !acilacak);
+          }
+          kalemDugmeleriniGuncelle();
+          if (acilacak) dtbPopoverKonumla();
+        });
+      }
+
+      // 6 Geometrik Şekil seçimi (Kare, Dikdörtgen, Yuvarlak, Üçgen, Altıgen, Çokgen)
+      tb.querySelectorAll('[data-pshape]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!cizimIzinliMi()) return;
+          APP.activeShape = btn.getAttribute('data-pshape');
+          APP.tool = 'shape';
+          APP.paketEtkilesimModu = false;
+          dtbPopoverKapat();
+          paketTahtaModunuUygula();
+          const etiket = APP.activeShape === 'polygon'
+            ? `${APP.polygonSides}-gen Çokgen`
+            : (SEKIL_ADLARI[APP.activeShape] || 'Şekil');
+          showToast(`${etiket} seçildi — tahtada sürükleyerek çizebilirsiniz.`);
+        });
+      });
+
+      // Çokgen kenar sayısı azalt / artır (3..12)
+      const polyDegistir = (fark) => {
+        if (!cizimIzinliMi()) return;
+        APP.polygonSides = Math.max(3, Math.min(12, (APP.polygonSides || 5) + fark));
+        APP.activeShape = 'polygon';
+        APP.tool = 'shape';
+        APP.paketEtkilesimModu = false;
+        paketTahtaModunuUygula();
+      };
+      if ($('btn-poly-minus')) $('btn-poly-minus').addEventListener('click', (e) => { e.stopPropagation(); polyDegistir(-1); });
+      if ($('btn-poly-plus')) $('btn-poly-plus').addEventListener('click', (e) => { e.stopPropagation(); polyDegistir(1); });
+
       // Renk & Kalınlık açılır paleti (●▾)
       if ($('btn-dtb-style')) {
         $('btn-dtb-style').addEventListener('click', (e) => {
           e.stopPropagation();
-          DTB_STATE.popoverOpen = !DTB_STATE.popoverOpen;
-          if ($('dtb-style-popover')) $('dtb-style-popover').classList.toggle('hidden', !DTB_STATE.popoverOpen);
-          $('btn-dtb-style').classList.toggle('btn-active-toggle', DTB_STATE.popoverOpen);
-          if (DTB_STATE.popoverOpen) dtbPopoverKonumla();
+          const acilacak = !DTB_STATE.popoverOpen;
+          dtbPopoverKapat();
+          DTB_STATE.popoverOpen = acilacak;
+          if ($('dtb-style-popover')) $('dtb-style-popover').classList.toggle('hidden', !acilacak);
+          $('btn-dtb-style').classList.toggle('btn-active-toggle', acilacak);
+          if (acilacak) dtbPopoverKonumla();
         });
       }
 
@@ -3110,9 +3532,9 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       });
 
-      // Dışarı tıklayınca renk/kalınlık paletini kapat
+      // Dışarı tıklayınca açık paletleri kapat
       document.addEventListener('pointerdown', (e) => {
-        if (!DTB_STATE.popoverOpen) return;
+        if (!DTB_STATE.popoverOpen && !DTB_STATE.shapesOpen) return;
         if (!tb.contains(e.target)) dtbPopoverKapat();
       });
 
@@ -3323,6 +3745,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
       $('paket-workspace').classList.remove('hidden');
       $('paket-loading').classList.remove('hidden');
+      sideNavOlaylariniKur();
 
       try {
         const cacheKey = `${paketMeta.driveId}__${paketMeta.guncelleme}`;
@@ -3358,13 +3781,14 @@ ayse.kaya, Ayşe Kaya"></textarea>
       const takipler = (APP.aktifPaket && APP.aktifPaket.takipler) || {};
       const tahtalar = (APP.aktifPaket && APP.aktifPaket.tahtalar) || {};
 
-      wrap.innerHTML = kartlar.map((k, idx) => {
+      const pillsHtml = kartlar.map((k, idx) => {
         const fullId = `${APP.aktifPaket.paketId}__${k.id}`;
         const durum = takipler[fullId] && takipler[fullId].durum ? ' status-' + takipler[fullId].durum : '';
         const cizimIz = tahtalar[fullId] && tahtalar[fullId].cizimVar ? '<span class="anim-star" title="Kayıtlı sınıf tahtası var">✎</span>' : '';
         return `<button class="q-pill type-${escapeHtml(k.tip || 'soru')} ${idx === APP.aktifPaketKartIndex ? 'active' : ''}${durum}" data-pk-idx="${idx}" title="${escapeHtml(k.baslik)}">${escapeHtml(k.id)}${cizimIz}</button>`;
       }).join('');
 
+      wrap.innerHTML = pillsHtml;
       wrap.querySelectorAll('[data-pk-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const i = Number(btn.getAttribute('data-pk-idx'));
@@ -3372,8 +3796,36 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       });
 
-      $('btn-paket-prev').disabled = APP.aktifPaketKartIndex <= 0;
-      $('btn-paket-next').disabled = APP.aktifPaketKartIndex >= kartlar.length - 1;
+      const ilkMi = APP.aktifPaketKartIndex <= 0;
+      const sonMu = APP.aktifPaketKartIndex >= kartlar.length - 1;
+      $('btn-paket-prev').disabled = ilkMi;
+      $('btn-paket-next').disabled = sonMu;
+
+      // Sağdaki Bölüm / Soru Geçiş Şeridini eşzamanlı güncelle
+      const sideNav = $('paket-side-nav');
+      const sideWrap = $('paket-side-pills');
+      if (sideNav && sideWrap) {
+        sideNav.classList.toggle('hidden', kartlar.length <= 1);
+        sideWrap.innerHTML = pillsHtml;
+        sideWrap.querySelectorAll('[data-pk-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.getAttribute('data-pk-idx'));
+            if (i !== APP.aktifPaketKartIndex) paketKartiniGoster(i, true);
+          });
+        });
+
+        if ($('btn-side-prev')) $('btn-side-prev').disabled = ilkMi;
+        if ($('btn-side-next')) $('btn-side-next').disabled = sonMu;
+        if ($('paket-side-counter')) {
+          $('paket-side-counter').textContent = `${APP.aktifPaketKartIndex + 1}/${kartlar.length}`;
+        }
+
+        const aktifBtn = sideWrap.querySelector('.q-pill.active');
+        if (aktifBtn) {
+          try { aktifBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
+        }
+        requestAnimationFrame(clampSideNavPosition);
+      }
     }
 
     async function paketKartiniGoster(index, iframeMesajGonder = true, zorunluYukle = false) {
@@ -3494,6 +3946,11 @@ ayse.kaya, Ayşe Kaya"></textarea>
       const banner = $('paket-status-banner');
       if (!cizimIzinli) {
         banner.textContent = 'Salt Okunur — Derste İşlenen (İçeriğe tıklayabilirsiniz)';
+      } else if (kalemAktif && APP.tool === 'shape') {
+        const sekilAd = APP.activeShape === 'polygon'
+          ? `${APP.polygonSides}-gen Çokgen`
+          : (SEKIL_ADLARI[APP.activeShape] || 'Geometrik Şekil');
+        banner.textContent = `Şekil Çizimi (${sekilAd}) — ${dersteModu ? APP.aktifSinif + ' Tahtası' : 'Temiz Kopya'}`;
       } else if (kalemAktif) {
         banner.textContent = dersteModu ? `Kalem Aktif — ${APP.aktifSinif} Tahtası` : 'Kalem Aktif — Kendi Temiz Kopyan';
       } else {
@@ -3501,7 +3958,10 @@ ayse.kaya, Ayşe Kaya"></textarea>
       }
 
       kalemDugmeleriniGuncelle();
-      requestAnimationFrame(paketCanvasBoyutlandir);
+      requestAnimationFrame(() => {
+        paketCanvasBoyutlandir();
+        clampSideNavPosition();
+      });
     }
 
     async function paketYerelTemizKopyaKaydet() {
@@ -3581,19 +4041,35 @@ ayse.kaya, Ayşe Kaya"></textarea>
     pCanvas.addEventListener('pointerdown', (e) => {
       if (!cizimIzinliMi() || APP.paketEtkilesimModu || APP.oynatiliyor) return;
       e.preventDefault();
+      dtbPopoverKapat();
       try { pCanvas.setPointerCapture(e.pointerId); } catch {}
       pCiziliyor = true;
       redoTemizle();
       APP.sonTemizlenenStrokes = null;
       if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
       const pt = normalizeNoktaGenislik(pCanvas, e, APP.paketIframeScrollY || 0);
-      pAktifStroke = {
-        tool: APP.tool,
-        color: APP.color,
-        size: APP.strokeSizeKey,
-        ym: 'w',
-        points: (APP.tool === 'line' || APP.tool === 'dashed') ? [pt, pt] : [pt]
-      };
+
+      if (APP.tool === 'shape') {
+        pAktifStroke = {
+          tool: 'pen',
+          color: APP.color,
+          size: APP.strokeSizeKey,
+          ym: 'w',
+          points: [pt],
+          _shapeType: APP.activeShape || 'square',
+          _sides: APP.polygonSides || 5,
+          _basPt: pt
+        };
+      } else {
+        pAktifStroke = {
+          tool: APP.tool,
+          color: APP.color,
+          size: APP.strokeSizeKey,
+          ym: 'w',
+          points: (APP.tool === 'line' || APP.tool === 'dashed') ? [pt, pt] : [pt]
+        };
+      }
+
       aktifStrokeListesi().push(pAktifStroke);
       paketTahtayiCiz();
     });
@@ -3602,7 +4078,10 @@ ayse.kaya, Ayşe Kaya"></textarea>
       if (!pCiziliyor || !pAktifStroke) return;
       e.preventDefault();
       const pt = normalizeNoktaGenislik(pCanvas, e, APP.paketIframeScrollY || 0);
-      if (pAktifStroke.tool === 'line' || pAktifStroke.tool === 'dashed') {
+      if (pAktifStroke._shapeType) {
+        pAktifStroke.points = sekilNoktalariUret(pAktifStroke._shapeType, pAktifStroke._basPt, pt, pAktifStroke._sides);
+        paketTahtayiCiz();
+      } else if (pAktifStroke.tool === 'line' || pAktifStroke.tool === 'dashed') {
         pAktifStroke.points[1] = pt;
         paketTahtayiCiz();
       } else {
@@ -3616,6 +4095,17 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
     async function pCizimiBitir() {
       if (!pCiziliyor) return;
+      // Geçici şekil meta verilerini temizleyip standart JSON bırak
+      if (pAktifStroke && pAktifStroke._shapeType) {
+        const gecersizTekNokta = !pAktifStroke.points || pAktifStroke.points.length < 3;
+        delete pAktifStroke._shapeType;
+        delete pAktifStroke._sides;
+        delete pAktifStroke._basPt;
+        if (gecersizTekNokta) {
+          aktifStrokeListesi().pop();
+          paketTahtayiCiz();
+        }
+      }
       pCiziliyor = false;
       pAktifStroke = null;
       if (APP.tahtaModu === 'temiz') {
