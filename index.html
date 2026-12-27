@@ -5407,6 +5407,25 @@
     }
 
     /**
+     * En fazla 8 sayfaya kadar yeni boş işlem sayfası ekler ve o sayfaya geçer.
+     */
+    function bosSayfaEkle() {
+      bosSayfaDeposuHazirla();
+      if (APP.scratchPages.length >= 8) {
+        showToast('En fazla 8 boş işlem sayfası açabilirsiniz.');
+        return;
+      }
+      secimTemizle(false);
+      APP.scratchPages.push([]);
+      APP.scratchUndos.push([]);
+      APP.scratchRedos.push([]);
+      APP.scratchPageIndex = APP.scratchPages.length - 1;
+      APP.scratchSonTemizlenen = null;
+      paketTahtayiCiz();
+      bosSayfaArayuzGuncelle();
+    }
+
+    /**
      * Yüklenen .html konu paketindeki data-portal-kart bölümlerini otomatik okur.
      */
     function htmlPaketKartlariniCoz(htmlIcerik) {
@@ -5787,32 +5806,54 @@
       $('paket-loading').classList.remove('hidden');
 
       try {
-        const cacheKey = `${APP.aktifKonu.konuKodu}__${APP.aktifSekme}__${htmlPaket.dosyaId || htmlPaket.guncelleme || 'v1'}`;
-        let htmlIcerik = await LocalDB.get('packages', cacheKey);
+        const paketDriveId = htmlPaket.driveId || htmlPaket.dosyaId || htmlPaket.fileId || '';
+        const cacheKey = `${APP.aktifKonu.konuKodu}__${APP.aktifSekme}__${paketDriveId || htmlPaket.guncelleme || 'v1'}`;
+        let htmlIcerik = htmlPaket.htmlIcerik || htmlPaket.html || (await LocalDB.get('packages', cacheKey));
+        let icerikRes = null;
 
         if (!htmlIcerik) {
-          const icerikRes = await apiCagir('htmlPaketIcerikGetir', {
+          const istekVerisi = {
             konuKodu: APP.aktifKonu.konuKodu,
             sekme: APP.aktifSekme,
-            dosyaId: htmlPaket.dosyaId
-          });
-          if (!icerikRes.ok || !icerikRes.htmlIcerik) {
-            throw new Error((icerikRes && icerikRes.hata) || 'HTML paket içeriği alınamadı.');
+            sinifKodu: APP.aktifSinif,
+            driveId: paketDriveId,
+            dosyaId: paketDriveId
+          };
+          const adayIslemler = ['htmlPaketGetir', 'htmlPaketOku', 'paketGetir', 'htmlPaketIcerikGetir'];
+          let sonHata = 'HTML paket içeriği alınamadı.';
+
+          for (const islemAdi of adayIslemler) {
+            const yanit = await apiCagir(islemAdi, istekVerisi);
+            if (yanit && yanit.ok && (yanit.htmlIcerik || yanit.html || yanit.icerik)) {
+              icerikRes = yanit;
+              htmlIcerik = yanit.htmlIcerik || yanit.html || yanit.icerik;
+              break;
+            }
+            const hataMetni = String((yanit && yanit.hata) || '');
+            sonHata = hataMetni || sonHata;
+            if (!/tanımsız\s+işlem/i.test(hataMetni)) {
+              break;
+            }
           }
-          htmlIcerik = icerikRes.htmlIcerik;
+
+          if (!htmlIcerik) {
+            throw new Error(sonHata);
+          }
           await LocalDB.set('packages', cacheKey, htmlIcerik);
         }
 
         const kartlar = (Array.isArray(htmlPaket.kartlar) && htmlPaket.kartlar.length > 0)
           ? htmlPaket.kartlar
-          : htmlPaketKartlariniCoz(htmlIcerik);
+          : (icerikRes && Array.isArray(icerikRes.kartlar) && icerikRes.kartlar.length > 0
+              ? icerikRes.kartlar
+              : htmlPaketKartlariniCoz(htmlIcerik));
 
         APP.aktifPaket = {
-          dosyaId: htmlPaket.dosyaId,
-          dosyaAdi: htmlPaket.dosyaAdi,
+          dosyaId: paketDriveId,
+          dosyaAdi: htmlPaket.dosyaAdi || (icerikRes && icerikRes.dosyaAdi) || '',
           kartlar,
-          tahtalar: htmlPaket.tahtalar || {},
-          takipler: htmlPaket.takipler || {}
+          tahtalar: htmlPaket.tahtalar || (icerikRes && icerikRes.tahtalar) || {},
+          takipler: htmlPaket.takipler || (icerikRes && icerikRes.takipler) || {}
         };
 
         const guvenliIdx = Math.max(0, Math.min(baslangicIndex, kartlar.length - 1));
