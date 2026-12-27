@@ -7,7 +7,7 @@
   <style>
 /* === PARCA:01 BASLANGIC === */
     /* =========================================================================
-       TASARIM DEĞİŞKENLERİ — AÇIK KÂĞIT/DEFTER TEMASI (VARSAYILAN) & GECE MODU
+       TASARIM DEĞİŞKENLERİ — SICAK KÂĞIT (VARSAYILAN), GECE & PROJEKSİYON TAHTA
        ========================================================================= */
     :root {
       --bg-page: #f6f5f0;
@@ -46,7 +46,6 @@
       --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
       --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.1);
       --shadow-lg: 0 16px 38px rgba(15, 23, 42, 0.22);
-      --font-scale: 1;
     }
 
     body.dark-theme {
@@ -82,8 +81,93 @@
       --etk-soft: rgba(20, 184, 166, 0.22);
     }
 
+    /* =========================================================================
+       PROJEKSİYON / KARA TAHTA ODAK MODU (FONT BÜYÜTMEZ — 0 PX ÇİZİM KAYMASI)
+       Siyah mat zemin + yüksek kontrastlı beyaz yazı ve parlak projeksiyon çizimi
+       ========================================================================= */
     body.board-mode {
-      --font-scale: 1.15;
+      --bg-page: #05080f;
+      --bg-surface: #0b101b;
+      --bg-subtle: #141c2c;
+      --bg-hover: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border: #263248;
+      --border-strong: #475569;
+
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --primary-soft: rgba(96, 165, 250, 0.22);
+
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.2);
+
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.2);
+
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.22);
+
+      --anim-accent: #c4b5fd;
+      --anim-soft: rgba(167, 139, 250, 0.22);
+
+      --konu-accent: #a5b4fc;
+      --konu-soft: rgba(129, 140, 248, 0.22);
+
+      --etk-accent: #5eead4;
+      --etk-soft: rgba(45, 212, 191, 0.22);
+    }
+
+    body.board-mode .app-header {
+      padding: 6px 14px;
+    }
+
+    body.board-mode .container {
+      max-width: 100%;
+      padding: 8px 12px 74px;
+    }
+
+    body.board-mode #view-topic .topic-topbar,
+    body.board-mode #view-topic .tabs-bar {
+      display: none !important;
+    }
+
+    body.board-mode .paket-stage {
+      background: #0b101b;
+      border-color: #334155;
+    }
+
+    body.board-mode .paket-iframe {
+      background: #0b101b;
+    }
+
+    body.board-mode .board-stage {
+      background: #0b101b;
+      background-image: radial-gradient(#263248 1px, transparent 1px);
+    }
+
+    body.board-mode .question-text-box {
+      background: rgba(15, 23, 42, 0.94);
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    .board-focus-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 6px 12px;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    body.board-mode .board-focus-bar {
+      display: flex;
     }
 
     * {
@@ -98,9 +182,10 @@
       background: var(--bg-page);
       color: var(--text-main);
       font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      font-size: calc(16px * var(--font-scale));
+      font-size: 16px;
       line-height: 1.5;
       min-height: 100vh;
+      font-variant-numeric: tabular-nums;
     }
 
     .hidden { display: none !important; }
@@ -159,7 +244,7 @@
     .container {
       max-width: 1360px;
       margin: 0 auto;
-      padding: 18px 18px 42px;
+      padding: 18px 18px 54px;
     }
 
     .auth-shell {
@@ -206,7 +291,7 @@
 
     .btn:hover:not(:disabled) { background: var(--bg-subtle); }
     .btn:active:not(:disabled) { transform: translateY(1px); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
     .btn-xs { padding: 4px 8px; font-size: 0.78rem; }
@@ -260,6 +345,46 @@
       font-size: 0.72rem;
       font-weight: 800;
       line-height: 1;
+    }
+
+    /* İyimser Kayıt (Optimistic UI) Durum Rozeti */
+    .save-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+
+    .save-status-pill.saving {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .save-status-pill.saved {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .save-status-pill.offline,
+    .save-status-pill.dirty {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .save-status-pill.error {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
     }
 
     .field {
@@ -455,7 +580,7 @@
     .q-pill.active .anim-star { color: #fde68a; }
 
     /* =========================================================================
-       SAĞDAN BÖLÜM / SORU GEÇİŞ ŞERİDİ (#paket-side-nav — TÜM FÖYLERDE OTOMATİK)
+       ±3 PENCERELİ SAĞ GEÇİŞ ŞERİDİ (#paket-side-nav — EN FAZLA 7 KART)
        ========================================================================= */
     .paket-side-nav {
       position: fixed;
@@ -484,8 +609,9 @@
       box-shadow: -4px 4px 14px rgba(15, 23, 42, 0.14);
     }
 
-    body.dark-theme .paket-side-toggle {
-      background: rgba(30, 41, 59, 0.95);
+    body.dark-theme .paket-side-toggle,
+    body.board-mode .paket-side-toggle {
+      background: rgba(15, 23, 42, 0.96);
     }
 
     .paket-side-toggle:hover {
@@ -498,18 +624,19 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
-      width: 64px;
+      gap: 4px;
+      width: 68px;
       padding: 7px 5px;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
       border: 1.5px solid var(--border-strong);
       border-radius: 13px;
       box-shadow: var(--shadow-lg);
     }
 
-    body.dark-theme .paket-side-panel {
-      background: rgba(30, 41, 59, 0.95);
+    body.dark-theme .paket-side-panel,
+    body.board-mode .paket-side-panel {
+      background: rgba(15, 23, 42, 0.96);
     }
 
     .paket-side-nav.collapsed .paket-side-panel {
@@ -526,38 +653,51 @@
       color: #ffffff;
     }
 
+    .paket-side-nav-pair {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+    }
+
     .paket-side-arrow {
       width: 100%;
-      height: 30px;
+      height: 29px;
       padding: 0 !important;
-      font-size: 0.84rem;
-      border-radius: 8px;
+      font-size: 0.78rem;
+      border-radius: 7px;
     }
 
     .paket-side-pills {
       width: 100%;
-      max-height: 56vh;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding: 2px 1px;
-      scrollbar-width: thin;
+      padding: 2px 0;
     }
 
     .paket-side-pills .q-pill {
       width: 100%;
       min-width: 0;
-      height: 31px;
+      height: 33px;
       padding: 0 3px;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       border-radius: 8px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .paket-side-ellipsis {
+      text-align: center;
+      font-size: 0.72rem;
+      line-height: 1;
+      color: var(--text-muted);
+      font-weight: 800;
+      user-select: none;
+    }
+
     .paket-side-counter {
-      font-size: 0.68rem;
+      font-size: 0.7rem;
       font-weight: 800;
       color: var(--text-muted);
       line-height: 1;
@@ -610,8 +750,8 @@
     }
 
     .color-dot {
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 2px solid #ffffff;
       box-shadow: 0 0 0 1px var(--border-strong);
@@ -622,11 +762,11 @@
 
     .color-dot.active {
       box-shadow: 0 0 0 2.5px var(--primary);
-      transform: scale(1.12);
+      transform: scale(1.1);
     }
 
     /* =========================================================================
-       SADE, ZOOM KORUMALI, HER ZAMAN GÖRÜNÜR KALEM ÇUBUĞU (#draw-toolbar)
+       3 KADEMELİ AKILLI TAHTA KALEM ÇUBUĞU (TAM ↔ KOMPAKT ↔ MİNİ)
        ========================================================================= */
     #draw-toolbar {
       position: fixed;
@@ -637,16 +777,17 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
       border: 1.5px solid var(--border-strong);
-      border-radius: 14px;
+      border-radius: 15px;
       box-shadow: var(--shadow-lg);
-      padding: 5px 7px;
+      padding: 6px 8px;
       max-width: calc(100vw - 16px);
       user-select: none;
       touch-action: none;
     }
 
-    body.dark-theme #draw-toolbar {
-      background: rgba(30, 41, 59, 0.96);
+    body.dark-theme #draw-toolbar,
+    body.board-mode #draw-toolbar {
+      background: rgba(15, 23, 42, 0.96);
     }
 
     #draw-toolbar.dragging {
@@ -657,8 +798,13 @@
     .dtb-main-bar {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       flex-wrap: wrap;
+    }
+
+    /* Kompakt Mod: Yalnızca temel 6 araç görünür (🖱️ | ✏️ | Silgi | ╱ | ● Renk | ⤢) */
+    #draw-toolbar.compact-mode .dtb-full-only {
+      display: none !important;
     }
 
     #draw-toolbar.vertical {
@@ -675,14 +821,14 @@
     }
 
     #draw-toolbar.vertical .dtb-divider {
-      width: 24px;
+      width: 26px;
       height: 1px;
       margin: 2px 0;
     }
 
     .dtb-drag-handle {
       width: 24px;
-      height: 34px;
+      height: 38px;
       border-radius: 8px;
       background: var(--bg-subtle);
       color: var(--text-muted);
@@ -696,8 +842,8 @@
     }
 
     #draw-toolbar.vertical .dtb-drag-handle {
-      width: 34px;
-      height: 22px;
+      width: 38px;
+      height: 24px;
     }
 
     .dtb-drag-handle:active {
@@ -706,13 +852,21 @@
       color: var(--primary);
     }
 
+    /* WCAG 2.2 Dokunma Hedefi (38-40px) */
     .dtb-icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       padding: 0 !important;
-      border-radius: 9px;
-      font-size: 0.95rem;
+      border-radius: 10px;
+      font-size: 1rem;
       flex-shrink: 0;
+    }
+
+    .dtb-svg-icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+      pointer-events: none;
     }
 
     .dtb-cursor-active {
@@ -721,17 +875,30 @@
       color: #ffffff !important;
     }
 
+    .dtb-laser-active {
+      background: #dc2626 !important;
+      border-color: #dc2626 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.55);
+    }
+
+    .dtb-palm-active {
+      background: var(--anim-soft) !important;
+      border-color: var(--anim-accent) !important;
+      color: var(--anim-accent) !important;
+    }
+
     .dtb-style-btn {
-      height: 34px;
-      padding: 0 8px !important;
-      border-radius: 9px;
-      gap: 5px;
+      height: 38px;
+      padding: 0 9px !important;
+      border-radius: 10px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .dtb-color-dot-preview {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: #18212f;
       border: 2px solid #ffffff;
@@ -740,15 +907,17 @@
     }
 
     .dtb-size-badge {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--text-muted);
       line-height: 1;
+      min-width: 20px;
+      text-align: center;
     }
 
     .dtb-divider {
       width: 1px;
-      height: 22px;
+      height: 24px;
       background: var(--border-strong);
       margin: 0 2px;
       flex-shrink: 0;
@@ -761,18 +930,18 @@
       transform: translateX(-50%);
       background: var(--bg-surface);
       border: 1.5px solid var(--border-strong);
-      border-radius: 12px;
+      border-radius: 13px;
       box-shadow: var(--shadow-lg);
-      padding: 9px 10px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      min-width: 196px;
+      gap: 9px;
+      min-width: 244px;
       z-index: 60;
     }
 
     .dtb-popover.dtb-shapes-pop {
-      min-width: 248px;
+      min-width: 256px;
     }
 
     .dtb-shapes-grid {
@@ -784,13 +953,13 @@
     .dtb-shape-btn {
       flex-direction: column;
       gap: 2px;
-      padding: 6px 4px !important;
+      padding: 7px 4px !important;
       font-size: 0.72rem;
       line-height: 1.15;
     }
 
     .dtb-shape-btn .s-ico {
-      font-size: 1.12rem;
+      font-size: 1.15rem;
       line-height: 1;
     }
 
@@ -804,6 +973,55 @@
       font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-muted);
+    }
+
+    /* 5 Kademeli Kalem Kalınlığı + Sürgü */
+    .dtb-size-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .dtb-size-preset {
+      flex-direction: column;
+      gap: 3px;
+      padding: 5px 2px !important;
+      font-size: 0.7rem;
+      min-height: 40px;
+    }
+
+    .dtb-size-dot {
+      display: inline-block;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .dtb-size-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .dtb-size-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .dtb-toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
     }
 
     .dtb-popover.pop-below {
@@ -830,13 +1048,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
     }
 
     .dtb-mini-fab {
       display: none;
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: 3px solid var(--primary);
       background: var(--bg-surface);
@@ -872,7 +1090,32 @@
     }
 
     /* =========================================================================
-       TEK DOSYA HTML KONU PAKETİ SAHNESİ + SAYFAYA KİLİTLİ ŞEFFAF TAHTA
+       MOBİL 1080 PX SANAL SAHNE YAKINLAŞTIRMA ÇUBUĞU (0,0 PX KAYMA ÇÖZÜMÜ)
+       ========================================================================= */
+    .mobile-zoom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--warning-soft);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--warning);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--warning);
+    }
+
+    .mobile-zoom-btns {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    /* =========================================================================
+       TEK DOSYA HTML KONU PAKETİ SAHNESİ + ŞEFFAF TAHTA + LAZER + SİLGİ HALKASI
        ========================================================================= */
     .paket-stage {
       position: relative;
@@ -884,6 +1127,24 @@
       border-top: none;
       border-radius: 0 0 var(--radius) var(--radius);
       overflow: hidden;
+    }
+
+    .paket-virtual-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: top left;
+    }
+
+    .paket-stage.mobile-virtual {
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .paket-stage.mobile-virtual .paket-virtual-wrap {
+      width: 1080px;
+      max-width: none;
     }
 
     .paket-iframe {
@@ -911,6 +1172,36 @@
       cursor: default;
     }
 
+    .paket-canvas.eraser-mode {
+      cursor: none;
+    }
+
+    .paket-canvas.laser-mode {
+      cursor: pointer;
+    }
+
+    .paket-laser-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    /* Tuval üzerinde silgi çapını gösteren ince halka imleç */
+    .paket-eraser-cursor {
+      position: absolute;
+      z-index: 14;
+      pointer-events: none;
+      border-radius: 50%;
+      border: 2px solid #dc2626;
+      background: rgba(254, 202, 202, 0.25);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
     .paket-loading {
       position: absolute;
       inset: 0;
@@ -922,8 +1213,9 @@
       color: var(--primary);
     }
 
-    body.dark-theme .paket-loading {
-      background: rgba(15, 23, 42, 0.9);
+    body.dark-theme .paket-loading,
+    body.board-mode .paket-loading {
+      background: rgba(11, 16, 27, 0.92);
     }
 
     .board-readonly-banner {
@@ -931,7 +1223,7 @@
       right: 12px;
       bottom: 10px;
       z-index: 15;
-      background: rgba(24, 33, 47, 0.82);
+      background: rgba(24, 33, 47, 0.84);
       color: #ffffff;
       font-size: 0.76rem;
       font-weight: 700;
@@ -1473,7 +1765,7 @@
         Öğretmen Paneli <span id="header-notif-badge" class="notif-pill hidden">0</span>
       </button>
 
-      <button id="btn-board-mode" class="btn btn-sm" title="Akıllı Tahta İçin Yazı ve Düğmeleri Büyüt">Tahta Modu</button>
+      <button id="btn-board-mode" class="btn btn-sm" title="Projeksiyon Kara Tahta Odak Modu (Siyah Zemin, Yüksek Kontrast, Tam Ekran)">Tahta Modu</button>
       <button id="btn-theme-toggle" class="btn btn-sm" title="Açık / Gece Teması">Gece Modu</button>
       <button id="btn-open-pw-modal" class="btn btn-sm">Şifremi Değiştir</button>
       <button id="btn-logout" class="btn btn-ghost btn-sm">Çıkış</button>
@@ -1497,7 +1789,7 @@
 
       <div class="field">
         <label for="setup-api-url">Apps Script Web Uygulaması URL'si</label>
-        <input id="setup-api-url" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        <input id="setup-api-url" class="input" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
 
       <button id="btn-test-save-api" class="btn btn-primary" style="width: 100%; padding: 11px;">Bağlantıyı Test Et ve Kaydet</button>
@@ -1523,11 +1815,11 @@
       <form id="form-login">
         <div class="field">
           <label for="login-username">Kullanıcı Adı</label>
-          <input id="login-username" class="input" type="text" autocomplete="username" required="" placeholder="Örn: byrzokkes">
+          <input id="login-username" class="input" type="text" autocomplete="username" required placeholder="Örn: byrzokkes" />
         </div>
         <div class="field">
           <label for="login-password">Şifre</label>
-          <input id="login-password" class="input" type="password" autocomplete="current-password" required="" placeholder="••••••••">
+          <input id="login-password" class="input" type="password" autocomplete="current-password" required placeholder="••••••••" />
         </div>
         <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width: 100%; padding: 11px;">Giriş Yap</button>
       </form>
@@ -1553,11 +1845,11 @@
       <form id="form-force-pw">
         <div class="field">
           <label for="force-pw-new">Yeni Şifre (en az 6 karakter)</label>
-          <input id="force-pw-new" class="input" type="password" minlength="6" required="">
+          <input id="force-pw-new" class="input" type="password" minlength="6" required />
         </div>
         <div class="field">
           <label for="force-pw-confirm">Yeni Şifre (Tekrar)</label>
-          <input id="force-pw-confirm" class="input" type="password" minlength="6" required="">
+          <input id="force-pw-confirm" class="input" type="password" minlength="6" required />
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">Şifreyi Kaydet ve Portala Gir</button>
       </form>
@@ -1603,6 +1895,19 @@
        EKRAN 5: KONU ÇALIŞMA EKRANI (3 BAŞLIK + HTML PAKET + TAHTA)
        ========================================================================= -->
   <section id="view-topic" class="container hidden">
+    <!-- Projeksiyon Kara Tahta Odak Şeridi (Yalnızca Tahta Modu açıkken görünür) -->
+    <div id="board-focus-bar" class="board-focus-bar no-print">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span class="badge badge-primary">📽️ Projeksiyon Kara Tahta</span>
+        <strong id="board-focus-title" style="font-size: 0.92rem;"></strong>
+        <span id="board-focus-class" class="badge badge-muted"></span>
+      </div>
+      <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+        <button type="button" id="btn-board-focus-back" class="btn btn-xs">← Konular</button>
+        <button type="button" id="btn-exit-board-mode" class="btn btn-xs btn-warning">✕ Tahta Modundan Çık</button>
+      </div>
+    </div>
+
     <div class="topic-topbar">
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
         <button id="btn-back-home" class="btn btn-sm">← Konular</button>
@@ -1655,25 +1960,46 @@
         </div>
 
         <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <span id="paket-save-status" class="save-status-pill hidden" title="Tahta kayıt durumu">✓ Hazır</span>
           <button class="btn btn-sm" id="btn-p-replay" title="Derste yapılan çizimi adım adım izle">▶ Çözümü Oynat</button>
           <button class="btn btn-success btn-sm hidden" id="btn-p-save-class">Bu Sınıfı Kaydet</button>
         </div>
       </div>
 
+      <!-- Mobil 1080 px Sanal Sahne Yakınlaştırma Şeridi (Ekran < 860 px & Kayıtlı Çizim) -->
+      <div id="mobile-zoom-bar" class="mobile-zoom-bar hidden no-print">
+        <span>📱 0 px kayma koruması aktif — en net görünüm için telefonunuzu yatay çevirebilirsiniz.</span>
+        <div class="mobile-zoom-btns">
+          <button type="button" class="btn btn-xs btn-active-toggle" data-mzoom="1">1×</button>
+          <button type="button" class="btn btn-xs" data-mzoom="1.5">1,5×</button>
+          <button type="button" class="btn btn-xs" data-mzoom="2">2×</button>
+        </div>
+      </div>
+
       <div class="paket-stage" id="paket-stage">
-        <iframe id="paket-iframe" class="paket-iframe" sandbox="allow-scripts"></iframe>
-        <canvas id="paket-canvas" class="paket-canvas passthrough"></canvas>
+        <div class="paket-virtual-wrap" id="paket-virtual-wrap">
+          <iframe id="paket-iframe" class="paket-iframe" sandbox="allow-scripts"></iframe>
+          <canvas id="paket-canvas" class="paket-canvas passthrough"></canvas>
+          <canvas id="paket-laser-canvas" class="paket-laser-canvas"></canvas>
+          <div id="paket-eraser-cursor" class="paket-eraser-cursor" aria-hidden="true"></div>
+        </div>
         <div id="paket-loading" class="paket-loading hidden">Konu paketi yükleniyor...</div>
         <div id="paket-status-banner" class="board-readonly-banner">Etkileşim Modu (Animasyon &amp; İpucu Aktif)</div>
       </div>
 
-      <!-- SAĞDAN BÖLÜM / SORU GEÇİŞ ŞERİDİ (TÜM ESKİ VE YENİ FÖYLERDE OTOMATİK) -->
+      <!-- ±3 PENCERELİ SAĞ GEÇİŞ ŞERİDİ (EN FAZLA 7 KART + İLK/SON OKLARI) -->
       <aside id="paket-side-nav" class="paket-side-nav hidden no-print" aria-label="Sağdan Bölüm ve Soru Geçişi">
         <button type="button" id="btn-side-nav-toggle" class="paket-side-toggle" title="Bölüm Geçiş Şeridini Gizle">❯</button>
         <div class="paket-side-panel">
-          <button type="button" class="btn paket-side-arrow" id="btn-side-prev" title="Önceki Bölüm (←)">▲</button>
+          <div class="paket-side-nav-pair">
+            <button type="button" class="btn paket-side-arrow" id="btn-side-first" title="İlk Bölüm">⤒</button>
+            <button type="button" class="btn paket-side-arrow" id="btn-side-prev" title="Önceki Bölüm (←)">▲</button>
+          </div>
           <div class="paket-side-pills" id="paket-side-pills"></div>
-          <button type="button" class="btn paket-side-arrow" id="btn-side-next" title="Sonraki Bölüm (→)">▼</button>
+          <div class="paket-side-nav-pair">
+            <button type="button" class="btn paket-side-arrow" id="btn-side-next" title="Sonraki Bölüm (→)">▼</button>
+            <button type="button" class="btn paket-side-arrow" id="btn-side-last" title="Son Bölüm">⤓</button>
+          </div>
           <span id="paket-side-counter" class="paket-side-counter">1/1</span>
         </div>
       </aside>
@@ -1713,6 +2039,7 @@
           <button class="btn btn-sm" data-tool="eraser" id="tool-eraser">Silgi</button>
 
           <button class="color-dot active" data-color="#18212f" style="background: #18212f;"></button>
+          <button class="color-dot" data-color="#ffffff" style="background: #ffffff;"></button>
           <button class="color-dot" data-color="#dc2626" style="background: #dc2626;"></button>
           <button class="color-dot" data-color="#1d4ed8" style="background: #1d4ed8;"></button>
           <button class="color-dot" data-color="#059669" style="background: #059669;"></button>
@@ -1721,7 +2048,7 @@
 
           <select class="select-input compact" id="select-stroke-size" style="padding: 4px 8px; font-size: 0.82rem;">
             <option value="ince">İnce</option>
-            <option value="orta" selected="">Orta</option>
+            <option value="orta" selected>Orta</option>
             <option value="kalin">Kalın</option>
           </select>
 
@@ -1739,7 +2066,7 @@
       <div class="stage-split-wrap" id="stage-split-wrap">
         <div class="board-stage" id="board-stage">
           <div id="question-text-box" class="question-text-box hidden"></div>
-          <img id="question-image" class="question-image hidden" alt="Soru Görseli">
+          <img id="question-image" class="question-image hidden" alt="Soru Görseli" />
           <canvas id="board-canvas" class="board-canvas"></canvas>
           <button id="btn-open-anim-popup" class="btn btn-anim btn-sm anim-corner-trigger hidden">✦ Animasyonu Aç</button>
           <div id="board-readonly-banner" class="board-readonly-banner hidden">Derste İşlenen (Salt Okunur)</div>
@@ -1776,7 +2103,7 @@
   </section>
 
   <!-- =========================================================================
-       SADE, ZOOM KORUMALI, GEOMETRİK ŞEKİLLİ KALEM ÇUBUĞU (#draw-toolbar)
+       3 KADEMELİ AKILLI TAHTA KALEM ÇUBUĞU (TAM ↔ KOMPAKT ↔ MİNİ)
        ========================================================================= -->
   <div id="draw-toolbar" class="hidden no-print" role="toolbar" aria-label="Akıllı Tahta Kalem Çubuğu">
     <button type="button" id="dtb-mini-fab" class="dtb-mini-fab" title="Araç Çubuğunu Aç (Sürükleyerek taşıyabilirsiniz)">🖱️</button>
@@ -1786,31 +2113,44 @@
 
       <button type="button" class="btn dtb-icon-btn dtb-cursor-active" id="btn-dtb-cursor" title="İmleç Modu (Tıkla, Kaydır, Animasyon)">🖱️</button>
       <button type="button" class="btn dtb-icon-btn" data-ptool="pen" id="ptool-pen" title="Kalemle Yaz">✏️</button>
-      <button type="button" class="btn dtb-icon-btn" data-ptool="highlighter" id="ptool-highlighter" title="Fosforlu Kalem">🖍</button>
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" data-ptool="highlighter" id="ptool-highlighter" title="Fosforlu Kalem">🖍</button>
       <button type="button" class="btn dtb-icon-btn" data-ptool="line" id="ptool-line" title="Düz Çizgi">╱</button>
-      <button type="button" class="btn dtb-icon-btn" data-ptool="dashed" id="ptool-dashed" title="Yardımcı Kesikli Çizgi">┄</button>
-      <button type="button" class="btn dtb-icon-btn" id="btn-dtb-shapes" title="Hazır Geometrik Şekiller (Kare, Dikdörtgen, Yuvarlak, Üçgen, Altıgen, Çokgen)">⬡</button>
-      <button type="button" class="btn dtb-icon-btn" data-ptool="eraser" id="ptool-eraser" title="Silgi">⌫</button>
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" data-ptool="dashed" id="ptool-dashed" title="Yardımcı Kesikli Çizgi">┄</button>
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" id="btn-dtb-shapes" title="Hazır Geometrik Şekiller (Kare, Dikdörtgen, Yuvarlak, Üçgen, Altıgen, Çokgen)">⬡</button>
 
-      <span class="dtb-divider"></span>
-
-      <button type="button" class="btn dtb-style-btn" id="btn-dtb-style" title="Renk ve Kalem Kalınlığı">
-        <span id="dtb-color-preview" class="dtb-color-dot-preview"></span>
-        <span id="dtb-size-badge" class="dtb-size-badge">O</span>
+      <!-- Çift Renkli Vektörel Silgi SVG İkonu (Vuruş Silgisi) -->
+      <button type="button" class="btn dtb-icon-btn" data-ptool="eraser" id="ptool-eraser" title="Vuruş Silgisi (Tek dokunuşla çizgiyi veya şekli siler)">
+        <svg class="dtb-svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M15.6 3.9a2 2 0 0 1 2.83 0l2.67 2.67a2 2 0 0 1 0 2.83l-5.7 5.7-5.5-5.5 5.7-5.7Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M9.9 9.6l5.5 5.5-3.6 3.6a2 2 0 0 1-1.42.59H6.2a2 2 0 0 1-1.42-.59l-1.9-1.9a2 2 0 0 1 0-2.83l7.02-4.37Z" fill="#60a5fa" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M11 20h10" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
       </button>
 
+      <!-- Lazer İşaretçi (Tahtaya kaydedilmez, 1.2s sonra söner) -->
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" data-ptool="laser" id="ptool-laser" title="Lazer İşaretçi (Geçici kırmızı iz — tahtaya kaydedilmez)">🔴</button>
+
       <span class="dtb-divider"></span>
 
-      <button type="button" class="btn dtb-icon-btn" id="btn-p-undo" title="Geri Al (Ctrl+Z)">↶</button>
-      <button type="button" class="btn dtb-icon-btn" id="btn-p-redo" title="İleri Al (Ctrl+Y)" disabled="">↷</button>
-      <button type="button" class="btn dtb-icon-btn" id="btn-p-clear" title="Tahtayı Temizle">🗑</button>
+      <button type="button" class="btn dtb-style-btn" id="btn-dtb-style" title="Renk, Kalınlık ve Silgi Ayarları">
+        <span id="dtb-color-preview" class="dtb-color-dot-preview"></span>
+        <span id="dtb-size-badge" class="dtb-size-badge">2.5</span>
+      </button>
+
+      <span class="dtb-divider dtb-full-only"></span>
+
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" id="btn-p-undo" title="Geri Al (Ctrl+Z)">↶</button>
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" id="btn-p-redo" title="İleri Al (Ctrl+Y)" disabled>↷</button>
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" id="btn-p-clear" title="Tahtayı Temizle">🗑</button>
       <button type="button" class="btn dtb-icon-btn btn-warning hidden" id="btn-p-undo-clear" title="Temizlemeyi Geri Al">↩</button>
 
-      <span class="dtb-divider"></span>
+      <span class="dtb-divider dtb-full-only"></span>
 
-      <button type="button" class="btn dtb-icon-btn" id="btn-p-keep-drawing" title="Çizimi Koru (Kart değiştirirken ekrandaki çizim silinmez)">📌</button>
-      <button type="button" class="btn dtb-icon-btn" id="btn-dtb-rotate" title="Dikey / Yatay Çevir">↕</button>
-      <button type="button" class="btn dtb-icon-btn" id="btn-dtb-collapse" title="Simgeye Küçült ve İmlece Geç">✕</button>
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" id="btn-p-keep-drawing" title="Çizimi Koru (Kart değiştirirken ekrandaki çizim silinmez)">📌</button>
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" id="btn-dtb-palm" title="Avuç İçi Reddi (Açıkken yalnızca dokunmatik kalem/stylus çizer)">✋</button>
+      <button type="button" class="btn dtb-icon-btn dtb-full-only" id="btn-dtb-rotate" title="Dikey / Yatay Çevir">↕</button>
+      <button type="button" class="btn dtb-icon-btn" id="btn-dtb-compact" title="Kompakt / Tam Mod Geçişi">⤡</button>
+      <button type="button" class="btn dtb-icon-btn" id="btn-dtb-collapse" title="Mini Simgeye Küçült ve İmlece Geç">✕</button>
     </div>
 
     <!-- Açılır Geometrik Şekiller Paleti -->
@@ -1845,24 +2185,57 @@
       </div>
     </div>
 
-    <!-- Açılır Renk & Kalınlık Paleti -->
+    <!-- Açılır Renk, 5 Kademeli Kalınlık + Sürgü ve Silgi Ayarları Paleti -->
     <div id="dtb-style-popover" class="dtb-popover hidden">
       <div class="dtb-popover-row">
         <button type="button" class="color-dot p-color-dot active" data-pcolor="#18212f" style="background: #18212f;" title="Siyah"></button>
+        <button type="button" class="color-dot p-color-dot" data-pcolor="#ffffff" style="background: #ffffff;" title="Beyaz (Projeksiyon Kara Tahta)"></button>
         <button type="button" class="color-dot p-color-dot" data-pcolor="#dc2626" style="background: #dc2626;" title="Kırmızı"></button>
         <button type="button" class="color-dot p-color-dot" data-pcolor="#1d4ed8" style="background: #1d4ed8;" title="Mavi"></button>
         <button type="button" class="color-dot p-color-dot" data-pcolor="#059669" style="background: #059669;" title="Yeşil"></button>
-        <button type="button" class="color-dot p-color-dot" data-pcolor="#d97706" style="background: #d97706;" title="Turuncu"></button>
-        <button type="button" class="color-dot p-color-dot" data-pcolor="#7c3aed" style="background: #7c3aed;" title="Mor"></button>
+        <button type="button" class="color-dot p-color-dot" data-pcolor="#f59e0b" style="background: #f59e0b;" title="Sarı / Turuncu"></button>
+        <button type="button" class="color-dot p-color-dot" data-pcolor="#a855f7" style="background: #a855f7;" title="Mor"></button>
       </div>
-      <div class="dtb-popover-row">
-        <button type="button" class="btn btn-xs" data-psize="ince" style="flex: 1;">İnce</button>
-        <button type="button" class="btn btn-xs btn-active-toggle" data-psize="orta" style="flex: 1;">Orta</button>
-        <button type="button" class="btn btn-xs" data-psize="kalin" style="flex: 1;">Kalın</button>
+
+      <!-- 5 Kademeli İnce ve Ara Kalınlıklar -->
+      <div class="dtb-size-grid">
+        <button type="button" class="btn dtb-size-preset" data-psize-val="1.0" title="Çok İnce (1.0)">
+          <span class="dtb-size-dot" style="width: 4px; height: 4px;"></span><span>1.0</span>
+        </button>
+        <button type="button" class="btn dtb-size-preset" data-psize-val="1.7" title="İnce (1.7)">
+          <span class="dtb-size-dot" style="width: 6px; height: 6px;"></span><span>1.7</span>
+        </button>
+        <button type="button" class="btn dtb-size-preset btn-active-toggle" data-psize-val="2.5" title="Ara-İnce (2.5)">
+          <span class="dtb-size-dot" style="width: 8px; height: 8px;"></span><span>2.5</span>
+        </button>
+        <button type="button" class="btn dtb-size-preset" data-psize-val="3.6" title="Orta (3.6)">
+          <span class="dtb-size-dot" style="width: 10px; height: 10px;"></span><span>3.6</span>
+        </button>
+        <button type="button" class="btn dtb-size-preset" data-psize-val="5.4" title="Kalın (5.4)">
+          <span class="dtb-size-dot" style="width: 13px; height: 13px;"></span><span>5.4</span>
+        </button>
       </div>
+
+      <!-- 0.8 - 8.0 İnce Kalınlık Sürgüsü -->
+      <div class="dtb-size-slider-row">
+        <span>Uç:</span>
+        <input type="range" id="dtb-size-slider" min="0.8" max="8.0" step="0.1" value="2.5" />
+        <strong id="dtb-size-slider-val" style="min-width: 28px; text-align: right; color: var(--text-main);">2.5</strong>
+      </div>
+
+      <!-- Vuruş Silgisi Tercihleri -->
+      <label class="dtb-toggle-line">
+        <span>🖍 Sadece fosforu sil</span>
+        <input type="checkbox" id="chk-eraser-highlighter-only" />
+      </label>
+      <label class="dtb-toggle-line">
+        <span>✏️ Silince kaleme dön</span>
+        <input type="checkbox" id="chk-eraser-auto-return" />
+      </label>
+
       <select class="hidden" id="select-p-stroke-size">
         <option value="ince">İnce</option>
-        <option value="orta" selected="">Orta</option>
+        <option value="orta" selected>Orta</option>
         <option value="kalin">Kalın</option>
       </select>
     </div>
@@ -1901,12 +2274,12 @@
         </div>
         <div class="field">
           <label for="t-sinif-ad">Görünen Sınıf Adı</label>
-          <input id="t-sinif-ad" class="input" type="text">
+          <input id="t-sinif-ad" class="input" type="text" />
         </div>
       </div>
       <div class="field">
         <label for="t-sinif-duyuru">Sınıf Duyuru Metni</label>
-        <input id="t-sinif-duyuru" class="input" type="text" placeholder="Bu sınıfa özel tek satırlık duyuru...">
+        <input id="t-sinif-duyuru" class="input" type="text" placeholder="Bu sınıfa özel tek satırlık duyuru..." />
       </div>
       <div class="field">
         <label>Bu Sınıfa Açık Konular</label>
@@ -1921,17 +2294,17 @@
       <div class="two-col">
         <div class="field">
           <label for="t-konu-kod">Konu Kodu (Benzersiz, Türkçe karaktersiz)</label>
-          <input id="t-konu-kod" class="input" type="text" placeholder="Örn: CEMBER_H1">
+          <input id="t-konu-kod" class="input" type="text" placeholder="Örn: CEMBER_H1" />
         </div>
         <div class="field">
           <label for="t-konu-baslik">Konu Başlığı</label>
-          <input id="t-konu-baslik" class="input" type="text" placeholder="Örn: Çemberde Açılar">
+          <input id="t-konu-baslik" class="input" type="text" placeholder="Örn: Çemberde Açılar" />
         </div>
       </div>
       <div class="two-col">
         <div class="field">
           <label for="t-konu-kapsam">Kısa Açıklama / Kapsam</label>
-          <input id="t-konu-kapsam" class="input" type="text" placeholder="Örn: Merkez, çevre, teğet-kiriş açılar">
+          <input id="t-konu-kapsam" class="input" type="text" placeholder="Örn: Merkez, çevre, teğet-kiriş açılar" />
         </div>
         <div class="field">
           <label for="t-konu-durum">Yayın Durumu</label>
@@ -1944,13 +2317,13 @@
 
       <div style="display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0 16px;">
         <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
-          <input type="checkbox" id="t-konu-ders" checked=""> 1. Ders İşleme Açık
+          <input type="checkbox" id="t-konu-ders" checked /> 1. Ders İşleme Açık
         </label>
         <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
-          <input type="checkbox" id="t-konu-osym"> 2. ÖSYM &amp; Yeni Nesil Açık
+          <input type="checkbox" id="t-konu-osym" /> 2. ÖSYM &amp; Yeni Nesil Açık
         </label>
         <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.88rem;">
-          <input type="checkbox" id="t-konu-odev"> 3. Ödev Açık
+          <input type="checkbox" id="t-konu-odev" /> 3. Ödev Açık
         </label>
       </div>
 
@@ -2004,13 +2377,13 @@
         <div style="font-size: 0.84rem; color: var(--text-muted);">
           İçindeki Konu Anlatımı, Etkinlik, Soru ve Animasyon bölümleri otomatik tanınır. Boyut sınırı yoktur (Kapalı Drive).
         </div>
-        <input type="file" id="t-paket-file" accept=".html,.htm" class="hidden">
+        <input type="file" id="t-paket-file" accept=".html,.htm" class="hidden" />
       </div>
 
       <div id="t-paket-secilen-bilgi" class="alert alert-info hidden" style="margin-top: 12px;"></div>
 
       <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center;">
-        <button type="button" class="btn btn-primary" id="btn-t-paket-upload" disabled="">Seçili HTML Paketini Kaydet ve Yayınla</button>
+        <button type="button" class="btn btn-primary" id="btn-t-paket-upload" disabled>Seçili HTML Paketini Kaydet ve Yayınla</button>
         <button type="button" class="btn btn-anim" id="btn-t-paket-sample">✦ Örnek Föy Paketi Yükle (Hızlı Test)</button>
         <button type="button" class="btn btn-sm hidden" id="btn-t-paket-preview">👁 Önizle</button>
       </div>
@@ -2026,7 +2399,7 @@
             <h3 id="t-soru-form-baslik">Tekli İçerik Ekle</h3>
             <button type="button" class="btn btn-sm hidden" id="btn-t-cancel-edit">Yeni İçerik Moduna Dön</button>
           </div>
-          <input type="hidden" id="t-soru-id" value="">
+          <input type="hidden" id="t-soru-id" value="" />
 
           <div class="two-col">
             <div>
@@ -2036,12 +2409,12 @@
                   <select id="t-soru-tip" class="select-input">
                     <option value="konu">Konu Anlatımı</option>
                     <option value="etkinlik">Etkinlik</option>
-                    <option value="soru" selected="">Soru</option>
+                    <option value="soru" selected>Soru</option>
                   </select>
                 </div>
                 <div class="field">
                   <label for="t-soru-sira">Sıra No</label>
-                  <input type="number" id="t-soru-sira" class="input" value="1" min="1">
+                  <input type="number" id="t-soru-sira" class="input" value="1" min="1" />
                 </div>
               </div>
               <div class="field">
@@ -2050,14 +2423,14 @@
               </div>
               <div class="field">
                 <label for="t-soru-cevap">Doğru Cevap (İsteğe bağlı)</label>
-                <input type="text" id="t-soru-cevap" class="input" placeholder="Örn: 55°">
+                <input type="text" id="t-soru-cevap" class="input" placeholder="Örn: 55°" />
               </div>
               <div class="field">
                 <label>Görsel (Ctrl+V ile Yapıştır veya Seç)</label>
                 <div class="paste-zone" id="t-paste-zone" tabindex="0">
                   <div style="font-weight: 700;">Görseli buraya yapıştırın (Ctrl+V) veya tıklayın</div>
-                  <input type="file" id="t-soru-file" accept="image/*" class="hidden">
-                  <img id="t-soru-preview" class="paste-preview hidden" alt="Önizleme">
+                  <input type="file" id="t-soru-file" accept="image/*" class="hidden" />
+                  <img id="t-soru-preview" class="paste-preview hidden" alt="Önizleme" />
                 </div>
                 <button type="button" class="btn btn-sm hidden" id="btn-t-clear-img" style="margin-top: 6px; align-self: flex-start;">Görseli Kaldır</button>
               </div>
@@ -2088,10 +2461,10 @@
                 <div id="t-yan-veri-wrap" class="hidden">
                   <div class="field">
                     <label for="t-yan-baslik">Başlık</label>
-                    <input type="text" id="t-yan-baslik" class="input" placeholder="Örn: Animasyonu Aç">
+                    <input type="text" id="t-yan-baslik" class="input" placeholder="Örn: Animasyonu Aç" />
                   </div>
                   <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
-                    <input type="file" id="t-html-file-input" accept=".html,.htm,.svg,.txt" class="hidden">
+                    <input type="file" id="t-html-file-input" accept=".html,.htm,.svg,.txt" class="hidden" />
                     <button type="button" class="btn btn-sm" id="btn-t-load-html-file">📄 .html Seç</button>
                     <button type="button" class="btn btn-anim btn-sm" id="btn-t-preview-anim">👁 Önizle</button>
                   </div>
@@ -2127,8 +2500,7 @@
           </div>
           <div class="field">
             <label for="t-ogr-bulk">Öğrenci Listesi</label>
-            <textarea id="t-ogr-bulk" class="textarea" rows="6" placeholder="ali.yilmaz, Ali Yılmaz
-ayse.kaya, Ayşe Kaya"></textarea>
+            <textarea id="t-ogr-bulk" class="textarea" rows="6" placeholder="ali.yilmaz, Ali Yılmaz&#10;ayse.kaya, Ayşe Kaya"></textarea>
           </div>
           <button id="btn-t-add-students" class="btn btn-primary">Öğrencileri Ekle ve Geçici Şifre Üret</button>
 
@@ -2184,7 +2556,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
         <div class="field" style="margin-bottom: 0; min-width: 190px; flex: 1;">
           <label for="t-rapor-durum">Durum Filtresi</label>
           <select id="t-rapor-durum" class="select-input">
-            <option value="eksikler" selected="">Sadece Eksikler (Takıldım + Tam Oturmadı)</option>
+            <option value="eksikler" selected>Sadece Eksikler (Takıldım + Tam Oturmadı)</option>
             <option value="tumu">Tüm İşaretlemeler</option>
             <option value="Takildim">Sadece Takıldım</option>
             <option value="Tam_Oturmadi">Sadece Tam Oturmadı</option>
@@ -2236,7 +2608,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
         </div>
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
           <select id="t-bildirim-filtre" class="select-input compact">
-            <option value="Yeni" selected="">Sadece Bekleyenler (Yeni)</option>
+            <option value="Yeni" selected>Sadece Bekleyenler (Yeni)</option>
             <option value="Tumu">Tümü</option>
             <option value="Cozuldu">Çözülenler</option>
           </select>
@@ -2260,11 +2632,11 @@ ayse.kaya, Ayşe Kaya"></textarea>
       <form id="form-change-pw">
         <div class="field">
           <label for="pw-old">Mevcut Şifre</label>
-          <input id="pw-old" class="input" type="password" required="">
+          <input id="pw-old" class="input" type="password" required />
         </div>
         <div class="field">
           <label for="pw-new">Yeni Şifre (en az 6 karakter)</label>
-          <input id="pw-new" class="input" type="password" minlength="6" required="">
+          <input id="pw-new" class="input" type="password" minlength="6" required />
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 8px;">
           <button type="button" class="btn" id="btn-close-pw-modal">Vazgeç</button>
@@ -2283,7 +2655,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
       <form id="form-report">
         <div class="field">
           <label for="report-note">Açıklamanız</label>
-          <textarea id="report-note" class="textarea" rows="4" required="" placeholder="Örn: 3. soruda açı değeri okunmuyor..."></textarea>
+          <textarea id="report-note" class="textarea" rows="4" required placeholder="Örn: 3. soruda açı değeri okunmuyor..."></textarea>
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 8px;">
           <button type="button" class="btn" id="btn-close-report">Vazgeç</button>
@@ -2341,7 +2713,8 @@ ayse.kaya, Ayşe Kaya"></textarea>
       THEME: 'okkes_portal_theme',
       BOARD_MODE: 'okkes_portal_board_mode',
       LAST_VISIT: 'okkes_portal_last_visit',
-      TOOLBAR_POS: 'okkes_portal_dtb_pos'
+      TOOLBAR_POS: 'okkes_portal_dtb_pos',
+      BOARD_PREFS: 'okkes_portal_board_prefs'
     };
 
     // Sandbox önizleme ortamlarında localStorage kısıtlıysa otomatik RAM yedeğine geçer
@@ -2377,8 +2750,13 @@ ayse.kaya, Ayşe Kaya"></textarea>
       // Tahta ve Taşınabilir Kalem Çubuğu durumu
       tahtaModu: 'derste', // 'derste' | 'temiz'
       tool: 'pen',
+      lastDrawTool: 'pen',
       color: '#18212f',
       strokeSizeKey: 'orta',
+      strokeWidth: 2.5, // 5 kademeli (1.0, 1.7, 2.5, 3.6, 5.4) + 0.8..8.0 sürgü
+      activeShape: 'square',
+      polygonSides: 5,
+      sideNavCollapsed: false,
       ogretmenStrokes: [],
       temizStrokes: [],
       ogretmenRedo: [],
@@ -2386,6 +2764,15 @@ ayse.kaya, Ayşe Kaya"></textarea>
       sonTemizlenenStrokes: null,
       cizimiKoru: false,
       toolbarCollapsed: false,
+      compactToolbar: false,
+      palmRejection: false,
+      eraserHighlighterOnly: false,
+      eraserAutoReturn: false,
+      mobileZoom: 1,
+      isMobileVirtual: false,
+      projeksiyonOncekiRenk: null,
+      saveStatus: 'idle',
+      outboxFlushing: false,
       tahtaDegisti: false,
       oynatiliyor: false,
       oynatmaTimer: null,
@@ -2409,23 +2796,24 @@ ayse.kaya, Ayşe Kaya"></textarea>
     const $ = (id) => document.getElementById(id);
 
     /* =========================================================================
-       MODÜL 2: INDEXEDDB ÇEVRİMDIŞI DEPO (GÖRSELLER + TEMİZ KOPYA + HTML PAKETLERİ)
+       MODÜL 2: INDEXEDDB ÇEVRİMDIŞI DEPO (GÖRSELLER + TEMİZ KOPYA + PAKET + OUTBOX)
        ========================================================================= */
     const LocalDB = (() => {
       let dbPromise = null;
-      const ramFallback = { images: {}, boards: {}, packages: {} };
+      const ramFallback = { images: {}, boards: {}, packages: {}, outbox: {} };
 
       function open() {
         if (dbPromise) return dbPromise;
         dbPromise = new Promise((resolve, reject) => {
           try {
             if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB yok'));
-            const req = indexedDB.open('OkkesPortalDB_v2', 2);
+            const req = indexedDB.open('OkkesPortalDB_v2', 3);
             req.onupgradeneeded = (e) => {
               const db = e.target.result;
               if (!db.objectStoreNames.contains('images')) db.createObjectStore('images');
               if (!db.objectStoreNames.contains('boards')) db.createObjectStore('boards');
               if (!db.objectStoreNames.contains('packages')) db.createObjectStore('packages');
+              if (!db.objectStoreNames.contains('outbox')) db.createObjectStore('outbox');
             };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => reject(req.error);
@@ -2461,12 +2849,48 @@ ayse.kaya, Ayşe Kaya"></textarea>
               req.onerror = () => reject(req.error);
             });
           } catch {}
+        },
+        async delete(store, key) {
+          if (ramFallback[store]) delete ramFallback[store][key];
+          try {
+            const db = await open();
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(store, 'readwrite');
+              const req = tx.objectStore(store).delete(key);
+              req.onsuccess = () => resolve();
+              req.onerror = () => reject(req.error);
+            });
+          } catch {}
+        },
+        async getAllEntries(store) {
+          try {
+            const db = await open();
+            return await new Promise((resolve, reject) => {
+              const tx = db.transaction(store, 'readonly');
+              const os = tx.objectStore(store);
+              const results = [];
+              const cursorReq = os.openCursor();
+              cursorReq.onsuccess = (ev) => {
+                const cursor = ev.target.result;
+                if (cursor) {
+                  results.push({ key: cursor.key, value: cursor.value });
+                  cursor.continue();
+                } else {
+                  resolve(results);
+                }
+              };
+              cursorReq.onerror = () => reject(cursorReq.error);
+            });
+          } catch {
+            const bucket = ramFallback[store] || {};
+            return Object.keys(bucket).map((k) => ({ key: k, value: bucket[k] }));
+          }
         }
       };
     })();
 
     /* =========================================================================
-       MODÜL 3: YARDIMCI ARAÇLAR (TOAST, ONAY PENCERESİ, API KÖPRÜSÜ)
+       MODÜL 3: YARDIMCI ARAÇLAR (TOAST, ONAY PENCERESİ, KAYIT ROZETİ, API KÖPRÜSÜ)
        ========================================================================= */
     function escapeHtml(str) {
       return String(str ?? '')
@@ -2511,26 +2935,56 @@ ayse.kaya, Ayşe Kaya"></textarea>
       });
       const oturumAcik = ['view-home', 'view-topic', 'view-teacher'].includes(viewId);
       $('app-header').classList.toggle('hidden', !oturumAcik);
-      // Konu ekranından çıkıldığında taşınabilir kalem çubuğunu mutlaka gizle
-      if (viewId !== 'view-topic' && $('draw-toolbar')) {
-        $('draw-toolbar').classList.add('hidden');
+      // Konu ekranından çıkıldığında taşınabilir kalem çubuğunu ve sağ geçiş şeridini gizle
+      if (viewId !== 'view-topic') {
+        if ($('draw-toolbar')) $('draw-toolbar').classList.add('hidden');
+        if ($('paket-side-nav')) $('paket-side-nav').classList.add('hidden');
       }
+    }
+
+    /**
+     * İyimser kayıt (Optimistic UI) durum rozetini günceller.
+     */
+    function kayitDurumunuGoster(durum, ozelMetin = '') {
+      APP.saveStatus = durum;
+      const el = $('paket-save-status');
+      if (!el) return;
+      if (!durum || durum === 'idle') {
+        el.classList.add('hidden');
+        el.className = 'save-status-pill hidden';
+        return;
+      }
+      const etiketler = {
+        dirty: '● Kaydedilmedi',
+        saving: '● Kaydediliyor...',
+        saved: '✓ Kaydedildi',
+        offline: '⏳ Çevrimdışı Kuyrukta',
+        error: '⚠ Tekrar Denenecek'
+      };
+      el.textContent = ozelMetin || etiketler[durum] || '✓ Hazır';
+      el.className = 'save-status-pill ' + durum;
+      el.classList.remove('hidden');
     }
 
     /**
      * Plan kuralı: Apps Script POST isteklerinde text/plain;charset=utf-8 ve redirect: follow zorunludur.
      */
-    async function apiCagir(islem, ekVeri = {}, ozelUrl = null) {
+    async function apiCagir(islem, ekVeri = {}, ozelUrl = null, ekSecenekler = {}) {
       const hedefUrl = ozelUrl || APP.apiUrl;
       if (!hedefUrl) throw new Error('Google API adresi henüz tanımlanmadı.');
 
       const payload = Object.assign({ islem, token: APP.token }, ekVeri);
-      const yanit = await fetch(hedefUrl, {
+      const fetchOpts = {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         redirect: 'follow',
         body: JSON.stringify(payload)
-      });
+      };
+      if (ekSecenekler && ekSecenekler.keepalive) {
+        fetchOpts.keepalive = true;
+      }
+
+      const yanit = await fetch(hedefUrl, fetchOpts);
 
       const metin = await yanit.text();
       let veri;
@@ -2555,21 +3009,109 @@ ayse.kaya, Ayşe Kaya"></textarea>
     }
 
     /* =========================================================================
-       MODÜL 4: BAŞLANGIÇ, GİRİŞ VE ANA SAYFA
+       MODÜL 4: BAŞLANGIÇ, GİRİŞ, PROJEKSİYON KARA TAHTA VE ANA SAYFA
        ========================================================================= */
+    function tahtaTercihleriniYukle() {
+      const raw = SafeStorage.get(STORAGE_KEYS.BOARD_PREFS);
+      if (!raw) return;
+      try {
+        const p = JSON.parse(raw);
+        if (typeof p.strokeWidth === 'number' && p.strokeWidth >= 0.8 && p.strokeWidth <= 8.0) {
+          APP.strokeWidth = Number(p.strokeWidth.toFixed(1));
+        }
+        if (typeof p.compactToolbar === 'boolean') APP.compactToolbar = p.compactToolbar;
+        if (typeof p.palmRejection === 'boolean') APP.palmRejection = p.palmRejection;
+        if (typeof p.eraserHighlighterOnly === 'boolean') APP.eraserHighlighterOnly = p.eraserHighlighterOnly;
+        if (typeof p.eraserAutoReturn === 'boolean') APP.eraserAutoReturn = p.eraserAutoReturn;
+      } catch {}
+    }
+
+    function tahtaTercihleriniKaydet() {
+      SafeStorage.set(STORAGE_KEYS.BOARD_PREFS, JSON.stringify({
+        strokeWidth: APP.strokeWidth,
+        compactToolbar: APP.compactToolbar,
+        palmRejection: APP.palmRejection,
+        eraserHighlighterOnly: APP.eraserHighlighterOnly,
+        eraserAutoReturn: APP.eraserAutoReturn
+      }));
+    }
+
+    function iframeTemaSenkronizeEt() {
+      const iframe = $('paket-iframe');
+      if (!iframe || !iframe.contentWindow) return;
+      const boardMode = document.body.classList.contains('board-mode');
+      const darkTheme = document.body.classList.contains('dark-theme');
+      try {
+        iframe.contentWindow.postMessage({
+          tip: 'PORTAL_TEMA_DEGISTI',
+          boardMode,
+          dark: darkTheme
+        }, '*');
+      } catch {}
+    }
+
     function temayiUygula() {
       const dark = SafeStorage.get(STORAGE_KEYS.THEME) === 'dark';
       document.body.classList.toggle('dark-theme', dark);
       $('btn-theme-toggle').textContent = dark ? 'Açık Tema' : 'Gece Modu';
 
       const board = SafeStorage.get(STORAGE_KEYS.BOARD_MODE) === 'on';
+      const oncekiBoard = document.body.classList.contains('board-mode');
       document.body.classList.toggle('board-mode', board);
       $('btn-board-mode').classList.toggle('btn-active-toggle', board);
+      $('btn-board-mode').textContent = board ? 'Tahta Modu: Açık' : 'Tahta Modu';
+
+      // Projeksiyon Kara Tahta Modu açılınca siyah kalem otomatik beyaza geçer; kapanınca eskiye döner
+      if (board && !oncekiBoard) {
+        if ((APP.color || '').toLowerCase() === '#18212f') {
+          APP.projeksiyonOncekiRenk = APP.color;
+          APP.color = '#ffffff';
+        }
+      } else if (!board && oncekiBoard) {
+        if ((APP.color || '').toLowerCase() === '#ffffff' && APP.projeksiyonOncekiRenk) {
+          APP.color = APP.projeksiyonOncekiRenk;
+          APP.projeksiyonOncekiRenk = null;
+        }
+      }
+
+      iframeTemaSenkronizeEt();
+
+      // Aktif tuval ve araç çubuğu varsa yüksek kontrastlı yeniden çiz
+      if (typeof paketTahtayiCiz === 'function' && $('paket-workspace') && !$('paket-workspace').classList.contains('hidden')) {
+        requestAnimationFrame(() => {
+          paketCanvasBoyutlandir();
+          if (typeof clampDrawToolbarPosition === 'function') clampDrawToolbarPosition();
+        });
+      } else if (typeof tahtayiCiz === 'function' && $('question-workspace') && !$('question-workspace').classList.contains('hidden')) {
+        requestAnimationFrame(() => tahtayiCiz());
+      }
+    }
+
+    async function projeksiyonTamEkranDegistir(acikMi) {
+      SafeStorage.set(STORAGE_KEYS.BOARD_MODE, acikMi ? 'on' : 'off');
+      temayiUygula();
+      try {
+        if (acikMi && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else if (!acikMi && document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch {
+        // iOS Safari veya gömülü iframe izin vermezse CSS odak modu sorunsuz çalışmaya devam eder
+      }
     }
 
     async function baslat() {
       try {
+        tahtaTercihleriniYukle();
         temayiUygula();
+        // Safari 7 gün IndexedDB silinmesine karşı kalıcı depolama talebi
+        try {
+          if (navigator.storage && navigator.storage.persist) {
+            navigator.storage.persist();
+          }
+        } catch {}
+
         // API adresi kod içine sabitlendiyse öğrenciler için değiştirme düğmesini gizle
         if (VARSAYILAN_API_URL && $('btn-change-api')) {
           $('btn-change-api').classList.add('hidden');
@@ -2799,10 +3341,13 @@ ayse.kaya, Ayşe Kaya"></textarea>
       APP.aktifPaket = null;
 
       $('topic-class-indicator').textContent = `Sınıf: ${APP.aktifSinif}`;
+      if ($('board-focus-class')) $('board-focus-class').textContent = `Sınıf: ${APP.aktifSinif}`;
       $('question-workspace').classList.add('hidden');
       $('paket-workspace').classList.add('hidden');
       $('topic-empty-state').classList.add('hidden');
       if ($('draw-toolbar')) $('draw-toolbar').classList.add('hidden');
+      if ($('paket-side-nav')) $('paket-side-nav').classList.add('hidden');
+      kayitDurumunuGoster('idle');
 
       try {
         const res = await apiCagir('konuSorulariGetir', {
@@ -2821,6 +3366,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
         $('topic-view-title').textContent = res.konu.baslik;
         $('topic-view-sub').textContent = res.konu.kapsam || res.konu.konuKodu;
+        if ($('board-focus-title')) $('board-focus-title').textContent = res.konu.baslik;
 
         const ogretmenMi = APP.user.rol === 'OGRETMEN';
         $('tab-btn-Ders').classList.toggle('hidden', !ogretmenMi && !res.konu.dersAcik);
@@ -2858,7 +3404,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
 /* === PARCA:04 BASLANGIC === */
     /* =========================================================================
-       MODÜL 6: ORTAK KALEM, GEOMETRİK ŞEKİLLER, GEÇMİŞ (GERİ/İLERİ AL) VE ÇİZİM
+       MODÜL 6: FAZ A KALEM MOTORU — BÉZIER, VURUŞ SİLGİSİ, RDP v2, LAZER, ŞEKİLLER
        ========================================================================= */
     const SEKIL_IKONLARI = {
       square: '□',
@@ -2878,9 +3424,26 @@ ayse.kaya, Ayşe Kaya"></textarea>
       polygon: 'Çokgen'
     };
 
+    const ESKI_KALINLIK_HARITASI = {
+      ince: 2.2,
+      orta: 3.8,
+      kalin: 6.2
+    };
+
     if (!APP.activeShape) APP.activeShape = 'square';
     if (!APP.polygonSides) APP.polygonSides = 5;
     if (typeof APP.sideNavCollapsed !== 'boolean') APP.sideNavCollapsed = false;
+    if (typeof APP.strokeWidth !== 'number') APP.strokeWidth = 2.5;
+    if (!APP.lastDrawTool) APP.lastDrawTool = 'pen';
+
+    // Hem çizim eklemeyi hem Vuruş Silgisi / Temizle adımlarını geri-ileri alabilen snapshot geçmişi
+    const BOARD_HISTORY = {
+      dersteUndo: [],
+      dersteRedo: [],
+      temizUndo: [],
+      temizRedo: [],
+      maxSteps: 40
+    };
 
     function cizimIzinliMi() {
       if (!APP.user) return false;
@@ -2892,16 +3455,216 @@ ayse.kaya, Ayşe Kaya"></textarea>
       return APP.tahtaModu === 'temiz' ? APP.temizStrokes : APP.ogretmenStrokes;
     }
 
-    function aktifRedoListesi() {
-      return APP.tahtaModu === 'temiz' ? APP.temizRedo : APP.ogretmenRedo;
+    function aktifStrokeListesiniAyarla(yeniListe) {
+      if (APP.tahtaModu === 'temiz') {
+        APP.temizStrokes = yeniListe;
+      } else {
+        APP.ogretmenStrokes = yeniListe;
+      }
     }
 
-    function redoTemizle() {
-      if (APP.tahtaModu === 'temiz') {
-        APP.temizRedo = [];
-      } else {
-        APP.ogretmenRedo = [];
+    function aktifUndoYigini() {
+      return APP.tahtaModu === 'temiz' ? BOARD_HISTORY.temizUndo : BOARD_HISTORY.dersteUndo;
+    }
+
+    function aktifRedoYigini() {
+      return APP.tahtaModu === 'temiz' ? BOARD_HISTORY.temizRedo : BOARD_HISTORY.dersteRedo;
+    }
+
+    function gecmisiSifirla() {
+      BOARD_HISTORY.dersteUndo = [];
+      BOARD_HISTORY.dersteRedo = [];
+      BOARD_HISTORY.temizUndo = [];
+      BOARD_HISTORY.temizRedo = [];
+      APP.ogretmenRedo = [];
+      APP.temizRedo = [];
+    }
+
+    function strokeKopyala(liste) {
+      return (liste || []).map((s) => ({
+        tool: s.tool,
+        color: s.color,
+        size: s.size,
+        ym: s.ym,
+        shape: Boolean(s.shape),
+        points: (s.points || []).map((p) => [p[0], p[1]])
+      }));
+    }
+
+    function gecmisAnlikKaydet() {
+      const undo = aktifUndoYigini();
+      undo.push(strokeKopyala(aktifStrokeListesi()));
+      if (undo.length > BOARD_HISTORY.maxSteps) undo.shift();
+      const redo = aktifRedoYigini();
+      redo.length = 0;
+    }
+
+    function kalinlikPx(sizeValOrKey, tool) {
+      let baz = 2.5;
+      if (typeof sizeValOrKey === 'number' && !Number.isNaN(sizeValOrKey)) {
+        baz = Math.max(0.6, Math.min(12, sizeValOrKey));
+      } else if (typeof sizeValOrKey === 'string') {
+        const num = Number(sizeValOrKey);
+        if (!Number.isNaN(num) && num > 0) {
+          baz = Math.max(0.6, Math.min(12, num));
+        } else {
+          baz = ESKI_KALINLIK_HARITASI[sizeValOrKey] || 3.8;
+        }
       }
+      if (tool === 'highlighter') return baz * 4.4;
+      if (tool === 'eraser') return baz * 5.0;
+      return baz;
+    }
+
+    /* -------------------------------------------------------------------------
+       RDP NOKTA SADELEŞTİRME & v2 DÜZ TAMSAYI PAKETLEME (~%84 BOYUT TASARRUFU)
+       ------------------------------------------------------------------------- */
+    function noktaDogruMesafeSq(p, a, b) {
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) {
+        const px = p[0] - a[0];
+        const py = p[1] - a[1];
+        return px * px + py * py;
+      }
+      let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lenSq;
+      if (t < 0) t = 0;
+      else if (t > 1) t = 1;
+      const projX = a[0] + t * dx;
+      const projY = a[1] + t * dy;
+      const rx = p[0] - projX;
+      const ry = p[1] - projY;
+      return rx * rx + ry * ry;
+    }
+
+    function rdpSadelestir(points, eps = 0.0012) {
+      if (!Array.isArray(points) || points.length <= 2) return points || [];
+      const epsSq = eps * eps;
+      const keep = new Uint8Array(points.length);
+      keep[0] = 1;
+      keep[points.length - 1] = 1;
+
+      const stack = [[0, points.length - 1]];
+      while (stack.length > 0) {
+        const [start, end] = stack.pop();
+        let maxDistSq = -1;
+        let maxIdx = -1;
+        for (let i = start + 1; i < end; i++) {
+          const dSq = noktaDogruMesafeSq(points[i], points[start], points[end]);
+          if (dSq > maxDistSq) {
+            maxDistSq = dSq;
+            maxIdx = i;
+          }
+        }
+        if (maxDistSq > epsSq && maxIdx !== -1) {
+          keep[maxIdx] = 1;
+          stack.push([start, maxIdx], [maxIdx, end]);
+        }
+      }
+
+      const sonuc = [];
+      for (let i = 0; i < points.length; i++) {
+        if (keep[i]) sonuc.push(points[i]);
+      }
+      return sonuc;
+    }
+
+    function strokelariPaketleV2(strokes) {
+      const paketlenmis = (strokes || [])
+        .filter((s) => s && Array.isArray(s.points) && s.points.length > 0)
+        .map((s) => {
+          const serbestMi = !s.shape && s.tool !== 'line' && s.tool !== 'dashed';
+          const temizPts = serbestMi ? rdpSadelestir(s.points, 0.0012) : s.points;
+          const flat = [];
+          for (let i = 0; i < temizPts.length; i++) {
+            flat.push(
+              Math.round(temizPts[i][0] * 10000),
+              Math.round(temizPts[i][1] * 10000)
+            );
+          }
+          const obj = {
+            t: s.tool || 'pen',
+            c: s.color || '#18212f',
+            w: typeof s.size === 'number' ? Number(s.size.toFixed(1)) : (ESKI_KALINLIK_HARITASI[s.size] || 2.5),
+            p: flat
+          };
+          if (s.ym === 'w') obj.ym = 'w';
+          if (s.shape) obj.sh = 1;
+          return obj;
+        });
+
+      return { v: 2, strokes: paketlenmis };
+    }
+
+    function strokelariCoz(cizimJson) {
+      if (!cizimJson || !Array.isArray(cizimJson.strokes)) return [];
+      if (cizimJson.v === 2) {
+        return cizimJson.strokes
+          .filter((s) => s && Array.isArray(s.p) && s.p.length >= 2)
+          .map((s) => {
+            const pts = [];
+            for (let i = 0; i + 1 < s.p.length; i += 2) {
+              pts.push([s.p[i] / 10000, s.p[i + 1] / 10000]);
+            }
+            return {
+              tool: s.t || 'pen',
+              color: s.c || '#18212f',
+              size: typeof s.w === 'number' ? s.w : 2.5,
+              ym: s.ym || undefined,
+              shape: Boolean(s.sh),
+              points: pts
+            };
+          });
+      }
+      // Geriye dönük v1 formatı (%100 uyumlu)
+      return cizimJson.strokes.filter((s) => s && Array.isArray(s.points) && s.points.length > 0);
+    }
+
+    /* -------------------------------------------------------------------------
+       VURUŞ (STROKE) SİLGİSİ — AABB ÖN ELEME + SEGMENT MESAFE KONTROLÜ
+       ------------------------------------------------------------------------- */
+    function vurusSilgiCarpisma(stroke, ptNormX, ptNormY, yaricapNorm, w, h) {
+      if (!stroke || !Array.isArray(stroke.points) || stroke.points.length === 0) return false;
+      if (APP.eraserHighlighterOnly && stroke.tool !== 'highlighter') return false;
+
+      const yOlcek = stroke.ym === 'w' ? 1 : (h / Math.max(1, w));
+      const px = ptNormX;
+      const py = ptNormY;
+      const strokeYariGen = (kalinlikPx(stroke.size, stroke.tool) / 1080) * 0.55;
+      const r = yaricapNorm + strokeYariGen;
+      const rSq = r * r;
+
+      // 1. AABB Hızlı Ön Eleme
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i < stroke.points.length; i++) {
+        const sx = stroke.points[i][0];
+        const sy = stroke.points[i][1] * yOlcek;
+        if (sx < minX) minX = sx;
+        if (sx > maxX) maxX = sx;
+        if (sy < minY) minY = sy;
+        if (sy > maxY) maxY = sy;
+      }
+      if (px < minX - r || px > maxX + r || py < minY - r || py > maxY + r) {
+        return false;
+      }
+
+      // 2. Tek nokta veya segment bazlı hassas çarpışma kontrolü
+      if (stroke.points.length === 1) {
+        const dx = px - stroke.points[0][0];
+        const dy = py - stroke.points[0][1] * yOlcek;
+        return (dx * dx + dy * dy) <= rSq;
+      }
+
+      const hedef = [px, py];
+      for (let i = 0; i < stroke.points.length - 1; i++) {
+        const a = [stroke.points[i][0], stroke.points[i][1] * yOlcek];
+        const b = [stroke.points[i + 1][0], stroke.points[i + 1][1] * yOlcek];
+        if (noktaDogruMesafeSq(hedef, a, b) <= rSq) {
+          return true;
+        }
+      }
+      return false;
     }
 
     function sekilNoktalariUret(tur, basPt, bitPt, kenarSayisi = 5) {
@@ -2978,8 +3741,8 @@ ayse.kaya, Ayşe Kaya"></textarea>
       const cy = y1 + sy * r;
 
       let baslangicAci = -Math.PI / 2;
-      if (n % 4 === 2) baslangicAci = 0;            // 6, 10: üst ve alt kenar tam yatay
-      else if (n % 4 === 0) baslangicAci = Math.PI / n; // 4, 8, 12: taban tam yatay
+      if (n % 4 === 2) baslangicAci = 0;
+      else if (n % 4 === 0) baslangicAci = Math.PI / n;
 
       const pts = [];
       for (let i = 0; i <= n; i++) {
@@ -2989,15 +3752,27 @@ ayse.kaya, Ayşe Kaya"></textarea>
       return pts;
     }
 
+    function kalemKalinliginiAyarla(yeniDeger, kaydet = true) {
+      const val = Math.max(0.8, Math.min(8.0, Number(Number(yeniDeger).toFixed(1)) || 2.5));
+      APP.strokeWidth = val;
+      APP.strokeSizeKey = val <= 2.0 ? 'ince' : (val >= 4.5 ? 'kalin' : 'orta');
+      if ($('dtb-size-slider')) $('dtb-size-slider').value = String(val);
+      if ($('dtb-size-slider-val')) $('dtb-size-slider-val').textContent = val.toFixed(1);
+      if ($('dtb-size-badge')) $('dtb-size-badge').textContent = val.toFixed(1);
+      if (kaydet && typeof tahtaTercihleriniKaydet === 'function') tahtaTercihleriniKaydet();
+      kalemDugmeleriniGuncelle();
+    }
+
     function kalemDugmeleriniGuncelle() {
       const strokes = aktifStrokeListesi();
-      const redos = aktifRedoListesi();
+      const undoY = aktifUndoYigini();
+      const redoY = aktifRedoYigini();
 
-      if ($('btn-p-undo')) $('btn-p-undo').disabled = strokes.length === 0;
-      if ($('btn-p-redo')) $('btn-p-redo').disabled = redos.length === 0;
+      if ($('btn-p-undo')) $('btn-p-undo').disabled = undoY.length === 0 && strokes.length === 0;
+      if ($('btn-p-redo')) $('btn-p-redo').disabled = redoY.length === 0;
       if ($('btn-p-clear')) $('btn-p-clear').disabled = strokes.length === 0;
 
-      // "Çizimi Koru" anahtarı ve üst çubuktaki uyarı rozeti
+      // "Çizimi Koru" anahtarı ve uyarı rozeti
       const keepBtn = $('btn-p-keep-drawing');
       if (keepBtn) {
         keepBtn.classList.toggle('btn-keep-active', APP.cizimiKoru);
@@ -3009,27 +3784,59 @@ ayse.kaya, Ayşe Kaya"></textarea>
         $('paket-keep-badge').classList.toggle('hidden', !APP.cizimiKoru);
       }
 
+      // Avuç içi reddi (Yalnızca Kalem) anahtarı
+      if ($('btn-dtb-palm')) {
+        $('btn-dtb-palm').classList.toggle('dtb-palm-active', Boolean(APP.palmRejection));
+        $('btn-dtb-palm').title = APP.palmRejection
+          ? 'Avuç İçi Reddi: AÇIK (Yalnızca dokunmatik kalem/stylus çizer)'
+          : 'Avuç İçi Reddi: KAPALI (Parmak ve kalem birlikte çizer)';
+      }
+
+      // Kompakt / Tam Mod görünümü
+      const tb = $('draw-toolbar');
+      if (tb) tb.classList.toggle('compact-mode', Boolean(APP.compactToolbar));
+      if ($('btn-dtb-compact')) {
+        $('btn-dtb-compact').textContent = APP.compactToolbar ? '⤢' : '⤡';
+        $('btn-dtb-compact').title = APP.compactToolbar
+          ? 'Tam Araç Çubuğuna Genişlet'
+          : 'Kompakt Moda Daralt (Sadece temel 6 araç)';
+      }
+
+      // Silgi tercih kutuları
+      if ($('chk-eraser-highlighter-only')) $('chk-eraser-highlighter-only').checked = Boolean(APP.eraserHighlighterOnly);
+      if ($('chk-eraser-auto-return')) $('chk-eraser-auto-return').checked = Boolean(APP.eraserAutoReturn);
+
       // Aktif renk ve kalınlık önizlemesini güncelle
       const colorDot = $('dtb-color-preview');
       if (colorDot) colorDot.style.background = APP.color || '#18212f';
       const sizeBadge = $('dtb-size-badge');
-      if (sizeBadge) {
-        sizeBadge.textContent = APP.strokeSizeKey === 'ince' ? 'İ' : (APP.strokeSizeKey === 'kalin' ? 'K' : 'O');
-      }
-      document.querySelectorAll('[data-psize]').forEach((b) => {
-        b.classList.toggle('btn-active-toggle', b.getAttribute('data-psize') === APP.strokeSizeKey);
+      if (sizeBadge) sizeBadge.textContent = Number(APP.strokeWidth || 2.5).toFixed(1);
+      if ($('dtb-size-slider')) $('dtb-size-slider').value = String(APP.strokeWidth || 2.5);
+      if ($('dtb-size-slider-val')) $('dtb-size-slider-val').textContent = Number(APP.strokeWidth || 2.5).toFixed(1);
+
+      document.querySelectorAll('[data-psize-val]').forEach((b) => {
+        const pv = Number(b.getAttribute('data-psize-val'));
+        b.classList.toggle('btn-active-toggle', Math.abs(pv - (APP.strokeWidth || 2.5)) < 0.08);
       });
 
-      // İmleç ↔ Kalem ↔ Geometrik Şekil görsel durumunu senkronize et
+      document.querySelectorAll('#draw-toolbar .p-color-dot').forEach((d) => {
+        const dc = (d.getAttribute('data-pcolor') || '').toLowerCase();
+        d.classList.toggle('active', dc === (APP.color || '').toLowerCase());
+      });
+
+      // İmleç ↔ Kalem ↔ Lazer ↔ Geometrik Şekil görsel durumunu senkronize et
       const etkilesimde = Boolean(APP.paketEtkilesimModu);
       const sekilModu = !etkilesimde && APP.tool === 'shape';
+      const lazerModu = !etkilesimde && APP.tool === 'laser';
 
       if ($('btn-dtb-cursor')) {
         $('btn-dtb-cursor').classList.toggle('dtb-cursor-active', etkilesimde);
       }
       document.querySelectorAll('#draw-toolbar [data-ptool]').forEach((b) => {
-        const aktif = !etkilesimde && b.getAttribute('data-ptool') === APP.tool;
-        b.classList.toggle('btn-active-toggle', aktif);
+        const t = b.getAttribute('data-ptool');
+        const aktif = !etkilesimde && t === APP.tool;
+        b.classList.toggle('btn-active-toggle', aktif && t !== 'laser');
+        if (t === 'laser') b.classList.toggle('dtb-laser-active', aktif);
       });
 
       const shapesBtn = $('btn-dtb-shapes');
@@ -3054,19 +3861,14 @@ ayse.kaya, Ayşe Kaya"></textarea>
       // Küçültülmüş mini düğme görünümü
       const miniFab = $('dtb-mini-fab');
       if (miniFab) {
-        miniFab.textContent = etkilesimde ? '🖱️' : (sekilModu ? (SEKIL_IKONLARI[APP.activeShape] || '⬡') : '✏️');
-        miniFab.style.borderColor = etkilesimde ? 'var(--etk-accent)' : (APP.color || 'var(--primary)');
+        miniFab.textContent = etkilesimde
+          ? '🖱️'
+          : (lazerModu ? '🔴' : (sekilModu ? (SEKIL_IKONLARI[APP.activeShape] || '⬡') : '✏️'));
+        miniFab.style.borderColor = etkilesimde ? 'var(--etk-accent)' : (lazerModu ? '#dc2626' : (APP.color || 'var(--primary)'));
         miniFab.title = etkilesimde
           ? 'Araç Çubuğunu Aç (Şu an: İmleç Modu)'
-          : (sekilModu ? 'Araç Çubuğunu Aç (Şu an: Geometrik Şekil Modu)' : 'Araç Çubuğunu Aç (Şu an: Kalem Modu)');
+          : (lazerModu ? 'Araç Çubuğunu Aç (Şu an: Lazer İşaretçi)' : 'Araç Çubuğunu Aç (Şu an: Çizim Modu)');
       }
-    }
-
-    function kalinlikPx(sizeKey, tool) {
-      const baz = sizeKey === 'ince' ? 2.2 : (sizeKey === 'kalin' ? 6.2 : 3.8);
-      if (tool === 'highlighter') return baz * 4.2;
-      if (tool === 'eraser') return baz * 5.0;
-      return baz;
     }
 
     function oynatmayiDurdur() {
@@ -3078,21 +3880,56 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
     function normalizeNokta(canvasEl, e) {
       const rect = canvasEl.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
       return [Number(x.toFixed(4)), Number(y.toFixed(4))];
     }
 
-    // Genişliğe orantılı koordinat: sayfa boyu değişse veya ipucu açılsa bile çizim ve şekiller kaymaz/bozulmaz
+    // Genişliğe orantılı koordinat: mobil 1080 px ölçekte de sayfa uzasa da 0,0 px kayma
     function normalizeNoktaGenislik(canvasEl, e, scrollY = 0) {
       const rect = canvasEl.getBoundingClientRect();
       const w = Math.max(1, rect.width);
       const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / w));
-      const rawY = Math.max(0, Math.min(rect.height, e.clientY - rect.top)) + scrollY;
-      const y = rawY / w;
+      const clampedY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+      const virtualW = canvasEl.clientWidth || w;
+      const scaleRatio = w / Math.max(1, virtualW);
+      const rawY = clampedY / Math.max(0.05, scaleRatio) + scrollY;
+      const y = rawY / Math.max(1, virtualW);
       return [Number(x.toFixed(4)), Number(y.toFixed(4))];
     }
 
+    /**
+     * Projeksiyon Kara Tahta veya Gece Modunda koyu mürekkebi orijinal veriyi bozmadan yüksek kontrastlı tebeşir tonlarına çevirir.
+     */
+    function gorunumRengiCoz(hamRenk) {
+      const r = String(hamRenk || '#18212f').trim().toLowerCase();
+      const boardMode = document.body.classList.contains('board-mode');
+      const darkTheme = document.body.classList.contains('dark-theme');
+      const koyuZemin = boardMode || darkTheme;
+
+      if (koyuZemin) {
+        if (r === '#18212f' || r === '#000000' || r === '#000' || r === '#1e293b' || r === '#0f172a') {
+          return boardMode ? '#ffffff' : '#e2e8f0';
+        }
+        // Projeksiyonda koyu mavi/kırmızı/yeşil/mor kalemlerin mat siyah zeminde rahat okunması için parlak tonlar
+        if (boardMode) {
+          if (r === '#1d4ed8') return '#60a5fa';
+          if (r === '#dc2626') return '#f87171';
+          if (r === '#059669') return '#34d399';
+          if (r === '#7c3aed') return '#c084fc';
+        }
+        return hamRenk || '#ffffff';
+      }
+
+      if (r === '#ffffff' || r === '#fff' || r === '#f8fafc') {
+        return '#18212f';
+      }
+      return hamRenk || '#18212f';
+    }
+
+    /**
+     * Kuadratik Bézier yumuşatmalı yüksek kaliteli tuval çizici
+     */
     function strokeListesiniCiz(ctx, w, h, liste, limitSayisi = null, refGenislik = 1080, scrollY = 0) {
       ctx.clearRect(0, 0, w, h);
       const son = limitSayisi !== null ? Math.min(limitSayisi, liste.length) : liste.length;
@@ -3107,7 +3944,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.lineWidth = kalinlikPx(s.size || 'orta', s.tool || 'pen') * (w / refGenislik);
+        ctx.lineWidth = kalinlikPx(s.size !== undefined ? s.size : 'orta', s.tool || 'pen') * (w / refGenislik);
 
         if (s.tool === 'eraser') {
           ctx.globalCompositeOperation = 'destination-out';
@@ -3119,23 +3956,40 @@ ayse.kaya, Ayşe Kaya"></textarea>
         } else {
           ctx.globalCompositeOperation = 'source-over';
           ctx.globalAlpha = 1;
-          ctx.strokeStyle = s.color || '#18212f';
+          ctx.strokeStyle = gorunumRengiCoz(s.color);
           if (s.tool === 'dashed') ctx.setLineDash([10, 7]);
         }
 
-        // Yeni çizimler ve geometrik şekiller (ym: 'w') genişlik oranlıdır; eski kayıtlar uyumlu kalır
         const yOlcek = s.ym === 'w' ? w : h;
+        const pts = s.points;
+        const keskinMi = Boolean(s.shape) || s.tool === 'line' || s.tool === 'dashed';
 
         ctx.beginPath();
-        const p0 = s.points[0];
-        ctx.moveTo(p0[0] * w, p0[1] * yOlcek);
-        if (s.points.length === 1) {
-          ctx.lineTo(p0[0] * w + 0.5, p0[1] * yOlcek + 0.5);
-        } else {
-          for (let j = 1; j < s.points.length; j++) {
-            ctx.lineTo(s.points[j][0] * w, s.points[j][1] * yOlcek);
+        const x0 = pts[0][0] * w;
+        const y0 = pts[0][1] * yOlcek;
+        ctx.moveTo(x0, y0);
+
+        if (pts.length === 1) {
+          ctx.lineTo(x0 + 0.5, y0 + 0.5);
+        } else if (keskinMi || pts.length === 2) {
+          for (let j = 1; j < pts.length; j++) {
+            ctx.lineTo(pts[j][0] * w, pts[j][1] * yOlcek);
           }
+        } else {
+          // Kuadratik Bézier yumuşatma (pürüzsüz kalem akışı)
+          for (let j = 1; j < pts.length - 1; j++) {
+            const p1x = pts[j][0] * w;
+            const p1y = pts[j][1] * yOlcek;
+            const p2x = pts[j + 1][0] * w;
+            const p2y = pts[j + 1][1] * yOlcek;
+            const midX = (p1x + p2x) * 0.5;
+            const midY = (p1y + p2y) * 0.5;
+            ctx.quadraticCurveTo(p1x, p1y, midX, midY);
+          }
+          const last = pts[pts.length - 1];
+          ctx.lineTo(last[0] * w, last[1] * yOlcek);
         }
+
         ctx.stroke();
         ctx.restore();
       }
@@ -3143,7 +3997,246 @@ ayse.kaya, Ayşe Kaya"></textarea>
     }
 
     /* =========================================================================
-       MODÜL 6B: SADE, ZOOM KORUMALI KALEM ÇUBUĞU + GEOMETRİK ŞEKİLLER + SAĞ GEÇİŞ
+       MODÜL 6B: LAZER İŞARETÇİ MOTORU (1200 MS PARLAK + 500 MS SÖNÜM — KAYDEDİLMEZ)
+       ========================================================================= */
+    const pLaserCanvas = $('paket-laser-canvas');
+    const pLaserCtx = pLaserCanvas ? pLaserCanvas.getContext('2d') : null;
+    const LASER_STATE = {
+      aktif: false,
+      noktalar: [],
+      rafId: 0
+    };
+
+    function lazerCanvasBoyutlandir() {
+      const wrap = $('paket-virtual-wrap');
+      if (!wrap || !pLaserCanvas || !pLaserCtx) return;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (!w || !h) return;
+      const rawDpr = window.devicePixelRatio || 1;
+      const dpr = Math.max(1, Math.min(rawDpr, 4096 / Math.max(w, 1), 6144 / Math.max(h, 1)));
+      pLaserCanvas.width = Math.round(w * dpr);
+      pLaserCanvas.height = Math.round(h * dpr);
+      pLaserCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function lazerNoktaEkle(normPt) {
+      LASER_STATE.noktalar.push({ x: normPt[0], y: normPt[1], t: performance.now() });
+      if (LASER_STATE.noktalar.length > 260) {
+        LASER_STATE.noktalar.splice(0, LASER_STATE.noktalar.length - 260);
+      }
+      if (!LASER_STATE.rafId) {
+        LASER_STATE.rafId = requestAnimationFrame(lazerDongusu);
+      }
+    }
+
+    function lazerDongusu(simdi) {
+      LASER_STATE.rafId = 0;
+      if (!pLaserCanvas || !pLaserCtx) return;
+      const wrap = $('paket-virtual-wrap');
+      if (!wrap) return;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      pLaserCtx.clearRect(0, 0, w, h);
+
+      const maxOmur = 1700; // 1200ms sabit parlak + 500ms yumuşak sönüm
+      LASER_STATE.noktalar = LASER_STATE.noktalar.filter((n) => simdi - n.t < maxOmur);
+      if (LASER_STATE.noktalar.length === 0) return;
+
+      const sy = APP.paketIframeScrollY || 0;
+      pLaserCtx.save();
+      if (sy) pLaserCtx.translate(0, -sy);
+
+      for (let i = 1; i < LASER_STATE.noktalar.length; i++) {
+        const a = LASER_STATE.noktalar[i - 1];
+        const b = LASER_STATE.noktalar[i];
+        if (b.t - a.t > 140) continue; // Parmak kaldırıldıysa kopukluk bırak
+
+        const yas = simdi - b.t;
+        const alfa = yas <= 1200 ? 1 : Math.max(0, 1 - (yas - 1200) / 500);
+        if (alfa <= 0.01) continue;
+
+        const ax = a.x * w, ay = a.y * w;
+        const bx = b.x * w, by = b.y * w;
+
+        // Dış kırmızı parlama
+        pLaserCtx.beginPath();
+        pLaserCtx.moveTo(ax, ay);
+        pLaserCtx.lineTo(bx, by);
+        pLaserCtx.lineCap = 'round';
+        pLaserCtx.strokeStyle = `rgba(239, 68, 68, ${(alfa * 0.45).toFixed(3)})`;
+        pLaserCtx.lineWidth = 11 * (w / 1080);
+        pLaserCtx.stroke();
+
+        // Parlak çekirdek
+        pLaserCtx.beginPath();
+        pLaserCtx.moveTo(ax, ay);
+        pLaserCtx.lineTo(bx, by);
+        pLaserCtx.strokeStyle = `rgba(254, 240, 138, ${(alfa * 0.95).toFixed(3)})`;
+        pLaserCtx.lineWidth = 3.4 * (w / 1080);
+        pLaserCtx.stroke();
+      }
+
+      // Aktif uç noktada parlak lazer başı
+      const son = LASER_STATE.noktalar[LASER_STATE.noktalar.length - 1];
+      const sonYas = simdi - son.t;
+      const sonAlfa = sonYas <= 1200 ? 1 : Math.max(0, 1 - (sonYas - 1200) / 500);
+      if (sonAlfa > 0.05) {
+        const sx = son.x * w, syPt = son.y * w;
+        pLaserCtx.beginPath();
+        pLaserCtx.arc(sx, syPt, 6.5 * (w / 1080), 0, Math.PI * 2);
+        pLaserCtx.fillStyle = `rgba(239, 68, 68, ${(sonAlfa * 0.9).toFixed(3)})`;
+        pLaserCtx.fill();
+
+        pLaserCtx.beginPath();
+        pLaserCtx.arc(sx, syPt, 2.8 * (w / 1080), 0, Math.PI * 2);
+        pLaserCtx.fillStyle = `rgba(255, 255, 255, ${sonAlfa.toFixed(3)})`;
+        pLaserCtx.fill();
+      }
+
+      pLaserCtx.restore();
+      LASER_STATE.rafId = requestAnimationFrame(lazerDongusu);
+    }
+
+    /* =========================================================================
+       MODÜL 6C: İYİMSER KAYIT (OPTIMISTIC UI) & ÇEVRİMDIŞI OUTBOX KUYRUĞU
+       ========================================================================= */
+    async function paketTahtaKuyrugaEkleVeGonder(sinifKodu, soruId, strokes, bildir = false) {
+      if (!sinifKodu || !soruId) return;
+      const paketV2 = strokelariPaketleV2(strokes);
+      const outboxKey = `${sinifKodu}__${soruId}`;
+      const kayitNesnesi = {
+        sinifKodu,
+        soruId,
+        cizimJson: paketV2,
+        kartAcikMi: false,
+        updatedAt: Date.now()
+      };
+
+      // 1. Anında yerel IndexedDB outbox deposuna yaz (ekranı hiç kilitleme)
+      await LocalDB.set('outbox', outboxKey, kayitNesnesi);
+      // Yerel önbellekte de sınıf tahtasını güncel tut
+      await LocalDB.set('boards', `CLASS__${sinifKodu}__${soruId}`, {
+        cizimJson: paketV2,
+        updatedAt: Date.now()
+      });
+
+      APP.tahtaDegisti = false;
+      if (APP.aktifPaket) {
+        APP.aktifPaket.tahtalar = APP.aktifPaket.tahtalar || {};
+        APP.aktifPaket.tahtalar[soruId] = { cizimVar: paketV2.strokes.length > 0 };
+        paketNumaraCubuguCiz();
+      }
+
+      kayitDurumunuGoster('saving', '● Kaydediliyor...');
+      outboxKuyrugunuIsle(bildir);
+    }
+
+    async function outboxKuyrugunuIsle(bildir = false) {
+      if (APP.outboxFlushing || !APP.token || !APP.apiUrl) return;
+      const kayitlar = await LocalDB.getAllEntries('outbox');
+      if (!kayitlar || kayitlar.length === 0) return;
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        kayitDurumunuGoster('offline', `⏳ Çevrimdışı (${kayitlar.length} bekliyor)`);
+        return;
+      }
+
+      APP.outboxFlushing = true;
+      let basariliSay = 0;
+      let hataOldu = false;
+
+      try {
+        for (const item of kayitlar) {
+          const v = item.value;
+          if (!v || !v.sinifKodu || !v.soruId) {
+            await LocalDB.delete('outbox', item.key);
+            continue;
+          }
+          try {
+            const res = await apiCagir('ogretmenTahtaKaydet', {
+              sinifKodu: v.sinifKodu,
+              soruId: v.soruId,
+              cizimJson: v.cizimJson,
+              kartAcikMi: Boolean(v.kartAcikMi)
+            });
+            if (res && res.ok) {
+              await LocalDB.delete('outbox', item.key);
+              basariliSay++;
+            } else {
+              hataOldu = true;
+            }
+          } catch {
+            hataOldu = true;
+          }
+        }
+      } finally {
+        APP.outboxFlushing = false;
+      }
+
+      const kalan = await LocalDB.getAllEntries('outbox');
+      if (!kalan || kalan.length === 0) {
+        kayitDurumunuGoster('saved', '✓ Kaydedildi');
+        if (bildir && basariliSay > 0) {
+          showToast(`${APP.aktifSinif} tahtası kaydedildi.`, 'success');
+        }
+      } else if (hataOldu) {
+        kayitDurumunuGoster('offline', `⏳ Kuyrukta (${kalan.length})`);
+      }
+    }
+
+    /**
+     * Sekme kapanışı veya arka plana geçişte bekleyen kayıtları keepalive ile güvenle gönderir
+     */
+    async function outboxKeepaliveGonder() {
+      if (!APP.token || !APP.apiUrl) return;
+      // Aktif kartta henüz kuyruğa alınmamış değişiklik varsa onu da ekle
+      if (APP.tahtaDegisti && APP.user && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste' && APP.aktifPaket) {
+        const fullId = paketAktifSoruId();
+        if (fullId) {
+          const paketV2 = strokelariPaketleV2(APP.ogretmenStrokes);
+          await LocalDB.set('outbox', `${APP.aktifSinif}__${fullId}`, {
+            sinifKodu: APP.aktifSinif,
+            soruId: fullId,
+            cizimJson: paketV2,
+            kartAcikMi: false,
+            updatedAt: Date.now()
+          });
+          APP.tahtaDegisti = false;
+        }
+      }
+
+      const kayitlar = await LocalDB.getAllEntries('outbox');
+      if (!kayitlar || kayitlar.length === 0) return;
+
+      for (const item of kayitlar) {
+        const v = item.value;
+        if (!v || !v.sinifKodu || !v.soruId) continue;
+        const bodyStr = JSON.stringify({
+          islem: 'ogretmenTahtaKaydet',
+          token: APP.token,
+          sinifKodu: v.sinifKodu,
+          soruId: v.soruId,
+          cizimJson: v.cizimJson,
+          kartAcikMi: Boolean(v.kartAcikMi)
+        });
+        // keepalive 64 KiB bütçe koruması
+        if (bodyStr.length < 60000) {
+          try {
+            fetch(APP.apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              redirect: 'follow',
+              keepalive: true,
+              body: bodyStr
+            });
+          } catch {}
+        }
+      }
+    }
+
+    /* =========================================================================
+       MODÜL 6D: 3 KADEMELİ KALEM ÇUBUĞU, ±3 SAĞ GEÇİŞ VE ZOOM KORUMASI
        ========================================================================= */
     const DTB_STATE = {
       relX: 0.5,
@@ -3209,7 +4302,6 @@ ayse.kaya, Ayşe Kaya"></textarea>
       dtbTekPopoverKonumla($('dtb-shapes-popover'));
     }
 
-    // Sağdaki bölüm/soru geçiş şeridini yakınlaştırmada (zoom) bile sağ kenarda sabit tutar
     function clampSideNavPosition() {
       const nav = $('paket-side-nav');
       if (!nav || nav.classList.contains('hidden')) return;
@@ -3318,6 +4410,12 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       }
 
+      if ($('btn-side-first')) {
+        $('btn-side-first').addEventListener('click', () => {
+          if (APP.aktifPaket && APP.aktifPaketKartIndex > 0) paketKartiniGoster(0, true);
+        });
+      }
+
       if ($('btn-side-prev')) {
         $('btn-side-prev').addEventListener('click', () => {
           if (APP.aktifPaket && APP.aktifPaketKartIndex > 0) {
@@ -3333,6 +4431,14 @@ ayse.kaya, Ayşe Kaya"></textarea>
           }
         });
       }
+
+      if ($('btn-side-last')) {
+        $('btn-side-last').addEventListener('click', () => {
+          if (APP.aktifPaket && APP.aktifPaketKartIndex < APP.aktifPaket.kartlar.length - 1) {
+            paketKartiniGoster(APP.aktifPaket.kartlar.length - 1, true);
+          }
+        });
+      }
     }
 
     function drawToolbarSuruklemeKur() {
@@ -3341,7 +4447,6 @@ ayse.kaya, Ayşe Kaya"></textarea>
       if (!tb || tb.dataset.dragInit === '1') return;
       tb.dataset.dragInit = '1';
 
-      // Yakınlaştırma (pinch-zoom / Ctrl+) sırasında çubuğu ve sağ geçiş şeridini her zaman ekranda tut
       if (!DTB_STATE.vvBound) {
         DTB_STATE.vvBound = true;
         if (window.visualViewport) {
@@ -3350,7 +4455,6 @@ ayse.kaya, Ayşe Kaya"></textarea>
         }
       }
 
-      // Ortak sürükleme bağlayıcı (hem tutamak hem mini yuvarlak düğme için)
       const suruklemeBagla = (el, tiklamaCallback = null) => {
         if (!el) return;
         let aktif = false;
@@ -3428,7 +4532,6 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       }
 
-      // Küçültülmüş mini yuvarlak düğme: tek dokunuşla açar, sürükleyince taşır
       suruklemeBagla($('dtb-mini-fab'), () => {
         APP.toolbarCollapsed = false;
         tb.classList.remove('collapsed');
@@ -3436,7 +4539,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
         requestAnimationFrame(clampDrawToolbarPosition);
       });
 
-      // İmleç (🖱️) düğmesi: tıklama/kaydırma moduna geçer, araç kutusu görünür kalır
+      // İmleç (🖱️) düğmesi
       if ($('btn-dtb-cursor')) {
         $('btn-dtb-cursor').addEventListener('click', () => {
           dtbPopoverKapat();
@@ -3445,10 +4548,15 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       }
 
-      // Herhangi bir çizim aracına basınca otomatik Kalem moduna geç
+      // Çizim araçları (Kalem, Fosfor, Düz, Kesikli, Vuruş Silgisi, Lazer)
       tb.querySelectorAll('[data-ptool]').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!cizimIzinliMi()) return;
+          const secilen = btn.getAttribute('data-ptool');
+          if (secilen !== 'eraser' && secilen !== 'laser') {
+            APP.lastDrawTool = secilen;
+          }
+          APP.tool = secilen;
           dtbPopoverKapat();
           APP.paketEtkilesimModu = false;
           paketTahtaModunuUygula();
@@ -3470,12 +4578,12 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       }
 
-      // 6 Geometrik Şekil seçimi (Kare, Dikdörtgen, Yuvarlak, Üçgen, Altıgen, Çokgen)
       tb.querySelectorAll('[data-pshape]').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!cizimIzinliMi()) return;
           APP.activeShape = btn.getAttribute('data-pshape');
           APP.tool = 'shape';
+          APP.lastDrawTool = 'shape';
           APP.paketEtkilesimModu = false;
           dtbPopoverKapat();
           paketTahtaModunuUygula();
@@ -3486,19 +4594,19 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       });
 
-      // Çokgen kenar sayısı azalt / artır (3..12)
       const polyDegistir = (fark) => {
         if (!cizimIzinliMi()) return;
         APP.polygonSides = Math.max(3, Math.min(12, (APP.polygonSides || 5) + fark));
         APP.activeShape = 'polygon';
         APP.tool = 'shape';
+        APP.lastDrawTool = 'shape';
         APP.paketEtkilesimModu = false;
         paketTahtaModunuUygula();
       };
       if ($('btn-poly-minus')) $('btn-poly-minus').addEventListener('click', (e) => { e.stopPropagation(); polyDegistir(-1); });
       if ($('btn-poly-plus')) $('btn-poly-plus').addEventListener('click', (e) => { e.stopPropagation(); polyDegistir(1); });
 
-      // Renk & Kalınlık açılır paleti (●▾)
+      // Renk, 5 Kademeli Kalınlık + Sürgü & Silgi Ayarları paleti
       if ($('btn-dtb-style')) {
         $('btn-dtb-style').addEventListener('click', (e) => {
           e.stopPropagation();
@@ -3511,32 +4619,77 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       }
 
-      // Renk seçilince paleti kapat, önizlemeyi güncelle ve çizime hazırla
       tb.querySelectorAll('.p-color-dot').forEach((dot) => {
         dot.addEventListener('click', () => {
           APP.color = dot.getAttribute('data-pcolor');
+          if (APP.tool === 'eraser' || APP.tool === 'laser') {
+            APP.tool = APP.lastDrawTool || 'pen';
+          }
           APP.paketEtkilesimModu = false;
           dtbPopoverKapat();
           paketTahtaModunuUygula();
         });
       });
 
-      // Kalınlık düğmeleri (İnce / Orta / Kalın)
-      tb.querySelectorAll('[data-psize]').forEach((btn) => {
+      // 5 kademeli kalınlık düğmeleri (1.0, 1.7, 2.5, 3.6, 5.4)
+      tb.querySelectorAll('[data-psize-val]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const val = btn.getAttribute('data-psize');
-          APP.strokeSizeKey = val;
-          if ($('select-p-stroke-size')) $('select-p-stroke-size').value = val;
-          dtbPopoverKapat();
-          kalemDugmeleriniGuncelle();
+          kalemKalinliginiAyarla(Number(btn.getAttribute('data-psize-val')), true);
         });
       });
+
+      // 0.8 - 8.0 ince kalınlık sürgüsü
+      if ($('dtb-size-slider')) {
+        $('dtb-size-slider').addEventListener('input', (e) => {
+          kalemKalinliginiAyarla(Number(e.target.value), true);
+        });
+      }
+
+      // Silgi tercih kutuları
+      if ($('chk-eraser-highlighter-only')) {
+        $('chk-eraser-highlighter-only').addEventListener('change', (e) => {
+          APP.eraserHighlighterOnly = Boolean(e.target.checked);
+          if (typeof tahtaTercihleriniKaydet === 'function') tahtaTercihleriniKaydet();
+          showToast(APP.eraserHighlighterOnly ? 'Silgi artık yalnızca fosforlu vurguları siler.' : 'Silgi tüm çizgi ve şekilleri siler.');
+        });
+      }
+      if ($('chk-eraser-auto-return')) {
+        $('chk-eraser-auto-return').addEventListener('change', (e) => {
+          APP.eraserAutoReturn = Boolean(e.target.checked);
+          if (typeof tahtaTercihleriniKaydet === 'function') tahtaTercihleriniKaydet();
+        });
+      }
 
       // Dışarı tıklayınca açık paletleri kapat
       document.addEventListener('pointerdown', (e) => {
         if (!DTB_STATE.popoverOpen && !DTB_STATE.shapesOpen) return;
         if (!tb.contains(e.target)) dtbPopoverKapat();
       });
+
+      // Avuç içi reddi (Yalnızca Kalem) anahtarı
+      if ($('btn-dtb-palm')) {
+        $('btn-dtb-palm').addEventListener('click', () => {
+          APP.palmRejection = !APP.palmRejection;
+          if (typeof tahtaTercihleriniKaydet === 'function') tahtaTercihleriniKaydet();
+          kalemDugmeleriniGuncelle();
+          showToast(
+            APP.palmRejection
+              ? 'Avuç İçi Reddi açıldı: Yalnızca dokunmatik kalem/stylus çizer, parmak dokunuşu engellenir.'
+              : 'Avuç İçi Reddi kapatıldı: Parmak ve kalem birlikte çizer.'
+          );
+        });
+      }
+
+      // Kompakt ↔ Tam Mod geçişi
+      if ($('btn-dtb-compact')) {
+        $('btn-dtb-compact').addEventListener('click', () => {
+          APP.compactToolbar = !APP.compactToolbar;
+          dtbPopoverKapat();
+          if (typeof tahtaTercihleriniKaydet === 'function') tahtaTercihleriniKaydet();
+          kalemDugmeleriniGuncelle();
+          requestAnimationFrame(clampDrawToolbarPosition);
+        });
+      }
 
       // Dikey / Yatay döndürme düğmesi (↕)
       if ($('btn-dtb-rotate')) {
@@ -3549,7 +4702,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       }
 
-      // Kapat / Mini düğmeye küçült (✕): kenarda bile tek tıkla imlece döner ve küçülür
+      // Mini düğmeye küçült (✕)
       if ($('btn-dtb-collapse')) {
         $('btn-dtb-collapse').addEventListener('click', () => {
           dtbPopoverKapat();
@@ -3593,16 +4746,55 @@ ayse.kaya, Ayşe Kaya"></textarea>
     }
 
     /* =========================================================================
-       MODÜL 7A: TEK DOSYA HTML KONU PAKETİ MOTORU + SAYFAYA KİLİTLİ ŞEFFAF TAHTA
+       MODÜL 7A: TEK DOSYA HTML KONU PAKETİ + MOBİL 1080 PX SANAL SAHNE + TAHTA
        ========================================================================= */
     const pCanvas = $('paket-canvas');
     const pCtx = pCanvas.getContext('2d');
+    const pEraserCursor = $('paket-eraser-cursor');
     let pCiziliyor = false;
     let pAktifStroke = null;
+    let pSilgiAktif = false;
+    let pSilgiDegisiklik = false;
     APP.paketIframeScrollY = 0;
     APP.paketStageHeight = 680;
 
-    // İframe içinden gelen gerçek yükseklik ve kaydırma bildirimi: yazılar ve çizimler birebir kilitlenir
+    function mobilSanalSahneGuncelle() {
+      const stage = $('paket-stage');
+      const wrap = $('paket-virtual-wrap');
+      const zoomBar = $('mobile-zoom-bar');
+      if (!stage || !wrap) return;
+
+      const kucukEkran = window.innerWidth < 860;
+      const kayitliDersteCizim = APP.tahtaModu === 'derste' && (APP.ogretmenStrokes || []).length > 0;
+      const sanalAktif = kucukEkran && kayitliDersteCizim;
+      APP.isMobileVirtual = sanalAktif;
+
+      stage.classList.toggle('mobile-virtual', sanalAktif);
+      if (zoomBar) zoomBar.classList.toggle('hidden', !sanalAktif);
+
+      const bazH = Math.max(540, APP.paketStageHeight || 680);
+
+      if (sanalAktif) {
+        const gorunurW = Math.max(280, stage.clientWidth || (window.innerWidth - 28));
+        const baseScale = gorunurW / 1080;
+        const toplamScale = baseScale * (APP.mobileZoom || 1);
+        wrap.style.width = '1080px';
+        wrap.style.height = bazH + 'px';
+        wrap.style.transform = `scale(${toplamScale.toFixed(4)})`;
+        stage.style.height = Math.ceil(bazH * toplamScale) + 'px';
+      } else {
+        wrap.style.width = '100%';
+        wrap.style.height = '100%';
+        wrap.style.transform = 'none';
+        stage.style.height = bazH + 'px';
+      }
+
+      document.querySelectorAll('[data-mzoom]').forEach((b) => {
+        b.classList.toggle('btn-active-toggle', Number(b.getAttribute('data-mzoom')) === (APP.mobileZoom || 1));
+      });
+    }
+
+    // İframe içinden gelen gerçek yükseklik ve kaydırma bildirimi
     window.addEventListener('message', (e) => {
       const iframe = $('paket-iframe');
       if (!iframe || e.source !== iframe.contentWindow || !e.data) return;
@@ -3611,11 +4803,8 @@ ayse.kaya, Ayşe Kaya"></textarea>
         const yeniH = Math.max(540, Math.min(4200, Math.ceil(Number(e.data.height) || 680)));
         if (Math.abs(yeniH - (APP.paketStageHeight || 0)) > 4) {
           APP.paketStageHeight = yeniH;
-          const stage = $('paket-stage');
-          if (stage) {
-            stage.style.height = yeniH + 'px';
-            requestAnimationFrame(paketCanvasBoyutlandir);
-          }
+          mobilSanalSahneGuncelle();
+          requestAnimationFrame(paketCanvasBoyutlandir);
         }
       } else if (e.data.tip === 'PORTAL_PAKET_SCROLL') {
         const sy = Math.max(0, Number(e.data.scrollY) || 0);
@@ -3650,12 +4839,38 @@ ayse.kaya, Ayşe Kaya"></textarea>
         ? '[data-portal-kart] { display: none !important; }\n  [data-portal-kart].portal-aktif-kart { display: block !important; }\n'
         : '';
 
+      const ilkBoard = document.body.classList.contains('board-mode');
+      const ilkDark = document.body.classList.contains('dark-theme');
+
       const kopru = `<style id="portal-paket-bridge-style">
   ${kartCss}  html, body { height: auto !important; min-height: 0 !important; overflow-x: hidden !important; }
+  /* PROJEKSİYON KARA TAHTA MODU: Tüm eski ve yeni föylerde sınıf adından bağımsız %100 uyumlu akıllı koyu filtre */
+  html.portal-board-mode {
+    background: #ffffff !important;
+    min-height: 100% !important;
+    filter: invert(0.93) hue-rotate(180deg) contrast(1.06);
+  }
+  /* Yumuşak Gece Modu: Göz yormayan koyu okuma filtresi */
+  html.portal-dark-mode {
+    background: #ffffff !important;
+    min-height: 100% !important;
+    filter: invert(0.88) hue-rotate(180deg) contrast(1.02);
+  }
+  /* Fotoğraf veya görsel varsa renkleri negatif olmasın diye geri çevir */
+  html.portal-board-mode img,
+  html.portal-board-mode video,
+  html.portal-dark-mode img,
+  html.portal-dark-mode video {
+    filter: invert(1) hue-rotate(180deg);
+  }
 </style>
 <script>
 (function(){
   var rafId = 0;
+  function temaUygula(boardMode, dark){
+    document.documentElement.classList.toggle('portal-board-mode', Boolean(boardMode));
+    document.documentElement.classList.toggle('portal-dark-mode', Boolean(dark) && !Boolean(boardMode));
+  }
   function yukseklikBildir(){
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(function(){
@@ -3691,8 +4906,10 @@ ayse.kaya, Ayşe Kaya"></textarea>
     setTimeout(yukseklikBildir, 320);
   }
   window.addEventListener('message', function(e){
-    if (e.data && e.data.tip === 'KART_GOSTER') kartGoster(e.data.kartId);
-    if (e.data && e.data.tip === 'YUKSEKLIK_ISTE') yukseklikBildir();
+    if (!e.data) return;
+    if (e.data.tip === 'KART_GOSTER') kartGoster(e.data.kartId);
+    if (e.data.tip === 'YUKSEKLIK_ISTE') yukseklikBildir();
+    if (e.data.tip === 'PORTAL_TEMA_DEGISTI') temaUygula(e.data.boardMode, e.data.dark);
   });
   window.addEventListener('scroll', function(){
     try { window.parent.postMessage({ tip: 'PORTAL_PAKET_SCROLL', scrollY: window.scrollY || 0 }, '*'); } catch(e) {}
@@ -3700,6 +4917,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
   window.addEventListener('resize', yukseklikBildir);
   window.addEventListener('load', yukseklikBildir);
   function gozlemBaslat(){
+    temaUygula(${JSON.stringify(ilkBoard)}, ${JSON.stringify(ilkDark)});
     ${cokluKart ? `kartGoster(${JSON.stringify(ilkKartId)});` : 'yukseklikBildir();'}
     if (typeof ResizeObserver !== 'undefined' && document.body) {
       new ResizeObserver(yukseklikBildir).observe(document.body);
@@ -3738,8 +4956,8 @@ ayse.kaya, Ayşe Kaya"></textarea>
       APP.aktifPaketKartIndex = Math.max(0, Math.min(baslangicIndex, APP.aktifPaket.kartlar.length - 1));
       APP.tahtaModu = 'derste';
       APP.paketEtkilesimModu = true;
-      APP.ogretmenRedo = [];
-      APP.temizRedo = [];
+      APP.mobileZoom = 1;
+      gecmisiSifirla();
       APP.sonTemizlenenStrokes = null;
       if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
 
@@ -3775,20 +4993,21 @@ ayse.kaya, Ayşe Kaya"></textarea>
       }
     }
 
+    function tekKartPillHtml(k, idx, takipler, tahtalar) {
+      const fullId = `${APP.aktifPaket.paketId}__${k.id}`;
+      const durum = takipler[fullId] && takipler[fullId].durum ? ' status-' + takipler[fullId].durum : '';
+      const cizimIz = tahtalar[fullId] && tahtalar[fullId].cizimVar ? '<span class="anim-star" title="Kayıtlı sınıf tahtası var">✎</span>' : '';
+      return `<button class="q-pill type-${escapeHtml(k.tip || 'soru')} ${idx === APP.aktifPaketKartIndex ? 'active' : ''}${durum}" data-pk-idx="${idx}" title="${escapeHtml(k.baslik)}">${escapeHtml(k.id)}${cizimIz}</button>`;
+    }
+
     function paketNumaraCubuguCiz() {
       const wrap = $('paket-pills');
       const kartlar = (APP.aktifPaket && APP.aktifPaket.kartlar) || [];
       const takipler = (APP.aktifPaket && APP.aktifPaket.takipler) || {};
       const tahtalar = (APP.aktifPaket && APP.aktifPaket.tahtalar) || {};
 
-      const pillsHtml = kartlar.map((k, idx) => {
-        const fullId = `${APP.aktifPaket.paketId}__${k.id}`;
-        const durum = takipler[fullId] && takipler[fullId].durum ? ' status-' + takipler[fullId].durum : '';
-        const cizimIz = tahtalar[fullId] && tahtalar[fullId].cizimVar ? '<span class="anim-star" title="Kayıtlı sınıf tahtası var">✎</span>' : '';
-        return `<button class="q-pill type-${escapeHtml(k.tip || 'soru')} ${idx === APP.aktifPaketKartIndex ? 'active' : ''}${durum}" data-pk-idx="${idx}" title="${escapeHtml(k.baslik)}">${escapeHtml(k.id)}${cizimIz}</button>`;
-      }).join('');
-
-      wrap.innerHTML = pillsHtml;
+      // Üst çubuk: tüm kartlar
+      wrap.innerHTML = kartlar.map((k, idx) => tekKartPillHtml(k, idx, takipler, tahtalar)).join('');
       wrap.querySelectorAll('[data-pk-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const i = Number(btn.getAttribute('data-pk-idx'));
@@ -3801,12 +5020,25 @@ ayse.kaya, Ayşe Kaya"></textarea>
       $('btn-paket-prev').disabled = ilkMi;
       $('btn-paket-next').disabled = sonMu;
 
-      // Sağdaki Bölüm / Soru Geçiş Şeridini eşzamanlı güncelle
+      // ±3 Pencereli Sağ Geçiş Şeridi (En fazla 7 kart + İlk/Son okları)
       const sideNav = $('paket-side-nav');
       const sideWrap = $('paket-side-pills');
       if (sideNav && sideWrap) {
         sideNav.classList.toggle('hidden', kartlar.length <= 1);
-        sideWrap.innerHTML = pillsHtml;
+
+        const toplam = kartlar.length;
+        const aktifIdx = APP.aktifPaketKartIndex;
+        const winStart = Math.max(0, Math.min(aktifIdx - 3, Math.max(0, toplam - 7)));
+        const winEnd = Math.min(toplam - 1, winStart + 6);
+
+        const parcalar = [];
+        if (winStart > 0) parcalar.push('<div class="paket-side-ellipsis" title="Önceki kartlar var">•••</div>');
+        for (let i = winStart; i <= winEnd; i++) {
+          parcalar.push(tekKartPillHtml(kartlar[i], i, takipler, tahtalar));
+        }
+        if (winEnd < toplam - 1) parcalar.push('<div class="paket-side-ellipsis" title="Sonraki kartlar var">•••</div>');
+
+        sideWrap.innerHTML = parcalar.join('');
         sideWrap.querySelectorAll('[data-pk-idx]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const i = Number(btn.getAttribute('data-pk-idx'));
@@ -3814,25 +5046,24 @@ ayse.kaya, Ayşe Kaya"></textarea>
           });
         });
 
+        if ($('btn-side-first')) $('btn-side-first').disabled = ilkMi;
         if ($('btn-side-prev')) $('btn-side-prev').disabled = ilkMi;
         if ($('btn-side-next')) $('btn-side-next').disabled = sonMu;
+        if ($('btn-side-last')) $('btn-side-last').disabled = sonMu;
         if ($('paket-side-counter')) {
-          $('paket-side-counter').textContent = `${APP.aktifPaketKartIndex + 1}/${kartlar.length}`;
-        }
-
-        const aktifBtn = sideWrap.querySelector('.q-pill.active');
-        if (aktifBtn) {
-          try { aktifBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
+          $('paket-side-counter').textContent = `${aktifIdx + 1}/${toplam}`;
         }
         requestAnimationFrame(clampSideNavPosition);
       }
     }
 
     async function paketKartiniGoster(index, iframeMesajGonder = true, zorunluYukle = false) {
-      // "Çizimi Koru" kapalıysa ve kaydedilmemiş öğretmen çizimi varsa uyar
-      if (!APP.cizimiKoru && !zorunluYukle && APP.tahtaDegisti && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste') {
-        const onay = await customConfirm('Bu bölümde yaptığınız tahta çizimi henüz kaydedilmedi. Kaydetmeden geçilsin mi?', 'Kaydedilmemiş Çizim');
-        if (!onay) return;
+      // İyimser Kayıt: Çizimi Koru kapalıysa ve öğretmen çizimi değiştiyse beklemeden arka plan kuyruğuna al
+      if (!APP.cizimiKoru && !zorunluYukle && APP.tahtaDegisti && APP.user && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste') {
+        const oncekiId = paketAktifSoruId();
+        if (oncekiId) {
+          await paketTahtaKuyrugaEkleVeGonder(APP.aktifSinif, oncekiId, APP.ogretmenStrokes, false);
+        }
       }
 
       oynatmayiDurdur();
@@ -3852,7 +5083,6 @@ ayse.kaya, Ayşe Kaya"></textarea>
       if (iframeMesajGonder && $('paket-iframe').contentWindow) {
         $('paket-iframe').contentWindow.postMessage({ tip: 'KART_GOSTER', kartId: kart.id }, '*');
       }
-      // Kart değiştirilince sayfanın en üstüne yumuşakça hizalan
       if (iframeMesajGonder && $('paket-workspace')) {
         const ust = $('paket-workspace').getBoundingClientRect().top + window.scrollY - 70;
         if (window.scrollY > ust + 40) window.scrollTo({ top: Math.max(0, ust), behavior: 'smooth' });
@@ -3876,49 +5106,91 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
       paketNumaraCubuguCiz();
 
-      // "Çizimi Koru" aktifse mevcut tuvaldeki çizimler silinmeden yeni kart üzerinde korunur
       if (!APP.cizimiKoru || zorunluYukle) {
         APP.tahtaDegisti = false;
         APP.ogretmenStrokes = [];
         APP.temizStrokes = [];
-        APP.ogretmenRedo = [];
-        APP.temizRedo = [];
+        gecmisiSifirla();
         APP.sonTemizlenenStrokes = null;
         if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
 
+        // 1. Temiz kopyayı yerelden yükle
         const localData = await LocalDB.get('boards', `${APP.user.kullaniciAdi}__${fullId}`);
-        if (localData && Array.isArray(localData.strokes)) {
-          APP.temizStrokes = localData.strokes;
+        if (localData) {
+          APP.temizStrokes = localData.cizimJson
+            ? strokelariCoz(localData.cizimJson)
+            : strokelariCoz(localData);
         }
-        try {
-          const res = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: fullId });
-          if (res.ok && res.cizimVar && res.cizimJson && Array.isArray(res.cizimJson.strokes)) {
-            APP.ogretmenStrokes = res.cizimJson.strokes;
+
+        // 2. Önce bekleyen outbox kuyruğuna bak (henüz sunucuya gitmemiş iyimser kayıt varsa onu göster)
+        const pendingOutbox = await LocalDB.get('outbox', `${APP.aktifSinif}__${fullId}`);
+        if (pendingOutbox && pendingOutbox.cizimJson) {
+          APP.ogretmenStrokes = strokelariCoz(pendingOutbox.cizimJson);
+          kayitDurumunuGoster('saving', '● Kuyruktan Yüklendi');
+        } else {
+          try {
+            const res = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: fullId });
+            if (res.ok && res.cizimVar && res.cizimJson) {
+              APP.ogretmenStrokes = strokelariCoz(res.cizimJson);
+            }
+          } catch {
+            // Çevrimdışıysa yerel sınıf yedeğine bak
+            const localClass = await LocalDB.get('boards', `CLASS__${APP.aktifSinif}__${fullId}`);
+            if (localClass && localClass.cizimJson) {
+              APP.ogretmenStrokes = strokelariCoz(localClass.cizimJson);
+            }
           }
-        } catch {}
+        }
       }
 
+      mobilSanalSahneGuncelle();
       paketTahtaModunuUygula();
     }
 
     function paketCanvasBoyutlandir() {
-      const stage = $('paket-stage');
-      if (!stage || $('paket-workspace').classList.contains('hidden')) return;
-      const rect = stage.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+      const wrap = $('paket-virtual-wrap');
+      if (!wrap || $('paket-workspace').classList.contains('hidden')) return;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (!w || !h) return;
 
       const rawDpr = window.devicePixelRatio || 1;
-      const dpr = Math.max(1, Math.min(rawDpr, 4096 / Math.max(rect.width, 1), 6144 / Math.max(rect.height, 1)));
-      pCanvas.width = Math.round(rect.width * dpr);
-      pCanvas.height = Math.round(rect.height * dpr);
+      const dpr = Math.max(1, Math.min(rawDpr, 4096 / Math.max(w, 1), 6144 / Math.max(h, 1)));
+      pCanvas.width = Math.round(w * dpr);
+      pCanvas.height = Math.round(h * dpr);
       pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lazerCanvasBoyutlandir();
       paketTahtayiCiz();
     }
 
     function paketTahtayiCiz(limitSayisi = null) {
-      const stage = $('paket-stage');
-      strokeListesiniCiz(pCtx, stage.clientWidth, stage.clientHeight, aktifStrokeListesi(), limitSayisi, 1080, APP.paketIframeScrollY || 0);
+      const wrap = $('paket-virtual-wrap');
+      if (!wrap) return;
+      strokeListesiniCiz(pCtx, wrap.clientWidth, wrap.clientHeight, aktifStrokeListesi(), limitSayisi, 1080, APP.paketIframeScrollY || 0);
       kalemDugmeleriniGuncelle();
+    }
+
+    function silgiImleciniGizle() {
+      if (pEraserCursor) pEraserCursor.style.display = 'none';
+    }
+
+    function silgiImleciniGuncelle(e) {
+      if (!pEraserCursor || APP.paketEtkilesimModu || APP.tool !== 'eraser' || !cizimIzinliMi()) {
+        silgiImleciniGizle();
+        return;
+      }
+      const wrap = $('paket-virtual-wrap');
+      const rect = pCanvas.getBoundingClientRect();
+      if (!wrap || !rect.width) return;
+      const scaleX = rect.width / Math.max(1, wrap.clientWidth);
+      const x = (e.clientX - rect.left) / Math.max(0.05, scaleX);
+      const y = (e.clientY - rect.top) / Math.max(0.05, scaleX);
+      const cap = Math.max(18, Math.min(44, kalinlikPx(APP.strokeWidth, 'pen') * 8.5));
+      pEraserCursor.style.width = cap + 'px';
+      pEraserCursor.style.height = cap + 'px';
+      pEraserCursor.style.left = x + 'px';
+      pEraserCursor.style.top = y + 'px';
+      pEraserCursor.style.display = 'block';
     }
 
     function paketTahtaModunuUygula() {
@@ -3935,17 +5207,26 @@ ayse.kaya, Ayşe Kaya"></textarea>
       $('btn-p-interact').classList.toggle('active', !kalemAktif);
       $('btn-p-draw').classList.toggle('active', kalemAktif);
 
-      // Sade Akıllı Tahta Kalem Çubuğu (#draw-toolbar) hem İmleç hem Kalem modunda görünür kalır
       const paketGorunur = !$('paket-workspace').classList.contains('hidden') && !$('view-topic').classList.contains('hidden');
       drawToolbarGorunurlugunuGuncelle(paketGorunur && cizimIzinli);
 
       pCanvas.classList.toggle('passthrough', !kalemAktif);
+      pCanvas.classList.toggle('eraser-mode', kalemAktif && APP.tool === 'eraser');
+      pCanvas.classList.toggle('laser-mode', kalemAktif && APP.tool === 'laser');
+      if (!kalemAktif || APP.tool !== 'eraser') silgiImleciniGizle();
+
       $('btn-p-save-class').classList.toggle('hidden', !(ogretmenMi && dersteModu));
       $('btn-p-replay').classList.toggle('hidden', !dersteModu);
 
       const banner = $('paket-status-banner');
       if (!cizimIzinli) {
         banner.textContent = 'Salt Okunur — Derste İşlenen (İçeriğe tıklayabilirsiniz)';
+      } else if (kalemAktif && APP.tool === 'laser') {
+        banner.textContent = '🔴 Lazer İşaretçi Aktif (Geçici iz — tahtaya kaydedilmez)';
+      } else if (kalemAktif && APP.tool === 'eraser') {
+        banner.textContent = APP.eraserHighlighterOnly
+          ? 'Silgi Aktif — Yalnızca Fosforlu Vurguları Siler'
+          : 'Vuruş Silgisi Aktif — Çizgiye veya şekle dokunup silin';
       } else if (kalemAktif && APP.tool === 'shape') {
         const sekilAd = APP.activeShape === 'polygon'
           ? `${APP.polygonSides}-gen Çokgen`
@@ -3957,6 +5238,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
         banner.textContent = 'Etkileşim Modu (Animasyon & İpucu Aktif)';
       }
 
+      mobilSanalSahneGuncelle();
       kalemDugmeleriniGuncelle();
       requestAnimationFrame(() => {
         paketCanvasBoyutlandir();
@@ -3969,7 +5251,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
       const fullId = paketAktifSoruId();
       if (fullId) {
         await LocalDB.set('boards', `${APP.user.kullaniciAdi}__${fullId}`, {
-          strokes: APP.temizStrokes,
+          cizimJson: strokelariPaketleV2(APP.temizStrokes),
           updatedAt: Date.now()
         });
       }
@@ -3977,29 +5259,43 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
     async function paketGeriAl() {
       if (!cizimIzinliMi() || APP.paketEtkilesimModu) return;
-      const liste = aktifStrokeListesi();
-      if (liste.length === 0) return;
-      const cikarilan = liste.pop();
-      aktifRedoListesi().push(cikarilan);
+      const undo = aktifUndoYigini();
+      const redo = aktifRedoYigini();
+      const mevcut = aktifStrokeListesi();
+
+      if (undo.length > 0) {
+        redo.push(strokeKopyala(mevcut));
+        aktifStrokeListesiniAyarla(undo.pop());
+      } else if (mevcut.length > 0) {
+        redo.push(strokeKopyala(mevcut));
+        mevcut.pop();
+      } else {
+        return;
+      }
+
       paketTahtayiCiz();
       if (APP.tahtaModu === 'temiz') {
         await paketYerelTemizKopyaKaydet();
       } else {
         APP.tahtaDegisti = true;
+        kayitDurumunuGoster('dirty');
       }
     }
 
     async function paketIleriAl() {
       if (!cizimIzinliMi() || APP.paketEtkilesimModu) return;
-      const redoList = aktifRedoListesi();
-      if (redoList.length === 0) return;
-      const geriGelen = redoList.pop();
-      aktifStrokeListesi().push(geriGelen);
+      const undo = aktifUndoYigini();
+      const redo = aktifRedoYigini();
+      if (redo.length === 0) return;
+
+      undo.push(strokeKopyala(aktifStrokeListesi()));
+      aktifStrokeListesiniAyarla(redo.pop());
       paketTahtayiCiz();
       if (APP.tahtaModu === 'temiz') {
         await paketYerelTemizKopyaKaydet();
       } else {
         APP.tahtaDegisti = true;
+        kayitDurumunuGoster('dirty');
       }
     }
 
@@ -4010,41 +5306,92 @@ ayse.kaya, Ayşe Kaya"></textarea>
       const onay = await customConfirm('Bu bölümdeki çizimler temizlensin mi?', 'Tahtayı Temizle');
       if (!onay) return;
 
-      APP.sonTemizlenenStrokes = mevcut.slice();
-      redoTemizle();
+      gecmisAnlikKaydet();
+      APP.sonTemizlenenStrokes = strokeKopyala(mevcut);
       if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.remove('hidden');
 
+      aktifStrokeListesiniAyarla([]);
       if (APP.tahtaModu === 'temiz') {
-        APP.temizStrokes = [];
         await paketYerelTemizKopyaKaydet();
       } else {
-        APP.ogretmenStrokes = [];
         APP.tahtaDegisti = true;
+        kayitDurumunuGoster('dirty');
       }
       paketTahtayiCiz();
     }
 
     async function paketTemizlemeyiGeriAl() {
       if (!APP.sonTemizlenenStrokes) return;
+      gecmisAnlikKaydet();
+      aktifStrokeListesiniAyarla(strokeKopyala(APP.sonTemizlenenStrokes));
       if (APP.tahtaModu === 'temiz') {
-        APP.temizStrokes = APP.sonTemizlenenStrokes;
         await paketYerelTemizKopyaKaydet();
       } else {
-        APP.ogretmenStrokes = APP.sonTemizlenenStrokes;
         APP.tahtaDegisti = true;
+        kayitDurumunuGoster('dirty');
       }
       APP.sonTemizlenenStrokes = null;
       if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
       paketTahtayiCiz();
     }
 
+    function avucIciEngelleMi(e) {
+      if (!APP.palmRejection) return false;
+      // Avuç içi reddi açıkken parmak dokunuşunu (touch) çizimden dışla; kalem (pen) ve fare (mouse) çalışır
+      if (e.pointerType === 'touch') return true;
+      if (e.pointerType === 'pen' && e.buttons === 0 && e.pressure === 0) return true;
+      return false;
+    }
+
+    function silgiNoktasiniUygula(e) {
+      const wrap = $('paket-virtual-wrap');
+      if (!wrap) return;
+      const w = wrap.clientWidth || 1080;
+      const h = wrap.clientHeight || 680;
+      const pt = normalizeNoktaGenislik(pCanvas, e, APP.paketIframeScrollY || 0);
+      const yaricapNorm = Math.max(0.011, Math.min(0.028, (kalinlikPx(APP.strokeWidth, 'pen') * 4.2) / 1080));
+
+      const liste = aktifStrokeListesi();
+      let degisti = false;
+      for (let i = liste.length - 1; i >= 0; i--) {
+        if (vurusSilgiCarpisma(liste[i], pt[0], pt[1], yaricapNorm, w, h)) {
+          if (!pSilgiDegisiklik) {
+            gecmisAnlikKaydet();
+            pSilgiDegisiklik = true;
+          }
+          liste.splice(i, 1);
+          degisti = true;
+        }
+      }
+      if (degisti) paketTahtayiCiz();
+    }
+
     pCanvas.addEventListener('pointerdown', (e) => {
       if (!cizimIzinliMi() || APP.paketEtkilesimModu || APP.oynatiliyor) return;
+      if (avucIciEngelleMi(e)) return;
       e.preventDefault();
       dtbPopoverKapat();
       try { pCanvas.setPointerCapture(e.pointerId); } catch {}
+
+      // 1. Lazer İşaretçi (kaydedilmez)
+      if (APP.tool === 'laser') {
+        LASER_STATE.aktif = true;
+        lazerNoktaEkle(normalizeNoktaGenislik(pCanvas, e, APP.paketIframeScrollY || 0));
+        return;
+      }
+
+      // 2. Vuruş (Stroke) Silgisi
+      if (APP.tool === 'eraser') {
+        pSilgiAktif = true;
+        pSilgiDegisiklik = false;
+        silgiImleciniGuncelle(e);
+        silgiNoktasiniUygula(e);
+        return;
+      }
+
+      // 3. Çizim / Şekil
       pCiziliyor = true;
-      redoTemizle();
+      gecmisAnlikKaydet();
       APP.sonTemizlenenStrokes = null;
       if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
       const pt = normalizeNoktaGenislik(pCanvas, e, APP.paketIframeScrollY || 0);
@@ -4053,8 +5400,9 @@ ayse.kaya, Ayşe Kaya"></textarea>
         pAktifStroke = {
           tool: 'pen',
           color: APP.color,
-          size: APP.strokeSizeKey,
+          size: APP.strokeWidth,
           ym: 'w',
+          shape: true,
           points: [pt],
           _shapeType: APP.activeShape || 'square',
           _sides: APP.polygonSides || 5,
@@ -4064,8 +5412,9 @@ ayse.kaya, Ayşe Kaya"></textarea>
         pAktifStroke = {
           tool: APP.tool,
           color: APP.color,
-          size: APP.strokeSizeKey,
+          size: APP.strokeWidth,
           ym: 'w',
+          shape: false,
           points: (APP.tool === 'line' || APP.tool === 'dashed') ? [pt, pt] : [pt]
         };
       }
@@ -4075,27 +5424,96 @@ ayse.kaya, Ayşe Kaya"></textarea>
     });
 
     pCanvas.addEventListener('pointermove', (e) => {
+      if (!cizimIzinliMi() || APP.paketEtkilesimModu) {
+        silgiImleciniGizle();
+        return;
+      }
+      if (APP.tool === 'eraser') silgiImleciniGuncelle(e);
+
+      if (LASER_STATE.aktif) {
+        e.preventDefault();
+        const events = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length)
+          ? e.getCoalescedEvents()
+          : [e];
+        for (const ev of events) {
+          lazerNoktaEkle(normalizeNoktaGenislik(pCanvas, ev, APP.paketIframeScrollY || 0));
+        }
+        return;
+      }
+
+      if (pSilgiAktif) {
+        if (avucIciEngelleMi(e)) return;
+        e.preventDefault();
+        const events = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length)
+          ? e.getCoalescedEvents()
+          : [e];
+        for (const ev of events) {
+          silgiNoktasiniUygula(ev);
+        }
+        return;
+      }
+
       if (!pCiziliyor || !pAktifStroke) return;
+      if (avucIciEngelleMi(e)) return;
       e.preventDefault();
-      const pt = normalizeNoktaGenislik(pCanvas, e, APP.paketIframeScrollY || 0);
+
       if (pAktifStroke._shapeType) {
+        const pt = normalizeNoktaGenislik(pCanvas, e, APP.paketIframeScrollY || 0);
         pAktifStroke.points = sekilNoktalariUret(pAktifStroke._shapeType, pAktifStroke._basPt, pt, pAktifStroke._sides);
         paketTahtayiCiz();
       } else if (pAktifStroke.tool === 'line' || pAktifStroke.tool === 'dashed') {
+        const pt = normalizeNoktaGenislik(pCanvas, e, APP.paketIframeScrollY || 0);
         pAktifStroke.points[1] = pt;
         paketTahtayiCiz();
       } else {
-        const son = pAktifStroke.points[pAktifStroke.points.length - 1];
-        if (!son || Math.hypot(pt[0] - son[0], pt[1] - son[1]) > 0.0022) {
-          pAktifStroke.points.push(pt);
-          paketTahtayiCiz();
+        // getCoalescedEvents() ile hızlı el yazısında köşelenmeyi önle
+        const events = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length)
+          ? e.getCoalescedEvents()
+          : [e];
+        let eklendi = false;
+        for (const ev of events) {
+          const pt = normalizeNoktaGenislik(pCanvas, ev, APP.paketIframeScrollY || 0);
+          const son = pAktifStroke.points[pAktifStroke.points.length - 1];
+          if (!son || Math.hypot(pt[0] - son[0], pt[1] - son[1]) > 0.0018) {
+            pAktifStroke.points.push(pt);
+            eklendi = true;
+          }
         }
+        if (eklendi) paketTahtayiCiz();
       }
     });
 
+    pCanvas.addEventListener('pointerleave', silgiImleciniGizle);
+
     async function pCizimiBitir() {
+      if (LASER_STATE.aktif) {
+        LASER_STATE.aktif = false;
+        return;
+      }
+
+      if (pSilgiAktif) {
+        pSilgiAktif = false;
+        if (pSilgiDegisiklik) {
+          if (APP.tahtaModu === 'temiz') {
+            await paketYerelTemizKopyaKaydet();
+          } else {
+            APP.tahtaDegisti = true;
+            kayitDurumunuGoster('dirty');
+          }
+        }
+        pSilgiDegisiklik = false;
+        // Opsiyonel: Silme bitince otomatik önceki kaleme dön
+        if (APP.eraserAutoReturn) {
+          APP.tool = APP.lastDrawTool || 'pen';
+          silgiImleciniGizle();
+          paketTahtaModunuUygula();
+        } else {
+          kalemDugmeleriniGuncelle();
+        }
+        return;
+      }
+
       if (!pCiziliyor) return;
-      // Geçici şekil meta verilerini temizleyip standart JSON bırak
       if (pAktifStroke && pAktifStroke._shapeType) {
         const gecersizTekNokta = !pAktifStroke.points || pAktifStroke.points.length < 3;
         delete pAktifStroke._shapeType;
@@ -4112,6 +5530,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
         await paketYerelTemizKopyaKaydet();
       } else {
         APP.tahtaDegisti = true;
+        kayitDurumunuGoster('dirty');
       }
       kalemDugmeleriniGuncelle();
     }
@@ -4251,7 +5670,6 @@ ayse.kaya, Ayşe Kaya"></textarea>
       tipBadge.textContent = `${bilgi.ad} #${index + 1}`;
       tipBadge.className = 'badge ' + bilgi.badgeClass;
 
-      // Pills
       const pills = $('question-pills');
       pills.innerHTML = APP.sorular.map((s, i) => {
         const t = soruTipiniCoz(s);
@@ -4275,7 +5693,6 @@ ayse.kaya, Ayşe Kaya"></textarea>
         textBox.classList.add('hidden');
       }
 
-      // Kapalı Drive görseli
       const imgEl = $('question-image');
       imgEl.classList.add('hidden');
       imgEl.src = '';
@@ -4296,7 +5713,6 @@ ayse.kaya, Ayşe Kaya"></textarea>
         }
       }
 
-      // Cevap
       const btnAns = $('btn-toggle-answer');
       const ansBadge = $('answer-badge');
       ansBadge.classList.add('hidden');
@@ -4308,7 +5724,6 @@ ayse.kaya, Ayşe Kaya"></textarea>
         btnAns.classList.add('hidden');
       }
 
-      // Eksik takibi
       const ogretmenMi = APP.user.rol === 'OGRETMEN';
       $('tracking-group').classList.toggle('hidden', ogretmenMi);
       $('tracking-label').textContent = bilgi.takipMetni;
@@ -4320,19 +5735,17 @@ ayse.kaya, Ayşe Kaya"></textarea>
         });
       }
 
-      // Yan panel
       APP.sidePanelVisible = Boolean(panelVeri && panelVeri.gorunum === 'yan');
       yanPaneliGuncelle(panelVeri);
 
-      // Tahta çizimlerini yükle
       APP.ogretmenStrokes = [];
       APP.temizStrokes = [];
       const localData = await LocalDB.get('boards', `${APP.user.kullaniciAdi}__${soru.soruId}`);
-      if (localData && Array.isArray(localData.strokes)) APP.temizStrokes = localData.strokes;
+      if (localData) APP.temizStrokes = strokelariCoz(localData.cizimJson || localData);
       try {
         const tRes = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: soru.soruId });
-        if (tRes.ok && tRes.cizimVar && tRes.cizimJson && Array.isArray(tRes.cizimJson.strokes)) {
-          APP.ogretmenStrokes = tRes.cizimJson.strokes;
+        if (tRes.ok && tRes.cizimVar && tRes.cizimJson) {
+          APP.ogretmenStrokes = strokelariCoz(tRes.cizimJson);
         }
       } catch {}
 
@@ -4388,7 +5801,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
 
 /* === PARCA:05 BASLANGIC === */
     /* =========================================================================
-       MODÜL 8: ÖĞRETMEN PANELİ (6 SEKME: SINIF, KONU, PAKET, ÖĞRENCİ/A4, RAPOR, BİLDİRİM)
+       MODÜL 8: ÖĞRETMEN PANELİ (6 SEKME + A4 ŞİFRE ŞERİDİ + RAPOR + BİLDİRİM)
        ========================================================================= */
     async function ogretmenPaneliniAc() {
       ekraniGoster('view-teacher');
@@ -4398,9 +5811,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
           if (res.tumSiniflar) APP.tumSiniflar = res.tumSiniflar;
           APP.konular = res.konular || [];
         }
-      } catch (err) {
-        showToast('Panel verileri yenilenemedi: ' + (err.message || ''), 'error');
-      }
+      } catch {}
 
       const sinifOpts = APP.tumSiniflar.map((s) =>
         `<option value="${escapeHtml(s.kod)}">${escapeHtml(s.kod)} — ${escapeHtml(s.gorunenAd)}</option>`
@@ -4409,18 +5820,14 @@ ayse.kaya, Ayşe Kaya"></textarea>
       $('t-sinif-select').innerHTML = sinifOpts;
       $('t-ogr-sinif').innerHTML = sinifOpts;
       $('t-ogr-filter-sinif').innerHTML = '<option value="">Tüm Sınıflar</option>' + sinifOpts;
-      if ($('t-rapor-sinif')) {
-        $('t-rapor-sinif').innerHTML = '<option value="">Tüm Sınıflar (7 Sınıf)</option>' + sinifOpts;
-      }
+      $('t-rapor-sinif').innerHTML = '<option value="">Tüm Sınıflar (7 Sınıf)</option>' + sinifOpts;
       if (APP.aktifSinif) $('t-sinif-select').value = APP.aktifSinif;
 
       const konuOpts = APP.konular.map((k) =>
         `<option value="${escapeHtml(k.konuKodu)}">${escapeHtml(k.konuKodu)} — ${escapeHtml(k.baslik)}</option>`
       ).join('');
       $('t-soru-konu').innerHTML = konuOpts || '<option value="">Önce 2. sekmeden konu ekleyin</option>';
-      if ($('t-rapor-konu')) {
-        $('t-rapor-konu').innerHTML = '<option value="">Tüm Konular</option>' + konuOpts;
-      }
+      $('t-rapor-konu').innerHTML = '<option value="">Tüm Konular</option>' + konuOpts;
 
       sinifFormunuDoldur();
       konuListesiniCiz();
@@ -4532,14 +5939,10 @@ ayse.kaya, Ayşe Kaya"></textarea>
           b.addEventListener('click', async () => {
             const onay = await customConfirm('Bu tekli içerik silinsin mi?', 'Sil');
             if (!onay) return;
-            try {
-              const dRes = await apiCagir('ogretmenSoruSil', { soruId: b.getAttribute('data-del-item') });
-              if (dRes.ok) {
-                showToast('Silindi.', 'success');
-                await ogretmenIcerikListesiniYukle();
-              }
-            } catch (err) {
-              showToast('Silinemedi: ' + err.message, 'error');
+            const dRes = await apiCagir('ogretmenSoruSil', { soruId: b.getAttribute('data-del-item') });
+            if (dRes.ok) {
+              showToast('Silindi.', 'success');
+              await ogretmenIcerikListesiniYukle();
             }
           });
         });
@@ -4549,80 +5952,55 @@ ayse.kaya, Ayşe Kaya"></textarea>
     }
 
     /* =========================================================================
-       MODÜL 8B: KESİLEBİLİR A4 ŞİFRE ŞERİDİ YÖNETİMİ (SEKME 4)
+       MODÜL 8B: KESİLEBİLİR A4 ŞİFRE ŞERİDİ MOTORU (SEKME 4)
        ========================================================================= */
-    function sifreSeridiEkleVeGoster(yeniKayitlar) {
-      if (!Array.isArray(yeniKayitlar) || yeniKayitlar.length === 0) return;
-
-      // Aynı kullanıcı sıfırlandıysa günceller; yeni eklenenleri listeye biriktirir
-      yeniKayitlar.forEach((yeni) => {
-        const idx = APP.sifreSeridiKayitlari.findIndex(
-          (k) => k.kullaniciAdi === yeni.kullaniciAdi
-        );
-        const temizKayit = {
-          kullaniciAdi: String(yeni.kullaniciAdi || ''),
-          adSoyad: String(yeni.adSoyad || ''),
-          sinif: String(yeni.sinif || ''),
-          geciciSifre: String(yeni.geciciSifre || '')
-        };
-        if (idx !== -1) {
-          APP.sifreSeridiKayitlari[idx] = temizKayit;
+    function sifreSeridiEkleVeGoster(yeniKayitlar, temizle = false) {
+      if (temizle) {
+        APP.sifreSeridiKayitlari = [];
+      }
+      (yeniKayitlar || []).forEach((k) => {
+        if (!k || !k.kullaniciAdi) return;
+        const mevcutIdx = APP.sifreSeridiKayitlari.findIndex((x) => x.kullaniciAdi === k.kullaniciAdi);
+        if (mevcutIdx !== -1) {
+          APP.sifreSeridiKayitlari[mevcutIdx] = k;
         } else {
-          APP.sifreSeridiKayitlari.push(temizKayit);
+          APP.sifreSeridiKayitlari.push(k);
         }
       });
 
-      sifreSeridiCiz();
-    }
-
-    function sifreSeridiCiz() {
       const box = $('t-new-pw-output');
       const listEl = $('t-new-pw-list');
       const countEl = $('t-pw-strip-count');
-      const kayitlar = APP.sifreSeridiKayitlari || [];
 
-      if (kayitlar.length === 0) {
+      if (APP.sifreSeridiKayitlari.length === 0) {
         box.classList.add('hidden');
         listEl.innerHTML = '';
-        if (countEl) countEl.textContent = '0';
+        countEl.textContent = '0';
         return;
       }
 
       box.classList.remove('hidden');
-      if (countEl) countEl.textContent = String(kayitlar.length);
-
-      listEl.innerHTML = kayitlar.map((o) => `
-        <div style="padding: 6px 8px; border-radius: 7px; background: var(--bg-surface); border: 1px dashed var(--border-strong);">
-          <strong>${escapeHtml(o.adSoyad)}</strong> (${escapeHtml(o.sinif)}) —
-          Kullanıcı: <code>${escapeHtml(o.kullaniciAdi)}</code> |
-          Geçici Şifre: <strong style="color: var(--danger);">${escapeHtml(o.geciciSifre)}</strong>
+      countEl.textContent = String(APP.sifreSeridiKayitlari.length);
+      listEl.innerHTML = APP.sifreSeridiKayitlari.map((o) => `
+        <div style="padding: 6px 8px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 7px;">
+          <strong>${escapeHtml(o.adSoyad)}</strong> (${escapeHtml(o.sinif)}) — Kullanıcı: <code>${escapeHtml(o.kullaniciAdi)}</code> | Geçici Şifre: <strong>${escapeHtml(o.geciciSifre)}</strong>
         </div>
       `).join('');
     }
 
     function sifreSeridiYazdir() {
-      const kayitlar = APP.sifreSeridiKayitlari || [];
-      if (kayitlar.length === 0) {
-        showToast('Yazdırılacak geçici şifre kaydı bulunmuyor.', 'error');
+      if (!APP.sifreSeridiKayitlari || APP.sifreSeridiKayitlari.length === 0) {
+        showToast('Yazdırılacak şifre şeridi bulunmuyor. Önce öğrenci ekleyin veya şifre sıfırlayın.', 'error');
         return;
       }
 
-      let printArea = $('print-pw-area');
-      if (!printArea) {
-        printArea = document.createElement('section');
-        printArea.id = 'print-pw-area';
-        document.body.appendChild(printArea);
-      }
-
-      const bugun = new Date().toLocaleDateString('tr-TR', {
-        year: 'numeric', month: '2-digit', day: '2-digit'
-      });
-
-      const kartlarHtml = kayitlar.map((o) => `
+      const area = $('print-pw-area');
+      const tarih = new Date().toLocaleDateString('tr-TR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      const kartlarHtml = APP.sifreSeridiKayitlari.map((o) => `
         <div class="pw-strip-card">
-          <span class="pw-strip-cut">✂️ kesiniz</span>
-          <div class="pw-strip-brand">Ökkeş Boyraz — Matematik &amp; Geometri Çalışma Alanı</div>
-          <div class="pw-strip-student">${escapeHtml(o.adSoyad)} &nbsp;•&nbsp; ${escapeHtml(o.sinif)}</div>
+          <span class="pw-strip-cut">✂ Kesim Çizgisi</span>
+          <div class="pw-strip-brand">Ökkeş Boyraz — Matematik &amp; Geometri Portalı</div>
+          <div class="pw-strip-student">${escapeHtml(o.adSoyad)} • <span style="font-weight: 700;">${escapeHtml(o.sinif)}</span></div>
           <div class="pw-strip-url">Giriş Adresi: ${escapeHtml(PORTAL_CANLI_URL)}</div>
           <div class="pw-strip-creds">
             <div>
@@ -4630,18 +6008,18 @@ ayse.kaya, Ayşe Kaya"></textarea>
               <div class="pw-strip-value">${escapeHtml(o.kullaniciAdi)}</div>
             </div>
             <div>
-              <div class="pw-strip-label">Tek Kullanımlık Şifre</div>
+              <div class="pw-strip-label">Geçici Şifre</div>
               <div class="pw-strip-value">${escapeHtml(o.geciciSifre)}</div>
             </div>
           </div>
-          <div class="pw-strip-note">İlk girişte kendi şifreni belirleyeceksin. Bu kâğıdı başkasıyla paylaşma.</div>
+          <div class="pw-strip-note">İlk girişte kendi şifreni belirleyeceksin. Bu şifre tek kullanımlıktır.</div>
         </div>
       `).join('');
 
-      printArea.innerHTML = `
+      area.innerHTML = `
         <div class="print-sheet-header">
-          <strong>Ökkeş Boyraz — Kesilebilir Öğrenci Şifre Şeritleri</strong>
-          <span>Tarih: ${escapeHtml(bugun)} • Toplam ${kayitlar.length} öğrenci</span>
+          <strong>Ökkeş Boyraz — Öğrenci Portalı Şifre Şeritleri (${APP.sifreSeridiKayitlari.length} Kişi)</strong>
+          <span>Tarih: ${escapeHtml(tarih)}</span>
         </div>
         <div class="pw-strip-grid">${kartlarHtml}</div>
       `;
@@ -4676,24 +6054,20 @@ ayse.kaya, Ayşe Kaya"></textarea>
         list.querySelectorAll('[data-reset-pw]').forEach((b) => {
           b.addEventListener('click', async () => {
             const kAdi = b.getAttribute('data-reset-pw');
-            const onay = await customConfirm(`"${kAdi}" kullanıcısının şifresi sıfırlanıp yeni geçici şifre üretilsin mi?`, 'Şifre Sıfırla');
+            const onay = await customConfirm(`"${kAdi}" kullanıcısının şifresi sıfırlanıp A4 şifre şeridi için yeni geçici şifre üretilsin mi?`, 'Şifre Sıfırla');
             if (!onay) return;
-            try {
-              const r = await apiCagir('ogretmenSifreSifirla', { kullaniciAdi: kAdi });
-              if (r.ok) {
-                sifreSeridiEkleVeGoster([{
-                  kullaniciAdi: r.kullaniciAdi,
-                  adSoyad: r.adSoyad,
-                  sinif: r.sinif,
-                  geciciSifre: r.geciciSifre
-                }]);
-                showToast('Yeni geçici şifre A4 Şifre Şeridine eklendi.', 'success');
-                await ogrenciListesiniYukle();
-              } else {
-                showToast(r.hata || 'Sıfırlanamadı.', 'error');
-              }
-            } catch (err) {
-              showToast('Sıfırlanamadı: ' + err.message, 'error');
+            const r = await apiCagir('ogretmenSifreSifirla', { kullaniciAdi: kAdi });
+            if (r.ok) {
+              sifreSeridiEkleVeGoster([{
+                kullaniciAdi: r.kullaniciAdi,
+                adSoyad: r.adSoyad,
+                sinif: r.sinif,
+                geciciSifre: r.geciciSifre
+              }], false);
+              showToast('Yeni geçici şifre sol A4 şerit listesine eklendi.', 'success');
+              await ogrenciListesiniYukle();
+            } else {
+              showToast(r.hata || 'Sıfırlanamadı.', 'error');
             }
           });
         });
@@ -4703,102 +6077,110 @@ ayse.kaya, Ayşe Kaya"></textarea>
     }
 
     /* =========================================================================
-       MODÜL 8C: 5. SEKME — EKSİK TAKİP RAPORU (PUANSIZ, YARIŞMASIZ)
+       MODÜL 8C: 5. SEKME — PUANSIZ EKSİK TAKİP RAPORU
        ========================================================================= */
+    function soruEtiketiniSadelestir(soruId) {
+      const ham = String(soruId || '');
+      // PAKET__KONU__SEKME__KARTID formatını okunaklı hâle getir
+      if (ham.startsWith('PAKET__')) {
+        const p = ham.split('__');
+        if (p.length >= 4) {
+          const sekmeAd = p[2] === 'Ders' ? 'Ders' : (p[2] === 'Osym' ? 'ÖSYM' : (p[2] === 'Odev' ? 'Ödev' : p[2]));
+          return `${sekmeAd} • ${p.slice(3).join('__')}`;
+        }
+      }
+      return ham || '—';
+    }
+
     function durumRozetiHtml(durum) {
       if (durum === 'Takildim') return '<span class="badge badge-danger">Takıldım</span>';
       if (durum === 'Tam_Oturmadi') return '<span class="badge badge-warning">Tam Oturmadı</span>';
       if (durum === 'Anladim') return '<span class="badge badge-success">Anladım</span>';
-      if (durum === 'Yaptim') return '<span class="badge badge-success">Yaptım</span>';
-      if (durum === 'Bos') return '<span class="badge badge-muted">Boş</span>';
+      if (durum === 'Yaptim') return '<span class="badge badge-primary">Yaptım</span>';
       return `<span class="badge badge-muted">${escapeHtml(durum || '—')}</span>`;
     }
 
-    function soruIdOkunurEtiket(soruId) {
-      const ham = String(soruId || '').trim();
-      if (!ham) return '—';
-      // PAKET__KONU__SEKME__KARTID yapısını okunur hale getir
-      if (ham.startsWith('PAKET__')) {
-        const parcalar = ham.split('__');
-        const sekme = parcalar[2] || '';
-        const kart = parcalar.slice(3).join('__') || parcalar[parcalar.length - 1];
-        const sekmeAd = sekme === 'Ders' ? 'Ders' : (sekme === 'Osym' ? 'ÖSYM' : (sekme === 'Odev' ? 'Ödev' : sekme));
-        return sekmeAd ? `${kart} (${sekmeAd})` : kart;
-      }
-      return ham;
-    }
-
-    function konuBaslikBul(konuKodu) {
+    function konuBasligiBul(konuKodu) {
       const k = APP.konular.find((x) => x.konuKodu === konuKodu);
-      return k ? `${k.baslik}` : (konuKodu || '—');
+      return k ? `${k.baslik} (${konuKodu})` : (konuKodu || '—');
     }
 
     async function eksikRaporunuYukle() {
-      const sinifKodu = $('t-rapor-sinif') ? $('t-rapor-sinif').value : '';
-      const konuKodu = $('t-rapor-konu') ? $('t-rapor-konu').value : '';
+      const sinifKodu = $('t-rapor-sinif').value;
+      const konuKodu = $('t-rapor-konu').value;
       const tbody = $('t-rapor-table-body');
-      const hotspots = $('t-rapor-hotspots');
+      const hotspotsEl = $('t-rapor-hotspots');
+      const kpisEl = $('t-rapor-kpis');
 
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 22px;">Eksik raporu yükleniyor...</td></tr>';
-      hotspots.innerHTML = '<div style="color: var(--text-muted); font-size: 0.86rem;">Analiz hazırlanıyor...</div>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">Eksik takip raporu yükleniyor...</td></tr>';
+      hotspotsEl.innerHTML = '';
+      kpisEl.innerHTML = '';
 
       try {
         const res = await apiCagir('ogretmenEksikRaporu', { sinifKodu, konuKodu });
         if (!res.ok) {
-          tbody.innerHTML = `<tr><td colspan="6"><div class="alert alert-error">${escapeHtml(res.hata || 'Rapor alınamadı.')}</div></td></tr>`;
-          hotspots.innerHTML = '';
+          tbody.innerHTML = `<tr><td colspan="6" style="color: var(--danger); padding: 16px;">${escapeHtml(res.hata || 'Rapor alınamadı.')}</td></tr>`;
           return;
         }
-        APP.raporKayitlari = Array.isArray(res.kayitlar) ? res.kayitlar : [];
+        APP.raporKayitlari = res.kayitlar || [];
         eksikRaporunuCiz();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="6"><div class="alert alert-error">${escapeHtml(err.message)}</div></td></tr>`;
-        hotspots.innerHTML = '';
+        tbody.innerHTML = `<tr><td colspan="6" style="color: var(--danger); padding: 16px;">Hata: ${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
     function eksikRaporunuCiz() {
-      const tumu = APP.raporKayitlari || [];
-      const durumFiltre = $('t-rapor-durum') ? $('t-rapor-durum').value : 'eksikler';
+      const tumKayitlar = APP.raporKayitlari || [];
+      const durumFiltre = $('t-rapor-durum').value;
 
-      // Özet sayılar (kesinlikle puan/sıralama olmadan)
+      // Puansız özet göstergeleri
       let takildimSay = 0;
       let tamOturmadiSay = 0;
       let anladimSay = 0;
-      const benzersizOgrenciler = new Set();
+      const etkilenenOgrenciler = new Set();
 
-      tumu.forEach((k) => {
-        if (k.durum === 'Takildim') { takildimSay++; benzersizOgrenciler.add(k.kullaniciAdi); }
-        else if (k.durum === 'Tam_Oturmadi') { tamOturmadiSay++; benzersizOgrenciler.add(k.kullaniciAdi); }
-        else if (k.durum === 'Anladim' || k.durum === 'Yaptim') { anladimSay++; }
+      tumKayitlar.forEach((k) => {
+        if (k.durum === 'Takildim') {
+          takildimSay++;
+          etkilenenOgrenciler.add(k.kullaniciAdi);
+        } else if (k.durum === 'Tam_Oturmadi') {
+          tamOturmadiSay++;
+          etkilenenOgrenciler.add(k.kullaniciAdi);
+        } else if (k.durum === 'Anladim') {
+          anladimSay++;
+        }
       });
 
       $('t-rapor-kpis').innerHTML = `
         <div class="report-kpi">
-          <div style="font-size: 0.78rem; font-weight: 700; color: var(--danger);">Takıldım İşaretlemeleri</div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--danger);">TAKILDIM</div>
           <div class="report-kpi-val" style="color: var(--danger);">${takildimSay}</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Öncelikli tekrar alanı</div>
         </div>
         <div class="report-kpi">
-          <div style="font-size: 0.78rem; font-weight: 700; color: var(--warning);">Tam Oturmadı</div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--warning);">TAM OTURMADI</div>
           <div class="report-kpi-val" style="color: var(--warning);">${tamOturmadiSay}</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Pekiştirme gereken alan</div>
         </div>
         <div class="report-kpi">
-          <div style="font-size: 0.78rem; font-weight: 700; color: var(--primary);">Destek Bekleyen Öğrenci</div>
-          <div class="report-kpi-val" style="color: var(--primary);">${benzersizOgrenciler.size}</div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--primary);">DESTEK İSTEYEN ÖĞRENCİ</div>
+          <div class="report-kpi-val" style="color: var(--primary);">${etkilenenOgrenciler.size}</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">En az 1 eksiği işaretli kişi</div>
         </div>
         <div class="report-kpi">
-          <div style="font-size: 0.78rem; font-weight: 700; color: var(--success);">Anladım / Tamamlandı</div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--success);">ANLADIM</div>
           <div class="report-kpi-val" style="color: var(--success);">${anladimSay}</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">Toplam olumlu geri bildirim</div>
         </div>
       `;
 
-      // En çok "Takıldım / Tam Oturmadı" işaretlenen bölümler / sorular
-      const bolumHaritasi = {};
-      tumu.forEach((k) => {
+      // En çok Takıldım / Tam Oturmadı işaretlenen bölümleri grupla
+      const bolumMap = {};
+      tumKayitlar.forEach((k) => {
         if (k.durum !== 'Takildim' && k.durum !== 'Tam_Oturmadi') return;
         const anahtar = `${k.konuKodu}|||${k.soruId}`;
-        if (!bolumHaritasi[anahtar]) {
-          bolumHaritasi[anahtar] = {
+        if (!bolumMap[anahtar]) {
+          bolumMap[anahtar] = {
             konuKodu: k.konuKodu,
             soruId: k.soruId,
             takildim: 0,
@@ -4806,63 +6188,55 @@ ayse.kaya, Ayşe Kaya"></textarea>
             ogrenciler: []
           };
         }
-        if (k.durum === 'Takildim') bolumHaritasi[anahtar].takildim++;
-        else bolumHaritasi[anahtar].tamOturmadi++;
-        bolumHaritasi[anahtar].ogrenciler.push(`${k.adSoyad} (${k.sinif})`);
+        if (k.durum === 'Takildim') bolumMap[anahtar].takildim++;
+        else bolumMap[anahtar].tamOturmadi++;
+        bolumMap[anahtar].ogrenciler.push(k.adSoyad);
       });
 
-      const sicakNoktalar = Object.values(bolumHaritasi)
+      const sicakNoktalar = Object.values(bolumMap)
         .sort((a, b) => (b.takildim * 2 + b.tamOturmadi) - (a.takildim * 2 + a.tamOturmadi))
         .slice(0, 8);
 
       const hotspotsEl = $('t-rapor-hotspots');
       if (sicakNoktalar.length === 0) {
-        hotspotsEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.88rem; padding: 8px 0;">Seçili filtrede "Takıldım" veya "Tam Oturmadı" işareti bulunmuyor.</div>';
+        hotspotsEl.innerHTML = '<div style="grid-column: 1 / -1; padding: 14px; border-radius: 10px; background: var(--bg-subtle); color: var(--text-muted); font-size: 0.88rem;">Seçili filtrede "Takıldım" veya "Tam Oturmadı" işaretli bölüm bulunmuyor.</div>';
       } else {
         hotspotsEl.innerHTML = sicakNoktalar.map((h) => `
           <div class="hotspot-card ${h.takildim === 0 ? 'warn-only' : ''}">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-              <strong style="font-size: 0.92rem;">${escapeHtml(soruIdOkunurEtiket(h.soruId))}</strong>
-              <span class="badge badge-muted">${escapeHtml(konuBaslikBul(h.konuKodu))}</span>
-            </div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">${escapeHtml(konuBasligiBul(h.konuKodu))}</div>
+            <div style="font-weight: 800; font-size: 0.94rem;">${escapeHtml(soruEtiketiniSadelestir(h.soruId))}</div>
             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
               ${h.takildim > 0 ? `<span class="badge badge-danger">${h.takildim} Takıldım</span>` : ''}
               ${h.tamOturmadi > 0 ? `<span class="badge badge-warning">${h.tamOturmadi} Tam Oturmadı</span>` : ''}
             </div>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">
-              ${escapeHtml(h.ogrenciler.slice(0, 4).join(', '))}${h.ogrenciler.length > 4 ? ` +${h.ogrenciler.length - 4} öğrenci` : ''}
-            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(h.ogrenciler.slice(0, 5).join(', '))}${h.ogrenciler.length > 5 ? ` +${h.ogrenciler.length - 5} kişi` : ''}</div>
           </div>
         `).join('');
       }
 
-      // Tablo için durum filtresi uygula (sıralama: sınıf ve ada göre alfabetik — yarışma/puan yok)
-      const gorunen = tumu.filter((k) => {
+      // Öğrenci bazlı temiz liste (puan ve sıralama olmadan)
+      const filtrelenmis = tumKayitlar.filter((k) => {
         if (durumFiltre === 'eksikler') return k.durum === 'Takildim' || k.durum === 'Tam_Oturmadi';
         if (durumFiltre === 'tumu') return true;
         return k.durum === durumFiltre;
-      }).sort((a, b) => {
-        const sKars = String(a.sinif).localeCompare(String(b.sinif), 'tr');
-        if (sKars !== 0) return sKars;
-        const adKars = String(a.adSoyad).localeCompare(String(b.adSoyad), 'tr');
-        if (adKars !== 0) return adKars;
-        return String(b.tarih || '').localeCompare(String(a.tarih || ''));
-      });
+      }).sort((a, b) => String(b.tarih || '').localeCompare(String(a.tarih || '')));
 
-      $('t-rapor-kayit-sayisi').textContent = `${gorunen.length} kayıt`;
+      $('t-rapor-kayit-sayisi').textContent = `${filtrelenmis.length} kayıt`;
       const tbody = $('t-rapor-table-body');
-
-      if (gorunen.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 22px;">Seçili filtrelere uygun kayıt bulunamadı.</td></tr>';
+      if (filtrelenmis.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 24px;">Seçili filtreye uygun kayıt bulunamadı.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = gorunen.map((k) => `
+      tbody.innerHTML = filtrelenmis.map((k) => `
         <tr>
-          <td><strong>${escapeHtml(k.adSoyad)}</strong> <span style="font-size: 0.78rem; color: var(--text-muted);">@${escapeHtml(k.kullaniciAdi)}</span></td>
+          <td>
+            <div style="font-weight: 700;">${escapeHtml(k.adSoyad)}</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted);">@${escapeHtml(k.kullaniciAdi)}</div>
+          </td>
           <td><span class="badge badge-muted">${escapeHtml(k.sinif)}</span></td>
-          <td>${escapeHtml(konuBaslikBul(k.konuKodu))}</td>
-          <td><strong>${escapeHtml(soruIdOkunurEtiket(k.soruId))}</strong></td>
+          <td>${escapeHtml(konuBasligiBul(k.konuKodu))}</td>
+          <td style="font-weight: 600;">${escapeHtml(soruEtiketiniSadelestir(k.soruId))}</td>
           <td>${durumRozetiHtml(k.durum)}</td>
           <td style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">${escapeHtml(k.tarih || '—')}</td>
         </tr>
@@ -4872,37 +6246,28 @@ ayse.kaya, Ayşe Kaya"></textarea>
     /* =========================================================================
        MODÜL 8D: 6. SEKME — HATA / BİLDİRİM KUTUSU VE ROZET SAYACI
        ========================================================================= */
-    function bildirimNormalizeEt(b) {
-      return {
-        id: String(b.Bildirim_ID || b.bildirimId || ''),
-        tip: String(b.Tip || b.tip || 'Hata'),
-        kullaniciAdi: String(b.Kullanici_Adi || b.kullaniciAdi || ''),
-        sinif: String(b.Sinif || b.sinif || ''),
-        soruId: String(b.Soru_ID || b.soruId || ''),
-        not: String(b.Not || b.not || ''),
-        durum: String(b.Durum || b.durum || 'Yeni'),
-        tarih: String(b.Tarih || b.tarih || '')
-      };
-    }
-
-    function bildirimRozetleriniEkranaYaz(yeniSayisi) {
-      ['header-notif-badge', 't-notif-tab-badge'].forEach((id) => {
-        const el = $(id);
-        if (!el) return;
-        el.textContent = String(yeniSayisi);
-        el.classList.toggle('hidden', yeniSayisi <= 0);
-      });
+    function bildirimRozetleriniAyarla(yeniSayisi) {
+      const goster = yeniSayisi > 0;
+      const metin = yeniSayisi > 99 ? '99+' : String(yeniSayisi);
+      if ($('header-notif-badge')) {
+        $('header-notif-badge').textContent = metin;
+        $('header-notif-badge').classList.toggle('hidden', !goster);
+      }
+      if ($('t-notif-tab-badge')) {
+        $('t-notif-tab-badge').textContent = metin;
+        $('t-notif-tab-badge').classList.toggle('hidden', !goster);
+      }
     }
 
     async function bildirimRozetiniGuncelle() {
       if (!APP.user || APP.user.rol !== 'OGRETMEN') return;
       try {
         const res = await apiCagir('ogretmenBildirimler');
-        if (!res.ok) return;
-        const liste = (res.bildirimler || []).map(bildirimNormalizeEt);
-        APP.bildirimlerCache = liste;
-        const yeniSay = liste.filter((b) => b.durum.toLowerCase() !== 'cozuldu').length;
-        bildirimRozetleriniEkranaYaz(yeniSay);
+        if (res.ok && Array.isArray(res.bildirimler)) {
+          APP.bildirimlerCache = res.bildirimler;
+          const yeniSay = res.bildirimler.filter((b) => String(b.Durum || '').toLowerCase() !== 'cozuldu').length;
+          bildirimRozetleriniAyarla(yeniSay);
+        }
       } catch {}
     }
 
@@ -4915,50 +6280,55 @@ ayse.kaya, Ayşe Kaya"></textarea>
           listEl.innerHTML = `<div class="alert alert-error">${escapeHtml(res.hata || 'Bildirimler alınamadı.')}</div>`;
           return;
         }
-        APP.bildirimlerCache = (res.bildirimler || []).map(bildirimNormalizeEt);
-        const yeniSay = APP.bildirimlerCache.filter((b) => b.durum.toLowerCase() !== 'cozuldu').length;
-        bildirimRozetleriniEkranaYaz(yeniSay);
-        bildirimListesiniCiz();
+        APP.bildirimlerCache = res.bildirimler || [];
+        const yeniSay = APP.bildirimlerCache.filter((b) => String(b.Durum || '').toLowerCase() !== 'cozuldu').length;
+        bildirimRozetleriniAyarla(yeniSay);
+        bildirimleriCiz();
       } catch (err) {
-        listEl.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+        listEl.innerHTML = `<div class="alert alert-error">Hata: ${escapeHtml(err.message)}</div>`;
       }
     }
 
-    function bildirimListesiniCiz() {
+    function bildirimleriCiz() {
+      const filtre = $('t-bildirim-filtre').value;
       const listEl = $('t-bildirim-list');
-      const filtre = $('t-bildirim-filtre') ? $('t-bildirim-filtre').value : 'Yeni';
-      const liste = (APP.bildirimlerCache || []).filter((b) => {
-        const cozuldu = b.durum.toLowerCase() === 'cozuldu';
-        if (filtre === 'Yeni') return !cozuldu;
-        if (filtre === 'Cozuldu') return cozuldu;
+      const tumu = APP.bildirimlerCache || [];
+
+      const gosterilecek = tumu.filter((b) => {
+        const cozulduMu = String(b.Durum || '').toLowerCase() === 'cozuldu';
+        if (filtre === 'Yeni') return !cozulduMu;
+        if (filtre === 'Cozuldu') return cozulduMu;
         return true;
       });
 
-      if (liste.length === 0) {
-        listEl.innerHTML = `<div style="text-align: center; padding: 28px 16px; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: 12px;">
-          ${filtre === 'Yeni' ? 'Harika! Bekleyen yeni hata veya eksik bildirimi yok.' : 'Bu filtrede gösterilecek bildirim bulunmuyor.'}
+      if (gosterilecek.length === 0) {
+        listEl.innerHTML = `<div style="padding: 24px; text-align: center; border-radius: 12px; background: var(--bg-subtle); color: var(--text-muted); font-size: 0.9rem;">
+          ${filtre === 'Yeni' ? 'Harika! Bekleyen yeni hata veya eksik bildirimi yok.' : 'Bu filtrede kayıtlı bildirim bulunmuyor.'}
         </div>`;
         return;
       }
 
-      listEl.innerHTML = liste.map((b) => {
-        const cozuldu = b.durum.toLowerCase() === 'cozuldu';
+      listEl.innerHTML = gosterilecek.map((b) => {
+        const cozulduMu = String(b.Durum || '').toLowerCase() === 'cozuldu';
         return `
-          <div class="notif-card ${cozuldu ? 'resolved' : ''}">
+          <div class="notif-card ${cozulduMu ? 'resolved' : ''}">
             <div style="flex: 1; min-width: 240px;">
               <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
-                <span class="badge ${cozuldu ? 'badge-success' : 'badge-danger'}">${cozuldu ? '✓ Çözüldü' : '● Yeni'}</span>
-                <span class="badge badge-primary">${escapeHtml(b.sinif || '—')}</span>
-                <span class="badge badge-muted">${escapeHtml(b.tip)}</span>
-                ${b.soruId ? `<span class="badge badge-anim">${escapeHtml(soruIdOkunurEtiket(b.soruId))}</span>` : ''}
-                <span style="font-size: 0.78rem; color: var(--text-muted);">@${escapeHtml(b.kullaniciAdi)} • ${escapeHtml(b.tarih)}</span>
+                <span class="badge ${cozulduMu ? 'badge-success' : 'badge-danger'}">${cozulduMu ? 'Çözüldü' : 'Yeni Bildirim'}</span>
+                <span class="badge badge-primary">${escapeHtml(b.Sinif || '—')}</span>
+                <span class="badge badge-muted">${escapeHtml(b.Tip || 'Hata')}</span>
+                <strong style="font-size: 0.86rem;">@${escapeHtml(b.Kullanici_Adi || '')}</strong>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">• ${escapeHtml(b.Tarih || '')}</span>
               </div>
-              <div style="font-size: 0.94rem; font-weight: 600; white-space: pre-wrap;">${escapeHtml(b.not)}</div>
+              <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">
+                İlgili Bölüm / Soru: ${escapeHtml(soruEtiketiniSadelestir(b.Soru_ID))}
+              </div>
+              <div style="font-size: 0.92rem; white-space: pre-wrap;">${escapeHtml(b.Not || '')}</div>
             </div>
             <div style="display: flex; gap: 6px; align-items: center;">
-              ${cozuldu
-                ? `<button type="button" class="btn btn-sm" data-notif-status="Yeni" data-notif-id="${escapeHtml(b.id)}">↺ Tekrar Aç</button>`
-                : `<button type="button" class="btn btn-success btn-sm" data-notif-status="Cozuldu" data-notif-id="${escapeHtml(b.id)}">✓ Çözüldü</button>`
+              ${cozulduMu
+                ? `<button type="button" class="btn btn-sm" data-notif-status="Yeni" data-notif-id="${escapeHtml(b.Bildirim_ID)}">Tekrar Aç</button>`
+                : `<button type="button" class="btn btn-success btn-sm" data-notif-status="Cozuldu" data-notif-id="${escapeHtml(b.Bildirim_ID)}">✓ Çözüldü İşaretle</button>`
               }
             </div>
           </div>
@@ -4973,18 +6343,18 @@ ayse.kaya, Ayşe Kaya"></textarea>
           try {
             const res = await apiCagir('ogretmenBildirimDurumGuncelle', { bildirimId, durum: yeniDurum });
             if (res.ok) {
-              const hedef = APP.bildirimlerCache.find((x) => x.id === bildirimId);
-              if (hedef) hedef.durum = yeniDurum;
-              const yeniSay = APP.bildirimlerCache.filter((x) => x.durum.toLowerCase() !== 'cozuldu').length;
-              bildirimRozetleriniEkranaYaz(yeniSay);
-              bildirimListesiniCiz();
+              const hedef = APP.bildirimlerCache.find((x) => String(x.Bildirim_ID) === String(bildirimId));
+              if (hedef) hedef.Durum = yeniDurum;
+              const yeniSay = APP.bildirimlerCache.filter((b) => String(b.Durum || '').toLowerCase() !== 'cozuldu').length;
+              bildirimRozetleriniAyarla(yeniSay);
+              bildirimleriCiz();
               showToast(yeniDurum === 'Cozuldu' ? 'Bildirim çözüldü olarak işaretlendi.' : 'Bildirim tekrar açıldı.', 'success');
             } else {
-              showToast(res.hata || 'Güncellenemedi.', 'error');
+              showToast(res.hata || 'Durum güncellenemedi.', 'error');
               btn.disabled = false;
             }
           } catch (err) {
-            showToast('Güncellenemedi: ' + err.message, 'error');
+            showToast(err.message, 'error');
             btn.disabled = false;
           }
         });
@@ -5014,7 +6384,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
     }
 
     /* =========================================================================
-       MODÜL 9: OLAY BAĞLANTILARI VE KLAVYE KISAYOLLARI
+       MODÜL 9: TÜM OLAY BAĞLANTILARI, OUTBOX VE KLAVYE KISAYOLLARI
        ========================================================================= */
     // Kurulum & Giriş
     $('btn-test-save-api').addEventListener('click', async () => {
@@ -5113,13 +6483,38 @@ ayse.kaya, Ayşe Kaya"></textarea>
       }
     });
 
-    // Üst çubuk olayları
-    $('btn-brand-home').addEventListener('click', () => anasayfayiYukle());
-    $('btn-back-home').addEventListener('click', () => anasayfayiYukle());
+    // Üst çubuk ve Projeksiyon Kara Tahta Odak Modu olayları
+    async function aktifPaketDegisikliginiKuyrugaAl() {
+      if (APP.tahtaDegisti && APP.user && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste' && APP.aktifPaket) {
+        const fullId = paketAktifSoruId();
+        if (fullId) {
+          await paketTahtaKuyrugaEkleVeGonder(APP.aktifSinif, fullId, APP.ogretmenStrokes, false);
+        }
+      }
+    }
+
+    $('btn-brand-home').addEventListener('click', async () => {
+      await aktifPaketDegisikliginiKuyrugaAl();
+      anasayfayiYukle();
+    });
+    $('btn-back-home').addEventListener('click', async () => {
+      await aktifPaketDegisikliginiKuyrugaAl();
+      anasayfayiYukle();
+    });
+    if ($('btn-board-focus-back')) {
+      $('btn-board-focus-back').addEventListener('click', async () => {
+        await aktifPaketDegisikliginiKuyrugaAl();
+        anasayfayiYukle();
+      });
+    }
     $('btn-teacher-back').addEventListener('click', () => anasayfayiYukle());
-    $('btn-teacher-panel').addEventListener('click', ogretmenPaneliniAc);
+    $('btn-teacher-panel').addEventListener('click', async () => {
+      await aktifPaketDegisikliginiKuyrugaAl();
+      ogretmenPaneliniAc();
+    });
 
     $('header-class-select').addEventListener('change', async (e) => {
+      await aktifPaketDegisikliginiKuyrugaAl();
       APP.aktifSinif = e.target.value;
       if (!$('view-topic').classList.contains('hidden') && APP.aktifKonu) {
         await konuyuAc(APP.aktifKonu.konuKodu, APP.aktifSekme, APP.aktifPaket ? APP.aktifPaketKartIndex : APP.aktifSoruIndex);
@@ -5135,12 +6530,18 @@ ayse.kaya, Ayşe Kaya"></textarea>
     });
 
     $('btn-board-mode').addEventListener('click', () => {
-      const on = document.body.classList.toggle('board-mode');
-      SafeStorage.set(STORAGE_KEYS.BOARD_MODE, on ? 'on' : 'off');
-      temayiUygula();
+      const acilacak = !document.body.classList.contains('board-mode');
+      projeksiyonTamEkranDegistir(acilacak);
     });
 
+    if ($('btn-exit-board-mode')) {
+      $('btn-exit-board-mode').addEventListener('click', () => {
+        projeksiyonTamEkranDegistir(false);
+      });
+    }
+
     $('btn-logout').addEventListener('click', async () => {
+      await aktifPaketDegisikliginiKuyrugaAl();
       try { await apiCagir('cikis'); } catch {}
       oturumuTemizle();
       ekraniGoster('view-login');
@@ -5156,25 +6557,21 @@ ayse.kaya, Ayşe Kaya"></textarea>
     $('btn-close-pw-modal').addEventListener('click', () => $('modal-pw').classList.add('hidden'));
     $('form-change-pw').addEventListener('submit', async (e) => {
       e.preventDefault();
-      try {
-        const res = await apiCagir('sifreDegistir', { eskiSifre: $('pw-old').value, yeniSifre: $('pw-new').value });
-        if (!res.ok) {
-          $('modal-pw-alert').textContent = res.hata || 'Hata oluştu.';
-          $('modal-pw-alert').classList.remove('hidden');
-          return;
-        }
-        $('modal-pw').classList.add('hidden');
-        showToast('Şifreniz güncellendi.', 'success');
-      } catch (err) {
-        $('modal-pw-alert').textContent = err.message;
+      const res = await apiCagir('sifreDegistir', { eskiSifre: $('pw-old').value, yeniSifre: $('pw-new').value });
+      if (!res.ok) {
+        $('modal-pw-alert').textContent = res.hata || 'Hata oluştu.';
         $('modal-pw-alert').classList.remove('hidden');
+        return;
       }
+      $('modal-pw').classList.add('hidden');
+      showToast('Şifreniz güncellendi.', 'success');
     });
 
     // 3 Başlık sekmeleri
     document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         if (!APP.aktifKonu) return;
+        await aktifPaketDegisikliginiKuyrugaAl();
         konuyuAc(APP.aktifKonu.konuKodu, btn.getAttribute('data-tab'), 0);
       });
     });
@@ -5191,8 +6588,9 @@ ayse.kaya, Ayşe Kaya"></textarea>
       APP.tahtaModu = 'derste';
       paketTahtaModunuUygula();
     });
-    $('btn-p-mode-temiz').addEventListener('click', () => {
+    $('btn-p-mode-temiz').addEventListener('click', async () => {
       oynatmayiDurdur();
+      await aktifPaketDegisikliginiKuyrugaAl();
       APP.tahtaModu = 'temiz';
       APP.paketEtkilesimModu = false;
       paketTahtaModunuUygula();
@@ -5200,20 +6598,21 @@ ayse.kaya, Ayşe Kaya"></textarea>
     $('btn-p-interact').addEventListener('click', () => { APP.paketEtkilesimModu = true; paketTahtaModunuUygula(); });
     $('btn-p-draw').addEventListener('click', () => { if (!cizimIzinliMi()) return; APP.paketEtkilesimModu = false; paketTahtaModunuUygula(); });
 
-    document.querySelectorAll('[data-ptool]').forEach((btn) => {
+    if ($('select-p-stroke-size')) {
+      $('select-p-stroke-size').addEventListener('change', (e) => {
+        const eslesme = { ince: 1.7, orta: 3.6, kalin: 5.4 };
+        kalemKalinliginiAyarla(eslesme[e.target.value] || 2.5, true);
+      });
+    }
+
+    // Mobil 1080 px sanal sahne hızlı yakınlaştırma düğmeleri (1× / 1,5× / 2×)
+    document.querySelectorAll('[data-mzoom]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        APP.tool = btn.getAttribute('data-ptool');
-        document.querySelectorAll('[data-ptool]').forEach((b) => b.classList.toggle('btn-active-toggle', b === btn));
+        APP.mobileZoom = Number(btn.getAttribute('data-mzoom')) || 1;
+        mobilSanalSahneGuncelle();
+        requestAnimationFrame(paketCanvasBoyutlandir);
       });
     });
-    document.querySelectorAll('.p-color-dot').forEach((dot) => {
-      dot.addEventListener('click', () => {
-        APP.color = dot.getAttribute('data-pcolor');
-        document.querySelectorAll('.p-color-dot').forEach((d) => d.classList.toggle('active', d === dot));
-        if (APP.tool === 'eraser') $('ptool-pen').click();
-      });
-    });
-    $('select-p-stroke-size').addEventListener('change', (e) => { APP.strokeSizeKey = e.target.value; });
 
     $('btn-p-undo').addEventListener('click', paketGeriAl);
     if ($('btn-p-redo')) $('btn-p-redo').addEventListener('click', paketIleriAl);
@@ -5235,34 +6634,11 @@ ayse.kaya, Ayşe Kaya"></textarea>
       }, 280);
     });
 
+    // İyimser Kayıt (Optimistic UI) + RDP v2 + Outbox Kuyruğu ile anında kayıt
     $('btn-p-save-class').addEventListener('click', async () => {
       const fullId = paketAktifSoruId();
       if (!fullId) return;
-      const btn = $('btn-p-save-class');
-      btn.disabled = true;
-      btn.textContent = 'Kaydediliyor...';
-      try {
-        const res = await apiCagir('ogretmenTahtaKaydet', {
-          sinifKodu: APP.aktifSinif,
-          soruId: fullId,
-          cizimJson: { strokes: APP.ogretmenStrokes },
-          kartAcikMi: false
-        });
-        if (res.ok) {
-          APP.tahtaDegisti = false;
-          APP.aktifPaket.tahtalar = APP.aktifPaket.tahtalar || {};
-          APP.aktifPaket.tahtalar[fullId] = { cizimVar: APP.ogretmenStrokes.length > 0 };
-          paketNumaraCubuguCiz();
-          showToast(res.mesaj || `${APP.aktifSinif} tahtası kaydedildi.`, 'success');
-        } else {
-          showToast(res.hata || 'Kaydedilemedi.', 'error');
-        }
-      } catch (err) {
-        showToast(err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Bu Sınıfı Kaydet';
-      }
+      await paketTahtaKuyrugaEkleVeGonder(APP.aktifSinif, fullId, APP.ogretmenStrokes, true);
     });
 
     document.querySelectorAll('.p-track-btn').forEach((btn) => {
@@ -5348,7 +6724,7 @@ ayse.kaya, Ayşe Kaya"></textarea>
         const res = await apiCagir('ogretmenTahtaKaydet', {
           sinifKodu: APP.aktifSinif,
           soruId: soru.soruId,
-          cizimJson: { strokes: APP.ogretmenStrokes },
+          cizimJson: strokelariPaketleV2(APP.ogretmenStrokes),
           kartAcikMi: false
         });
         if (res.ok) {
@@ -5370,17 +6746,15 @@ ayse.kaya, Ayşe Kaya"></textarea>
         const soru = APP.sorular[APP.aktifSoruIndex];
         if (!soru || !APP.aktifKonu) return;
         const durum = btn.getAttribute('data-status');
-        try {
-          const res = await apiCagir('eksikDurumKaydet', { konuKodu: APP.aktifKonu.konuKodu, soruId: soru.soruId, durum });
-          if (res.ok) {
-            soru.takip = { durum };
-            document.querySelectorAll('.track-btn:not(.p-track-btn)').forEach((b) => {
-              const st = b.getAttribute('data-status');
-              b.className = 'track-btn' + (st === durum ? ' selected-' + st : '');
-            });
-            showToast('Durumun kaydedildi.', 'success');
-          }
-        } catch { showToast('Kaydedilemedi.', 'error'); }
+        const res = await apiCagir('eksikDurumKaydet', { konuKodu: APP.aktifKonu.konuKodu, soruId: soru.soruId, durum });
+        if (res.ok) {
+          soru.takip = { durum };
+          document.querySelectorAll('.track-btn:not(.p-track-btn)').forEach((b) => {
+            const st = b.getAttribute('data-status');
+            b.className = 'track-btn' + (st === durum ? ' selected-' + st : '');
+          });
+          showToast('Durumun kaydedildi.', 'success');
+        }
       });
     });
 
@@ -5442,14 +6816,12 @@ ayse.kaya, Ayşe Kaya"></textarea>
       } catch { showToast('Gönderilemedi.', 'error'); }
     });
 
-    // Öğretmen Paneli 6 sekme geçişi
+    // Öğretmen Paneli 6 sekme geçişleri
     document.querySelectorAll('[data-ttab]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const hedef = btn.getAttribute('data-ttab');
         document.querySelectorAll('[data-ttab]').forEach((b) => b.classList.toggle('btn-active-toggle', b === btn));
-        ['sinif', 'konu', 'soru', 'ogrenci', 'eksik', 'bildirim'].forEach((t) => {
-          if ($('ttab-' + t)) $('ttab-' + t).classList.toggle('hidden', t !== hedef);
-        });
+        ['sinif', 'konu', 'soru', 'ogrenci', 'eksik', 'bildirim'].forEach((t) => $('ttab-' + t).classList.toggle('hidden', t !== hedef));
         if (hedef === 'soru') await ogretmenIcerikListesiniYukle();
         if (hedef === 'ogrenci') await ogrenciListesiniYukle();
         if (hedef === 'eksik') await eksikRaporunuYukle();
@@ -5457,46 +6829,43 @@ ayse.kaya, Ayşe Kaya"></textarea>
       });
     });
 
-    // Sekme 1 & 2 kayıtları
+    // Sekme 1: Sınıf ayarları
     $('t-sinif-select').addEventListener('change', sinifFormunuDoldur);
     $('btn-t-save-sinif').addEventListener('click', async () => {
       const sinifKodu = $('t-sinif-select').value;
       const aktifKonular = Array.from(document.querySelectorAll('.t-sinif-konu-cb:checked')).map((cb) => cb.value);
-      try {
-        const res = await apiCagir('ogretmenSinifGuncelle', {
-          sinifKodu,
-          gorunenAd: $('t-sinif-ad').value.trim(),
-          duyuru: $('t-sinif-duyuru').value.trim(),
-          aktifKonular
-        });
-        if (res.ok) {
-          showToast('Sınıf bilgileri güncellendi.', 'success');
-          const idx = APP.tumSiniflar.findIndex((s) => s.kod === sinifKodu);
-          if (idx !== -1) {
-            APP.tumSiniflar[idx].gorunenAd = $('t-sinif-ad').value.trim();
-            APP.tumSiniflar[idx].duyuru = $('t-sinif-duyuru').value.trim();
-            APP.tumSiniflar[idx].aktifKonular = aktifKonular;
-          }
-        } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
-      } catch (err) { showToast(err.message, 'error'); }
+      const res = await apiCagir('ogretmenSinifGuncelle', {
+        sinifKodu,
+        gorunenAd: $('t-sinif-ad').value.trim(),
+        duyuru: $('t-sinif-duyuru').value.trim(),
+        aktifKonular
+      });
+      if (res.ok) {
+        showToast('Sınıf bilgileri güncellendi.', 'success');
+        const idx = APP.tumSiniflar.findIndex((s) => s.kod === sinifKodu);
+        if (idx !== -1) {
+          APP.tumSiniflar[idx].gorunenAd = $('t-sinif-ad').value.trim();
+          APP.tumSiniflar[idx].duyuru = $('t-sinif-duyuru').value.trim();
+          APP.tumSiniflar[idx].aktifKonular = aktifKonular;
+        }
+      } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
     });
 
+    // Sekme 2: Konu kaydet
     $('btn-t-save-konu').addEventListener('click', async () => {
-      try {
-        const res = await apiCagir('ogretmenKonuKaydet', {
-          konuKodu: $('t-konu-kod').value.trim(),
-          baslik: $('t-konu-baslik').value.trim(),
-          kapsam: $('t-konu-kapsam').value.trim(),
-          durum: $('t-konu-durum').value,
-          dersAcik: $('t-konu-ders').checked,
-          osymAcik: $('t-konu-osym').checked,
-          odevAcik: $('t-konu-odev').checked
-        });
-        if (res.ok) {
-          showToast('Konu kaydedildi!', 'success');
-          await ogretmenPaneliniAc();
-        } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
-      } catch (err) { showToast(err.message, 'error'); }
+      const res = await apiCagir('ogretmenKonuKaydet', {
+        konuKodu: $('t-konu-kod').value.trim(),
+        baslik: $('t-konu-baslik').value.trim(),
+        kapsam: $('t-konu-kapsam').value.trim(),
+        durum: $('t-konu-durum').value,
+        dersAcik: $('t-konu-ders').checked,
+        osymAcik: $('t-konu-osym').checked,
+        odevAcik: $('t-konu-odev').checked
+      });
+      if (res.ok) {
+        showToast('Konu kaydedildi!', 'success');
+        await ogretmenPaneliniAc();
+      } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
     });
 
     // Sekme 3: Tek Dosya HTML Konu Paketi Yükleme
@@ -5587,10 +6956,8 @@ ayse.kaya, Ayşe Kaya"></textarea>
       const sekme = $('t-soru-sekme').value;
       const onay = await customConfirm('Bu konu ve sekmedeki HTML paketi kaldırılsın mı?', 'Paketi Kaldır');
       if (!onay) return;
-      try {
-        const res = await apiCagir('ogretmenHtmlPaketSil', { konuKodu, sekme });
-        if (res.ok) { showToast('Paket kaldırıldı.', 'success'); await ogretmenIcerikListesiniYukle(); }
-      } catch (err) { showToast(err.message, 'error'); }
+      const res = await apiCagir('ogretmenHtmlPaketSil', { konuKodu, sekme });
+      if (res.ok) { showToast('Paket kaldırıldı.', 'success'); await ogretmenIcerikListesiniYukle(); }
     });
 
     $('btn-t-paket-sample').addEventListener('click', () => {
@@ -5651,24 +7018,22 @@ ayse.kaya, Ayşe Kaya"></textarea>
   </section>
 
   <section data-portal-kart="S1" data-portal-tip="soru" data-portal-baslik="Örnek Soru 1">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-      <div><span class="etiket e-soru">SORU 1</span> <strong style="font-size:17px;">Çemberde Açı Uygulaması</strong></div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn" onclick="var el=document.getElementById('ipucu1');el.style.display=el.style.display==='block'?'none':'block';">💡 İpucunu Aç</button>
-        <button class="btn" onclick="document.getElementById('animModal').style.display='flex';">✦ Görsel Yardım Penceresi</button>
-      </div>
+    <div style="margin-bottom:10px;">
+      <span class="etiket e-soru">SORU 1</span> <strong style="font-size:17px;">Çemberde Açı Uygulaması</strong>
     </div>
     <div class="grid2">
       <div class="kutu">
         <p style="margin-top:0;font-weight:600;">O merkezli çemberde m(AOB) = 110° olduğuna göre, aynı AB yayını gören ACB çevre açısının ölçüsü kaç derecedir?</p>
-        <div id="ipucu1" class="ipucu-panel"><strong>İpucu:</strong> Önce AB yayının ölçüsünü merkez açıdan bulun, sonra çevre açı için ikiye bölün.</div>
-        <div style="margin-top:12px;">
-          <button class="btn" style="border-color:#047857;background:#d1fae5;color:#047857;" onclick="document.getElementById('cvp1').style.display='inline-block';">Cevabı Göster</button>
-          <span id="cvp1" style="display:none;margin-left:8px;font-weight:800;color:#047857;">55°</span>
-        </div>
       </div>
       <div class="cozum-alani">Çözüm Alanı — Üstten "✏️ Kalemle Yaz" düğmesine basıp bu boşluğa doğrudan yazabilirsiniz.</div>
     </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button class="btn" onclick="var el=document.getElementById('ipucu1');el.style.display=el.style.display==='block'?'none':'block';">💡 İpucunu Aç</button>
+      <button class="btn" onclick="document.getElementById('animModal').style.display='flex';">✦ Görsel Yardım Penceresi</button>
+      <button class="btn" style="border-color:#047857;background:#d1fae5;color:#047857;" onclick="var c=document.getElementById('cvp1');c.style.display=c.style.display==='inline-block'?'none':'inline-block';">✓ Cevabı Göster</button>
+      <span id="cvp1" style="display:none;align-self:center;font-weight:800;color:#047857;">55°</span>
+    </div>
+    <div id="ipucu1" class="ipucu-panel"><strong>İpucu:</strong> Önce AB yayının ölçüsünü merkez açıdan bulun, sonra çevre açı için ikiye bölün.</div>
   </section>
 
   <div id="animModal" class="modal-bg" onclick="if(event.target===this)this.style.display='none';">
@@ -5785,32 +7150,30 @@ window.cevapla=function(i,sec){
       const yanTur = $('t-yan-tur').value;
       const yanPanelTipi = yanTur ? `${yanTur}|${$('t-yan-gorunum').value}` : '';
 
-      try {
-        const res = await apiCagir('ogretmenSoruKaydet', {
-          soruId: $('t-soru-id').value || undefined,
-          konuKodu,
-          sekme: $('t-soru-sekme').value,
-          sira: Number($('t-soru-sira').value) || 1,
-          metin: $('t-soru-metin').value.trim(),
-          cevap: $('t-soru-cevap').value.trim(),
-          gorselBase64: APP.pendingImageDataUrl || '',
-          yontemKodlari: yontemler,
-          yanPanelTipi,
-          yanPanelVeri: yanTur ? $('t-yan-veri').value.trim() : ''
-        });
-        if (res.ok) {
-          showToast('Tekli içerik kaydedildi.', 'success');
-          $('t-soru-id').value = '';
-          $('t-soru-metin').value = '';
-          $('t-soru-cevap').value = '';
-          $('t-yan-veri').value = '';
-          $('btn-t-clear-img').click();
-          await ogretmenIcerikListesiniYukle();
-        } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
-      } catch (err) { showToast(err.message, 'error'); }
+      const res = await apiCagir('ogretmenSoruKaydet', {
+        soruId: $('t-soru-id').value || undefined,
+        konuKodu,
+        sekme: $('t-soru-sekme').value,
+        sira: Number($('t-soru-sira').value) || 1,
+        metin: $('t-soru-metin').value.trim(),
+        cevap: $('t-soru-cevap').value.trim(),
+        gorselBase64: APP.pendingImageDataUrl || '',
+        yontemKodlari: yontemler,
+        yanPanelTipi,
+        yanPanelVeri: yanTur ? $('t-yan-veri').value.trim() : ''
+      });
+      if (res.ok) {
+        showToast('Tekli içerik kaydedildi.', 'success');
+        $('t-soru-id').value = '';
+        $('t-soru-metin').value = '';
+        $('t-soru-cevap').value = '';
+        $('t-yan-veri').value = '';
+        $('btn-t-clear-img').click();
+        await ogretmenIcerikListesiniYukle();
+      } else { showToast(res.hata || 'Kaydedilemedi.', 'error'); }
     });
 
-    // Sekme 4: Toplu öğrenci ekleme & A4 Şifre Şeridi
+    // Sekme 4: Toplu öğrenci ekleme & A4 Şifre Şeridi yazdırma
     $('btn-t-add-students').addEventListener('click', async () => {
       const sinif = $('t-ogr-sinif').value;
       const satirlar = $('t-ogr-bulk').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
@@ -5820,75 +7183,79 @@ window.cevapla=function(i,sec){
       });
       if (ogrenciler.length === 0) { showToast('En az bir satır girin.', 'error'); return; }
 
-      try {
-        const res = await apiCagir('ogretmenOgrenciEkleToplu', { ogrenciler });
-        if (!res.ok) { showToast(res.hata || 'Eklenemedi.', 'error'); return; }
+      const res = await apiCagir('ogretmenOgrenciEkleToplu', { ogrenciler });
+      if (!res.ok) { showToast(res.hata || 'Eklenemedi.', 'error'); return; }
 
-        if (res.eklenenler && res.eklenenler.length > 0) {
-          sifreSeridiEkleVeGoster(res.eklenenler);
-          $('t-ogr-bulk').value = '';
-          showToast(`${res.eklenenler.length} öğrenci eklendi ve A4 Şifre Şeridi hazırlandı!`, 'success');
-          await ogrenciListesiniYukle();
-        } else {
-          showToast('Hiç yeni öğrenci eklenemedi (kullanıcı adları zaten kayıtlı olabilir).', 'error');
-        }
-      } catch (err) {
-        showToast('Öğrenciler eklenemedi: ' + err.message, 'error');
+      if (res.eklenenler && res.eklenenler.length > 0) {
+        sifreSeridiEkleVeGoster(res.eklenenler, false);
+        $('t-ogr-bulk').value = '';
+        showToast(`${res.eklenenler.length} öğrenci eklendi ve A4 şifre şeridine hazırlandı!`, 'success');
+        await ogrenciListesiniYukle();
+      } else {
+        showToast('Hiç yeni öğrenci eklenemedi (kullanıcı adları zaten kayıtlı olabilir).', 'error');
       }
     });
     $('btn-t-refresh-students').addEventListener('click', ogrenciListesiniYukle);
     $('t-ogr-filter-sinif').addEventListener('change', ogrenciListesiniYukle);
     $('btn-print-pw-strip').addEventListener('click', sifreSeridiYazdir);
-    if ($('btn-clear-pw-strip')) {
-      $('btn-clear-pw-strip').addEventListener('click', () => {
-        APP.sifreSeridiKayitlari = [];
-        sifreSeridiCiz();
-      });
-    }
+    $('btn-clear-pw-strip').addEventListener('click', () => sifreSeridiEkleVeGoster([], true));
 
-    // Sekme 5: Eksik Takip Raporu filtre olayları
-    if ($('t-rapor-sinif')) $('t-rapor-sinif').addEventListener('change', eksikRaporunuYukle);
-    if ($('t-rapor-konu')) $('t-rapor-konu').addEventListener('change', eksikRaporunuYukle);
-    if ($('t-rapor-durum')) $('t-rapor-durum').addEventListener('change', eksikRaporunuCiz);
-    if ($('btn-t-refresh-rapor')) $('btn-t-refresh-rapor').addEventListener('click', eksikRaporunuYukle);
+    // Sekme 5: Eksik Takip Raporu filtreleri
+    $('t-rapor-sinif').addEventListener('change', eksikRaporunuYukle);
+    $('t-rapor-konu').addEventListener('change', eksikRaporunuYukle);
+    $('t-rapor-durum').addEventListener('change', eksikRaporunuCiz);
+    $('btn-t-refresh-rapor').addEventListener('click', eksikRaporunuYukle);
 
-    // Sekme 6: Hata / Bildirim Kutusu filtre olayları
-    if ($('t-bildirim-filtre')) $('t-bildirim-filtre').addEventListener('change', bildirimListesiniCiz);
-    if ($('btn-t-refresh-bildirim')) $('btn-t-refresh-bildirim').addEventListener('click', bildirimleriYukle);
+    // Sekme 6: Bildirim Kutusu filtreleri
+    $('t-bildirim-filtre').addEventListener('change', bildirimleriCiz);
+    $('btn-t-refresh-bildirim').addEventListener('click', bildirimleriYukle);
 
-    // Klavye kısayolları (← / → / Ctrl+Z / Ctrl+Y)
+    // Klavye kısayolları (← / → / Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z)
     document.addEventListener('keydown', (e) => {
       if ($('view-topic').classList.contains('hidden')) return;
       if (!$('modal-anim').classList.contains('hidden')) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
 
+      const key = e.key.toLowerCase();
+      const ctrl = e.ctrlKey || e.metaKey;
       const paketAktif = !$('paket-workspace').classList.contains('hidden') && APP.aktifPaket;
+
       if (paketAktif) {
         if (e.key === 'ArrowLeft' && APP.aktifPaketKartIndex > 0) {
           paketKartiniGoster(APP.aktifPaketKartIndex - 1, true);
         } else if (e.key === 'ArrowRight' && APP.aktifPaketKartIndex < APP.aktifPaket.kartlar.length - 1) {
           paketKartiniGoster(APP.aktifPaketKartIndex + 1, true);
-        } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z') {
-          e.preventDefault();
-          paketIleriAl();
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-          e.preventDefault();
-          paketIleriAl();
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        } else if (ctrl && key === 'z' && !e.shiftKey) {
           e.preventDefault();
           paketGeriAl();
+        } else if (ctrl && (key === 'y' || (key === 'z' && e.shiftKey))) {
+          e.preventDefault();
+          paketIleriAl();
         }
         return;
       }
 
       if (e.key === 'ArrowLeft' && APP.aktifSoruIndex > 0) soruyuGoster(APP.aktifSoruIndex - 1);
       else if (e.key === 'ArrowRight' && APP.aktifSoruIndex < APP.sorular.length - 1) soruyuGoster(APP.aktifSoruIndex + 1);
-      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('btn-undo').click(); }
+      else if (ctrl && key === 'z') { e.preventDefault(); $('btn-undo').click(); }
     });
 
-    // Pencere yeniden boyutlandırma (tuval + taşınabilir kalem çubuğu sınır kontrolü)
+    // Pencere yeniden boyutlandırma, yön değişimi ve tam ekran geçişleri
     window.addEventListener('resize', () => {
       canvasBoyutlandir();
+      mobilSanalSahneGuncelle();
+      paketCanvasBoyutlandir();
+      clampDrawToolbarPosition();
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        mobilSanalSahneGuncelle();
+        paketCanvasBoyutlandir();
+        clampDrawToolbarPosition();
+      }, 150);
+    });
+    document.addEventListener('fullscreenchange', () => {
+      mobilSanalSahneGuncelle();
       paketCanvasBoyutlandir();
       clampDrawToolbarPosition();
     });
@@ -5897,8 +7264,30 @@ window.cevapla=function(i,sec){
       new ResizeObserver(() => paketCanvasBoyutlandir()).observe($('paket-stage'));
     }
 
-    // Uygulamayı başlat
-    baslat();
+    // Çevrimdışı Outbox Kuyruğu ve Sekme Kapanışı (keepalive) Veri Koruması
+    window.addEventListener('online', () => {
+      outboxKuyrugunuIsle(true);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        outboxKeepaliveGonder();
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      outboxKeepaliveGonder();
+    });
+    setInterval(() => {
+      if (APP.user && APP.user.rol === 'OGRETMEN') {
+        outboxKuyrugunuIsle(false);
+      }
+    }, 25000);
+
+    // Uygulamayı başlat ve bekleyen çevrimdışı kayıt varsa arka planda senkronize et
+    baslat().then(() => {
+      if (APP.user && APP.user.rol === 'OGRETMEN') {
+        outboxKuyrugunuIsle(false);
+      }
+    });
 /* === PARCA:05 SON === */
   </script>
 </body>
