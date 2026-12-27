@@ -2120,17 +2120,6 @@
         <span id="board-focus-class" class="badge badge-muted"></span>
       </div>
       <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-        <div class="mode-switcher" id="board-style-switcher" title="Odak Modu Zemin Rengi (Yalnızca bu cihazda saklanır)">
-          <button type="button" class="mode-btn active" data-board-style="kara" title="Projeksiyon için Siyah Zemin + Beyaz Çizim">📽️ Kara</button>
-          <button type="button" class="mode-btn" data-board-style="kagit" title="Tablet/Gündüz için Açık Kâğıt Zemin">☀️ Açık</button>
-          <button type="button" class="mode-btn" data-board-style="sepya" title="Göz Koruma Sepya Zemin">📜 Sepya</button>
-        </div>
-        <div class="mode-switcher" id="board-zoom-controls" title="Föy ve Çizimleri Birlikte Yakınlaştır (0 px Kayma)">
-          <button type="button" class="mode-btn" id="btn-board-zoom-out" title="Uzaklaştır">−</button>
-          <button type="button" class="mode-btn" id="btn-board-zoom-reset" title="Sıfırla (%100)">%100</button>
-          <button type="button" class="mode-btn" id="btn-board-zoom-in" title="Yakınlaştır">+</button>
-        </div>
-        <button type="button" id="btn-board-fullscreen" class="btn btn-xs" title="İsteğe Bağlı Tarayıcı Tam Ekranı Aç/Kapat">⛶</button>
         <button type="button" id="btn-board-focus-back" class="btn btn-xs">← Konular</button>
         <button type="button" id="btn-exit-board-mode" class="btn btn-xs btn-warning">✕ Çık</button>
       </div>
@@ -2184,6 +2173,20 @@
           </div>
 
           <button type="button" class="btn btn-sm" id="btn-p-scratchpad" title="Kayar Boş İşlem Sayfasını Aç / Geri Gönder">📄 Boş Sayfa</button>
+
+          <div class="mode-switcher board-only-inline" id="board-style-switcher" data-inline-focus-tools="1" title="Odak Modu Zemin Rengi (Yalnızca bu cihazda saklanır)">
+            <button type="button" class="mode-btn active" data-board-style="kara" title="Projeksiyon için Siyah Zemin + Beyaz Çizim">📽️ Kara</button>
+            <button type="button" class="mode-btn" data-board-style="kagit" title="Tablet/Gündüz için Açık Kâğıt Zemin">☀️ Açık</button>
+            <button type="button" class="mode-btn" data-board-style="sepya" title="Göz Koruma Sepya Zemin">📜 Sepya</button>
+          </div>
+
+          <div class="mode-switcher board-only-inline" id="board-zoom-controls" title="Föy ve Çizimleri Birlikte Yakınlaştır (0 px Kayma)">
+            <button type="button" class="mode-btn" id="btn-board-zoom-out" title="Uzaklaştır">−</button>
+            <button type="button" class="mode-btn" id="btn-board-zoom-reset" title="Sıfırla (%100)">%100</button>
+            <button type="button" class="mode-btn" id="btn-board-zoom-in" title="Yakınlaştır">+</button>
+          </div>
+
+          <button type="button" id="btn-board-fullscreen" class="btn btn-sm board-only-inline" title="İsteğe Bağlı Tarayıcı Tam Ekranı Aç/Kapat">⛶</button>
 
           <span id="paket-keep-badge" class="badge badge-warning hidden" title="Kart değiştirirken ekrandaki çizim korunur">📌 Çizimi Koru Açık</span>
         </div>
