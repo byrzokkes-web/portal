@@ -3545,6 +3545,11 @@
     if (typeof APP.strokeWidth !== 'number') APP.strokeWidth = 2.5;
     if (!APP.lastDrawTool) APP.lastDrawTool = 'pen';
 
+    // Tüm cihazlarda (Akıllı Tahta, PC, Tablet, Telefon) birebir 0 px hizalama için sabit dijital föy genişliği
+    const SABIT_SAHNE_GENISLIGI = 1200;
+    if (!APP.aktifSahneRefGenislik) APP.aktifSahneRefGenislik = SABIT_SAHNE_GENISLIGI;
+    if (!APP.sahneScale) APP.sahneScale = 1;
+
     // Hem çizim eklemeyi hem Vuruş Silgisi / Temizle adımlarını geri-ileri alabilen snapshot geçmişi
     const BOARD_HISTORY = {
       dersteUndo: [],
@@ -3703,7 +3708,11 @@
           return obj;
         });
 
-      return { v: 2, strokes: paketlenmis };
+      return {
+        v: 2,
+        rw: Math.round(Number(APP.aktifSahneRefGenislik) || SABIT_SAHNE_GENISLIGI),
+        strokes: paketlenmis
+      };
     }
 
     function strokelariCoz(cizimJson) {
@@ -4126,7 +4135,8 @@
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
       if (!w || !h) return;
-      const rawDpr = window.devicePixelRatio || 1;
+      const gorunurScale = Math.max(1, Number(APP.sahneScale) || 1);
+      const rawDpr = (window.devicePixelRatio || 1) * gorunurScale;
       const dpr = Math.max(1, Math.min(rawDpr, 4096 / Math.max(w, 1), 6144 / Math.max(h, 1)));
       pLaserCanvas.width = Math.round(w * dpr);
       pLaserCanvas.height = Math.round(h * dpr);
@@ -4875,46 +4885,62 @@
       if (!stage || !wrap) return;
 
       const kucukEkran = window.innerWidth < 860;
-      const kayitliDersteCizim = APP.tahtaModu === 'derste' && (APP.ogretmenStrokes || []).length > 0;
-      const sanalAktif = kucukEkran && kayitliDersteCizim;
-      APP.isMobileVirtual = sanalAktif;
+      const gorunurW = Math.max(280, stage.clientWidth || (window.innerWidth - 28));
+      APP._sonStageClientW = gorunurW;
+
+      // "Derste İşlenen" modunda TÜM cihazlar (Akıllı Tahta, PC, Tablet, Telefon) tek sabit dijital föy genişliğinde (1200 px) ölçeklenir.
+      // Böylece cihazlar arası açılışta ve "Çözümü Oynat"ta 0,0 px kayma garanti edilir.
+      const sabitSahneAktif = APP.tahtaModu === 'derste';
+      APP.isMobileVirtual = kucukEkran && sabitSahneAktif;
 
       const odakZoom = Math.max(0.75, Math.min(2.0, Number(APP.boardZoom) || 1));
       const zoomAktif = Math.abs(odakZoom - 1) > 0.01;
+      const refW = Math.max(800, Math.min(2000, Number(APP.aktifSahneRefGenislik) || SABIT_SAHNE_GENISLIGI));
+      const bazH = Math.max(540, APP.paketStageHeight || 680);
 
-      stage.classList.toggle('mobile-virtual', sanalAktif);
-      stage.classList.toggle('zoomed-stage', !sanalAktif && zoomAktif);
-      if (zoomBar) zoomBar.classList.toggle('hidden', !sanalAktif);
+      stage.classList.remove('mobile-virtual');
+      if (zoomBar) zoomBar.classList.toggle('hidden', !(kucukEkran && sabitSahneAktif));
 
       if ($('btn-board-zoom-reset')) {
         $('btn-board-zoom-reset').textContent = `%${Math.round(odakZoom * 100)}`;
         $('btn-board-zoom-reset').classList.toggle('active', zoomAktif);
       }
 
-      const bazH = Math.max(540, APP.paketStageHeight || 680);
+      if (sabitSahneAktif) {
+        const baseScale = gorunurW / refW;
+        const mobCarp = kucukEkran ? (APP.mobileZoom || 1) : 1;
+        const toplamScale = baseScale * mobCarp * odakZoom;
+        APP.sahneScale = toplamScale;
 
-      if (sanalAktif) {
-        const gorunurW = Math.max(280, stage.clientWidth || (window.innerWidth - 28));
-        const baseScale = gorunurW / 1080;
-        const toplamScale = baseScale * (APP.mobileZoom || 1) * odakZoom;
-        wrap.style.width = '1080px';
+        wrap.style.width = refW + 'px';
         wrap.style.height = bazH + 'px';
         wrap.style.transform = `scale(${toplamScale.toFixed(4)})`;
-        wrap.style.marginRight = Math.max(0, Math.ceil(1080 * toplamScale - gorunurW)) + 'px';
-        stage.style.height = Math.ceil(bazH * toplamScale) + 'px';
+        wrap.style.marginRight = Math.round(refW * toplamScale - refW) + 'px';
+
+        const hedefH = Math.ceil(bazH * toplamScale);
+        stage.style.minHeight = Math.min(540, Math.max(220, hedefH)) + 'px';
+        stage.style.height = hedefH + 'px';
+        stage.classList.toggle('zoomed-stage', (refW * toplamScale) > (gorunurW + 2));
       } else if (zoomAktif) {
-        const bazW = Math.max(320, stage.clientWidth || (window.innerWidth - 28));
-        wrap.style.width = bazW + 'px';
+        APP.sahneScale = odakZoom;
+        wrap.style.width = gorunurW + 'px';
         wrap.style.height = bazH + 'px';
         wrap.style.transform = `scale(${odakZoom.toFixed(4)})`;
-        wrap.style.marginRight = Math.max(0, Math.ceil(bazW * (odakZoom - 1))) + 'px';
-        stage.style.height = Math.ceil(bazH * odakZoom) + 'px';
+        wrap.style.marginRight = Math.round(gorunurW * (odakZoom - 1)) + 'px';
+
+        const hedefH = Math.ceil(bazH * odakZoom);
+        stage.style.minHeight = Math.min(540, Math.max(220, hedefH)) + 'px';
+        stage.style.height = hedefH + 'px';
+        stage.classList.toggle('zoomed-stage', odakZoom > 1.01);
       } else {
+        APP.sahneScale = 1;
         wrap.style.width = '100%';
         wrap.style.height = '100%';
         wrap.style.transform = 'none';
         wrap.style.marginRight = '0px';
+        stage.style.minHeight = '540px';
         stage.style.height = bazH + 'px';
+        stage.classList.remove('zoomed-stage');
       }
 
       document.querySelectorAll('[data-mzoom]').forEach((b) => {
@@ -4974,7 +5000,13 @@
         : 'yukseklikBildir();';
 
       const kopru = `<style id="portal-paket-bridge-style">
-  ${kartCss}  html, body { height: auto !important; min-height: 0 !important; overflow-x: hidden !important; }
+  ${kartCss}  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+  }
   html.portal-board-kara {
     background: #ffffff !important;
     min-height: 100% !important;
@@ -5243,6 +5275,7 @@
         APP.tahtaDegisti = false;
         APP.ogretmenStrokes = [];
         APP.temizStrokes = [];
+        APP.aktifSahneRefGenislik = SABIT_SAHNE_GENISLIGI;
         gecmisiSifirla();
         APP.sonTemizlenenStrokes = null;
         if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
@@ -5256,17 +5289,20 @@
 
         const pendingOutbox = await LocalDB.get('outbox', `${APP.aktifSinif}__${fullId}`);
         if (pendingOutbox && pendingOutbox.cizimJson) {
+          if (pendingOutbox.cizimJson.rw) APP.aktifSahneRefGenislik = Number(pendingOutbox.cizimJson.rw) || SABIT_SAHNE_GENISLIGI;
           APP.ogretmenStrokes = strokelariCoz(pendingOutbox.cizimJson);
           kayitDurumunuGoster('saving', '● Kuyruktan Yüklendi');
         } else {
           try {
             const res = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: fullId });
             if (res.ok && res.cizimVar && res.cizimJson) {
+              if (res.cizimJson.rw) APP.aktifSahneRefGenislik = Number(res.cizimJson.rw) || SABIT_SAHNE_GENISLIGI;
               APP.ogretmenStrokes = strokelariCoz(res.cizimJson);
             }
           } catch {
             const localClass = await LocalDB.get('boards', `CLASS__${APP.aktifSinif}__${fullId}`);
             if (localClass && localClass.cizimJson) {
+              if (localClass.cizimJson.rw) APP.aktifSahneRefGenislik = Number(localClass.cizimJson.rw) || SABIT_SAHNE_GENISLIGI;
               APP.ogretmenStrokes = strokelariCoz(localClass.cizimJson);
             }
           }
@@ -5278,14 +5314,18 @@
     }
 
     function paketCanvasBoyutlandir() {
+      const stage = $('paket-stage');
       const wrap = $('paket-virtual-wrap');
       if (!wrap || $('paket-workspace').classList.contains('hidden')) return;
+      if (stage && stage.clientWidth && Math.abs(stage.clientWidth - (APP._sonStageClientW || 0)) > 2) {
+        mobilSanalSahneGuncelle();
+      }
       const w = wrap.clientWidth;
       const h = wrap.clientHeight;
       if (!w || !h) return;
 
-      const zoomCarpani = Math.max(1, Number(APP.boardZoom) || 1);
-      const rawDpr = (window.devicePixelRatio || 1) * zoomCarpani;
+      const gorunurScale = Math.max(1, Number(APP.sahneScale) || 1);
+      const rawDpr = (window.devicePixelRatio || 1) * gorunurScale;
       const dpr = Math.max(1, Math.min(rawDpr, 4096 / Math.max(w, 1), 6144 / Math.max(h, 1)));
       pCanvas.width = Math.round(w * dpr);
       pCanvas.height = Math.round(h * dpr);
@@ -5297,7 +5337,8 @@
     function paketTahtayiCiz(limitSayisi = null) {
       const wrap = $('paket-virtual-wrap');
       if (!wrap) return;
-      strokeListesiniCiz(pCtx, wrap.clientWidth, wrap.clientHeight, aktifStrokeListesi(), limitSayisi, 1080, APP.paketIframeScrollY || 0);
+      const refW = APP.aktifSahneRefGenislik || SABIT_SAHNE_GENISLIGI;
+      strokeListesiniCiz(pCtx, wrap.clientWidth, wrap.clientHeight, aktifStrokeListesi(), limitSayisi, refW, APP.paketIframeScrollY || 0);
       kalemDugmeleriniGuncelle();
     }
 
