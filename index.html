@@ -82,10 +82,25 @@
     }
 
     /* =========================================================================
-       PROJEKSİYON / KARA TAHTA ODAK MODU (FONT BÜYÜTMEZ — 0 PX ÇİZİM KAYMASI)
-       Siyah mat zemin + yüksek kontrastlı beyaz yazı ve parlak projeksiyon çizimi
+       ODAK MODU (YAPISAL — FONT BÜYÜTMEZ, 0 PX ÇİZİM KAYMASI)
+       3 Cihaza Özel Zemin: 📽️ Kara Tahta | ☀️ Açık Kâğıt | 📜 Sepya
        ========================================================================= */
-    body.board-mode {
+    body.board-mode .app-header {
+      padding: 6px 14px;
+    }
+
+    body.board-mode .container {
+      max-width: 100%;
+      padding: 8px 12px 74px;
+    }
+
+    body.board-mode #view-topic .topic-topbar,
+    body.board-mode #view-topic .tabs-bar {
+      display: none !important;
+    }
+
+    /* 1. Projeksiyon Kara Tahta Zemini (Siyah mat zemin + parlak beyaz çizimler) */
+    body.board-mode.board-style-kara {
       --bg-page: #05080f;
       --bg-surface: #0b101b;
       --bg-subtle: #141c2c;
@@ -118,38 +133,80 @@
       --etk-soft: rgba(45, 212, 191, 0.22);
     }
 
-    body.board-mode .app-header {
-      padding: 6px 14px;
-    }
-
-    body.board-mode .container {
-      max-width: 100%;
-      padding: 8px 12px 74px;
-    }
-
-    body.board-mode #view-topic .topic-topbar,
-    body.board-mode #view-topic .tabs-bar {
-      display: none !important;
-    }
-
-    body.board-mode .paket-stage {
+    body.board-mode.board-style-kara .paket-stage,
+    body.board-mode.board-style-kara .paket-iframe {
       background: #0b101b;
       border-color: #334155;
     }
 
-    body.board-mode .paket-iframe {
-      background: #0b101b;
-    }
-
-    body.board-mode .board-stage {
+    body.board-mode.board-style-kara .board-stage {
       background: #0b101b;
       background-image: radial-gradient(#263248 1px, transparent 1px);
     }
 
-    body.board-mode .question-text-box {
+    body.board-mode.board-style-kara .question-text-box {
       background: rgba(15, 23, 42, 0.94);
       border-color: #334155;
       color: #f8fafc;
+    }
+
+    /* 2. Tablet / Gündüz Açık Kâğıt Odak Zemini */
+    body.board-mode.board-style-kagit {
+      --bg-page: #f6f5f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #efede6;
+      --bg-hover: #e7e4da;
+      --text-main: #18212f;
+      --text-muted: #526074;
+      --border: #d9d5c8;
+      --border-strong: #b8b2a0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success: #047857;
+      --success-soft: #d1fae5;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --anim-accent: #6d28d9;
+      --anim-soft: #ede9fe;
+      --konu-accent: #3730a3;
+      --konu-soft: #e0e7ff;
+      --etk-accent: #0f766e;
+      --etk-soft: #ccfbf1;
+    }
+
+    /* 3. Göz Koruma Sepya Odak Zemini (Uzun tablet çalışması için düşük parlama) */
+    body.board-mode.board-style-sepya {
+      --bg-page: #f2ece1;
+      --bg-surface: #faf6ee;
+      --bg-subtle: #e8e0d0;
+      --bg-hover: #dfd5c2;
+      --text-main: #1f2421;
+      --text-muted: #4a534d;
+      --border: #d4c9b4;
+      --border-strong: #b5a68c;
+      --primary: #1e40af;
+      --primary-hover: #1e3a8a;
+      --primary-soft: #dbeafe;
+      --success: #047857;
+      --success-soft: #d1fae5;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --anim-accent: #6d28d9;
+      --anim-soft: #ede9fe;
+      --konu-accent: #3730a3;
+      --konu-soft: #e0e7ff;
+      --etk-accent: #0f766e;
+      --etk-soft: #ccfbf1;
+    }
+
+    body.board-mode.board-style-sepya .paket-stage,
+    body.board-mode.board-style-sepya .paket-iframe {
+      background: #faf6ee;
     }
 
     .board-focus-bar {
@@ -158,11 +215,17 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      background: #0f172a;
-      border: 1px solid #334155;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
       padding: 6px 12px;
       margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    body.board-mode.board-style-kara .board-focus-bar {
+      background: #0f172a;
+      border-color: #334155;
       color: #f8fafc;
     }
 
@@ -609,8 +672,8 @@
       box-shadow: -4px 4px 14px rgba(15, 23, 42, 0.14);
     }
 
-    body.dark-theme .paket-side-toggle,
-    body.board-mode .paket-side-toggle {
+    body.dark-theme:not(.board-mode) .paket-side-toggle,
+    body.board-mode.board-style-kara .paket-side-toggle {
       background: rgba(15, 23, 42, 0.96);
     }
 
@@ -634,8 +697,8 @@
       box-shadow: var(--shadow-lg);
     }
 
-    body.dark-theme .paket-side-panel,
-    body.board-mode .paket-side-panel {
+    body.dark-theme:not(.board-mode) .paket-side-panel,
+    body.board-mode.board-style-kara .paket-side-panel {
       background: rgba(15, 23, 42, 0.96);
     }
 
@@ -785,8 +848,8 @@
       touch-action: none;
     }
 
-    body.dark-theme #draw-toolbar,
-    body.board-mode #draw-toolbar {
+    body.dark-theme:not(.board-mode) #draw-toolbar,
+    body.board-mode.board-style-kara #draw-toolbar {
       background: rgba(15, 23, 42, 0.96);
     }
 
@@ -802,7 +865,6 @@
       flex-wrap: wrap;
     }
 
-    /* Kompakt Mod: Yalnızca temel 6 araç görünür (🖱️ | ✏️ | Silgi | ╱ | ● Renk | ⤢) */
     #draw-toolbar.compact-mode .dtb-full-only {
       display: none !important;
     }
@@ -852,7 +914,6 @@
       color: var(--primary);
     }
 
-    /* WCAG 2.2 Dokunma Hedefi (38-40px) */
     .dtb-icon-btn {
       width: 38px;
       height: 38px;
@@ -975,7 +1036,6 @@
       color: var(--text-muted);
     }
 
-    /* 5 Kademeli Kalem Kalınlığı + Sürgü */
     .dtb-size-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -1135,8 +1195,8 @@
       height: 100%;
       transform-origin: top left;
     }
-
-    .paket-stage.mobile-virtual {
+    .paket-stage.mobile-virtual,
+    .paket-stage.zoomed-stage {
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
@@ -1189,7 +1249,6 @@
       pointer-events: none;
     }
 
-    /* Tuval üzerinde silgi çapını gösteren ince halka imleç */
     .paket-eraser-cursor {
       position: absolute;
       z-index: 14;
@@ -1213,8 +1272,8 @@
       color: var(--primary);
     }
 
-    body.dark-theme .paket-loading,
-    body.board-mode .paket-loading {
+    body.dark-theme:not(.board-mode) .paket-loading,
+    body.board-mode.board-style-kara .paket-loading {
       background: rgba(11, 16, 27, 0.92);
     }
 
@@ -1895,16 +1954,26 @@
        EKRAN 5: KONU ÇALIŞMA EKRANI (3 BAŞLIK + HTML PAKET + TAHTA)
        ========================================================================= -->
   <section id="view-topic" class="container hidden">
-    <!-- Projeksiyon Kara Tahta Odak Şeridi (Yalnızca Tahta Modu açıkken görünür) -->
     <div id="board-focus-bar" class="board-focus-bar no-print">
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <span class="badge badge-primary">📽️ Projeksiyon Kara Tahta</span>
+        <span id="board-focus-badge" class="badge badge-primary">📽️ Projeksiyon Kara Tahta</span>
         <strong id="board-focus-title" style="font-size: 0.92rem;"></strong>
         <span id="board-focus-class" class="badge badge-muted"></span>
       </div>
       <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+        <div class="mode-switcher" id="board-style-switcher" title="Odak Modu Zemin Rengi (Yalnızca bu cihazda saklanır)">
+          <button type="button" class="mode-btn active" data-board-style="kara" title="Projeksiyon için Siyah Zemin + Beyaz Çizim">📽️ Kara</button>
+          <button type="button" class="mode-btn" data-board-style="kagit" title="Tablet/Gündüz için Açık Kâğıt Zemin">☀️ Açık</button>
+          <button type="button" class="mode-btn" data-board-style="sepya" title="Göz Koruma Sepya Zemin">📜 Sepya</button>
+        </div>
+        <div class="mode-switcher" id="board-zoom-controls" title="Föy ve Çizimleri Birlikte Yakınlaştır (0 px Kayma)">
+          <button type="button" class="mode-btn" id="btn-board-zoom-out" title="Uzaklaştır">−</button>
+          <button type="button" class="mode-btn" id="btn-board-zoom-reset" title="Sıfırla (%100)">%100</button>
+          <button type="button" class="mode-btn" id="btn-board-zoom-in" title="Yakınlaştır">+</button>
+        </div>
+        <button type="button" id="btn-board-fullscreen" class="btn btn-xs" title="İsteğe Bağlı Tarayıcı Tam Ekranı Aç/Kapat">⛶</button>
         <button type="button" id="btn-board-focus-back" class="btn btn-xs">← Konular</button>
-        <button type="button" id="btn-exit-board-mode" class="btn btn-xs btn-warning">✕ Tahta Modundan Çık</button>
+        <button type="button" id="btn-exit-board-mode" class="btn btn-xs btn-warning">✕ Çık</button>
       </div>
     </div>
 
@@ -1933,7 +2002,6 @@
       <p id="topic-empty-desc" style="color: var(--text-muted); font-size: 0.9rem;"></p>
     </div>
 
-    <!-- A) TEK DOSYA HTML KONU PAKETİ ÇALIŞMA ALANI (7 SINIFLI ŞEFFAF TAHTA KATMANLI) -->
     <div id="paket-workspace" class="hidden">
       <div class="question-nav-bar">
         <div class="question-pills" id="paket-pills"></div>
@@ -1966,7 +2034,6 @@
         </div>
       </div>
 
-      <!-- Mobil 1080 px Sanal Sahne Yakınlaştırma Şeridi (Ekran < 860 px & Kayıtlı Çizim) -->
       <div id="mobile-zoom-bar" class="mobile-zoom-bar hidden no-print">
         <span>📱 0 px kayma koruması aktif — en net görünüm için telefonunuzu yatay çevirebilirsiniz.</span>
         <div class="mobile-zoom-btns">
@@ -1987,7 +2054,6 @@
         <div id="paket-status-banner" class="board-readonly-banner">Etkileşim Modu (Animasyon &amp; İpucu Aktif)</div>
       </div>
 
-      <!-- ±3 PENCERELİ SAĞ GEÇİŞ ŞERİDİ (EN FAZLA 7 KART + İLK/SON OKLARI) -->
       <aside id="paket-side-nav" class="paket-side-nav hidden no-print" aria-label="Sağdan Bölüm ve Soru Geçişi">
         <button type="button" id="btn-side-nav-toggle" class="paket-side-toggle" title="Bölüm Geçiş Şeridini Gizle">❯</button>
         <div class="paket-side-panel">
@@ -2015,7 +2081,6 @@
       </div>
     </div>
 
-    <!-- B) KLASİK TEKLİ İÇERİK ÇALIŞMA ALANI (GERİYE UYUMLU) -->
     <div id="question-workspace" class="hidden">
       <div class="question-nav-bar">
         <div class="question-pills" id="question-pills"></div>
@@ -2118,7 +2183,6 @@
       <button type="button" class="btn dtb-icon-btn dtb-full-only" data-ptool="dashed" id="ptool-dashed" title="Yardımcı Kesikli Çizgi">┄</button>
       <button type="button" class="btn dtb-icon-btn dtb-full-only" id="btn-dtb-shapes" title="Hazır Geometrik Şekiller (Kare, Dikdörtgen, Yuvarlak, Üçgen, Altıgen, Çokgen)">⬡</button>
 
-      <!-- Çift Renkli Vektörel Silgi SVG İkonu (Vuruş Silgisi) -->
       <button type="button" class="btn dtb-icon-btn" data-ptool="eraser" id="ptool-eraser" title="Vuruş Silgisi (Tek dokunuşla çizgiyi veya şekli siler)">
         <svg class="dtb-svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M15.6 3.9a2 2 0 0 1 2.83 0l2.67 2.67a2 2 0 0 1 0 2.83l-5.7 5.7-5.5-5.5 5.7-5.7Z" fill="#f472b6" stroke="#1e293b" stroke-width="1.6" stroke-linejoin="round"/>
@@ -2127,7 +2191,6 @@
         </svg>
       </button>
 
-      <!-- Lazer İşaretçi (Tahtaya kaydedilmez, 1.2s sonra söner) -->
       <button type="button" class="btn dtb-icon-btn dtb-full-only" data-ptool="laser" id="ptool-laser" title="Lazer İşaretçi (Geçici kırmızı iz — tahtaya kaydedilmez)">🔴</button>
 
       <span class="dtb-divider"></span>
@@ -2153,7 +2216,6 @@
       <button type="button" class="btn dtb-icon-btn" id="btn-dtb-collapse" title="Mini Simgeye Küçült ve İmlece Geç">✕</button>
     </div>
 
-    <!-- Açılır Geometrik Şekiller Paleti -->
     <div id="dtb-shapes-popover" class="dtb-popover dtb-shapes-pop hidden">
       <div class="dtb-shapes-grid">
         <button type="button" class="btn dtb-shape-btn" data-pshape="square" title="Kare">
@@ -2185,7 +2247,6 @@
       </div>
     </div>
 
-    <!-- Açılır Renk, 5 Kademeli Kalınlık + Sürgü ve Silgi Ayarları Paleti -->
     <div id="dtb-style-popover" class="dtb-popover hidden">
       <div class="dtb-popover-row">
         <button type="button" class="color-dot p-color-dot active" data-pcolor="#18212f" style="background: #18212f;" title="Siyah"></button>
@@ -2197,7 +2258,6 @@
         <button type="button" class="color-dot p-color-dot" data-pcolor="#a855f7" style="background: #a855f7;" title="Mor"></button>
       </div>
 
-      <!-- 5 Kademeli İnce ve Ara Kalınlıklar -->
       <div class="dtb-size-grid">
         <button type="button" class="btn dtb-size-preset" data-psize-val="1.0" title="Çok İnce (1.0)">
           <span class="dtb-size-dot" style="width: 4px; height: 4px;"></span><span>1.0</span>
@@ -2216,14 +2276,12 @@
         </button>
       </div>
 
-      <!-- 0.8 - 8.0 İnce Kalınlık Sürgüsü -->
       <div class="dtb-size-slider-row">
         <span>Uç:</span>
         <input type="range" id="dtb-size-slider" min="0.8" max="8.0" step="0.1" value="2.5" />
         <strong id="dtb-size-slider-val" style="min-width: 28px; text-align: right; color: var(--text-main);">2.5</strong>
       </div>
 
-      <!-- Vuruş Silgisi Tercihleri -->
       <label class="dtb-toggle-line">
         <span>🖍 Sadece fosforu sil</span>
         <input type="checkbox" id="chk-eraser-highlighter-only" />
@@ -2264,7 +2322,6 @@
       </button>
     </div>
 
-    <!-- Sekme 1: Sınıf Yönetimi -->
     <div id="ttab-sinif" class="card">
       <h3 style="margin-bottom: 12px;">Sınıf Duyurusu ve Aktif Konular</h3>
       <div class="two-col">
@@ -2288,7 +2345,6 @@
       <button id="btn-t-save-sinif" class="btn btn-primary">Sınıf Ayarlarını Kaydet</button>
     </div>
 
-    <!-- Sekme 2: Konu Ekle / Düzenle -->
     <div id="ttab-konu" class="card hidden">
       <h3 style="margin-bottom: 12px;">Konu Ekle veya Düzenle</h3>
       <div class="two-col">
@@ -2335,7 +2391,6 @@
       </div>
     </div>
 
-    <!-- Sekme 3: Tek Dosya HTML Konu Paketi Yükle (+ İsteğe Bağlı Tekli Form) -->
     <div id="ttab-soru" class="card hidden">
       <div style="margin-bottom: 8px;">
         <h3 style="margin-bottom: 4px;">Tek Dosya Konu Paketi (HTML) Yükle</h3>
@@ -2388,7 +2443,6 @@
         <button type="button" class="btn btn-sm hidden" id="btn-t-paket-preview">👁 Önizle</button>
       </div>
 
-      <!-- İsteğe Bağlı: Tek Tek Ekleme Formu -->
       <div style="margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--border-strong);">
         <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-single-form">
           ▸ İsteğe Bağlı: Tek Tek Soru / Görsel Ekleme Aracını Göster
@@ -2486,7 +2540,6 @@
       </div>
     </div>
 
-    <!-- Sekme 4: Öğrenci Ekle, Şifre Sıfırla ve A4 Şifre Şeridi -->
     <div id="ttab-ogrenci" class="card hidden">
       <div class="two-col">
         <div>
@@ -2532,7 +2585,6 @@
       </div>
     </div>
 
-    <!-- Sekme 5: Eksik Takip Raporu (Puansız, Yarışmasız) -->
     <div id="ttab-eksik" class="card hidden">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
         <div>
@@ -2597,7 +2649,6 @@
       </div>
     </div>
 
-    <!-- Sekme 6: Hata / Bildirim Kutusu -->
     <div id="ttab-bildirim" class="card hidden">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
         <div>
@@ -2694,7 +2745,6 @@
 
   <div id="toast-container" class="toast-container no-print"></div>
 
-  <!-- KESİLEBİLİR A4 ŞİFRE ŞERİDİ YAZDIRMA ALANI (Sadece yazdırırken görünür) -->
   <section id="print-pw-area" aria-hidden="true"></section>
 <!-- === PARCA:02 SON === -->
 
@@ -2712,6 +2762,7 @@
       TOKEN: 'okkes_portal_token',
       THEME: 'okkes_portal_theme',
       BOARD_MODE: 'okkes_portal_board_mode',
+      BOARD_STYLE: 'okkes_portal_board_style',
       LAST_VISIT: 'okkes_portal_last_visit',
       TOOLBAR_POS: 'okkes_portal_dtb_pos',
       BOARD_PREFS: 'okkes_portal_board_prefs'
@@ -2770,6 +2821,9 @@
       eraserAutoReturn: false,
       mobileZoom: 1,
       isMobileVirtual: false,
+      boardStyle: 'kara', // 'kara' | 'kagit' | 'sepya' (cihaza özel saklanır)
+      boardZoom: 1,
+      _sonKaraTahtaAktif: false,
       projeksiyonOncekiRenk: null,
       saveStatus: 'idle',
       outboxFlushing: false,
@@ -3041,10 +3095,12 @@
       if (!iframe || !iframe.contentWindow) return;
       const boardMode = document.body.classList.contains('board-mode');
       const darkTheme = document.body.classList.contains('dark-theme');
+      const boardStyle = APP.boardStyle || 'kara';
       try {
         iframe.contentWindow.postMessage({
           tip: 'PORTAL_TEMA_DEGISTI',
           boardMode,
+          boardStyle,
           dark: darkTheme
         }, '*');
       } catch {}
@@ -3056,23 +3112,46 @@
       $('btn-theme-toggle').textContent = dark ? 'Açık Tema' : 'Gece Modu';
 
       const board = SafeStorage.get(STORAGE_KEYS.BOARD_MODE) === 'on';
-      const oncekiBoard = document.body.classList.contains('board-mode');
-      document.body.classList.toggle('board-mode', board);
-      $('btn-board-mode').classList.toggle('btn-active-toggle', board);
-      $('btn-board-mode').textContent = board ? 'Tahta Modu: Açık' : 'Tahta Modu';
+      const kayitliStil = SafeStorage.get(STORAGE_KEYS.BOARD_STYLE) || 'kara';
+      APP.boardStyle = ['kara', 'kagit', 'sepya'].includes(kayitliStil) ? kayitliStil : 'kara';
 
-      // Projeksiyon Kara Tahta Modu açılınca siyah kalem otomatik beyaza geçer; kapanınca eskiye döner
-      if (board && !oncekiBoard) {
+      document.body.classList.toggle('board-mode', board);
+      document.body.classList.toggle('board-style-kara', board && APP.boardStyle === 'kara');
+      document.body.classList.toggle('board-style-kagit', board && APP.boardStyle === 'kagit');
+      document.body.classList.toggle('board-style-sepya', board && APP.boardStyle === 'sepya');
+
+      $('btn-board-mode').classList.toggle('btn-active-toggle', board);
+      $('btn-board-mode').textContent = board ? 'Odak Modu: Açık' : 'Tahta Modu';
+
+      // Odak şeridi rozetini ve 3 zemin seçici düğmeyi güncelle
+      const focusBadge = $('board-focus-badge');
+      if (focusBadge) {
+        if (APP.boardStyle === 'kagit') {
+          focusBadge.textContent = '☀️ Odak • Açık Kâğıt';
+        } else if (APP.boardStyle === 'sepya') {
+          focusBadge.textContent = '📜 Odak • Sepya';
+        } else {
+          focusBadge.textContent = '📽️ Projeksiyon Kara Tahta';
+        }
+      }
+      document.querySelectorAll('[data-board-style]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-board-style') === APP.boardStyle);
+      });
+
+      // Yalnızca Kara Tahta zeminine girilince siyah kalem otomatik beyaza geçer; çıkınca veya Açık/Sepya'ya dönünce geri döner
+      const karaTahtaAktif = board && APP.boardStyle === 'kara';
+      if (karaTahtaAktif && !APP._sonKaraTahtaAktif) {
         if ((APP.color || '').toLowerCase() === '#18212f') {
           APP.projeksiyonOncekiRenk = APP.color;
           APP.color = '#ffffff';
         }
-      } else if (!board && oncekiBoard) {
-        if ((APP.color || '').toLowerCase() === '#ffffff' && APP.projeksiyonOncekiRenk) {
-          APP.color = APP.projeksiyonOncekiRenk;
+      } else if (!karaTahtaAktif && APP._sonKaraTahtaAktif) {
+        if ((APP.color || '').toLowerCase() === '#ffffff') {
+          APP.color = APP.projeksiyonOncekiRenk || '#18212f';
           APP.projeksiyonOncekiRenk = null;
         }
       }
+      APP._sonKaraTahtaAktif = karaTahtaAktif;
 
       iframeTemaSenkronizeEt();
 
@@ -3084,6 +3163,36 @@
         });
       } else if (typeof tahtayiCiz === 'function' && $('question-workspace') && !$('question-workspace').classList.contains('hidden')) {
         requestAnimationFrame(() => tahtayiCiz());
+      }
+    }
+
+    async function projeksiyonTamEkranDegistir(acikMi) {
+      SafeStorage.set(STORAGE_KEYS.BOARD_MODE, acikMi ? 'on' : 'off');
+      if (!acikMi) {
+        APP.boardZoom = 1;
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+        } catch {}
+      }
+      // Tablet ve dokunmatik ekranlarda pinch-to-zoom kilidini önlemek için odak modu CSS tam ekranı açar;
+      // tarayıcı tam ekranı (Fullscreen API) isteğe bağlı olarak odak şeridindeki ⛶ düğmesiyle açılır.
+      temayiUygula();
+      if (typeof mobilSanalSahneGuncelle === 'function') {
+        mobilSanalSahneGuncelle();
+      }
+    }
+
+    async function tarayiciTamEkranDegistir() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch {
+        showToast('Bu cihazda tarayıcı tam ekranı desteklenmiyor; odak şeridindeki − / + ile yakınlaştırabilirsiniz.');
       }
     }
 
@@ -3636,7 +3745,10 @@
       const rSq = r * r;
 
       // 1. AABB Hızlı Ön Eleme
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
       for (let i = 0; i < stroke.points.length; i++) {
         const sx = stroke.points[i][0];
         const sy = stroke.points[i][1] * yOlcek;
@@ -3900,19 +4012,20 @@
 
     /**
      * Projeksiyon Kara Tahta veya Gece Modunda koyu mürekkebi orijinal veriyi bozmadan yüksek kontrastlı tebeşir tonlarına çevirir.
+     * Odak Modu'nda Açık Kâğıt veya Sepya seçiliyse mürekkep doğal koyu tonunda kalır.
      */
     function gorunumRengiCoz(hamRenk) {
       const r = String(hamRenk || '#18212f').trim().toLowerCase();
       const boardMode = document.body.classList.contains('board-mode');
+      const karaTahta = boardMode && (APP.boardStyle || 'kara') === 'kara';
       const darkTheme = document.body.classList.contains('dark-theme');
-      const koyuZemin = boardMode || darkTheme;
+      const koyuZemin = boardMode ? karaTahta : darkTheme;
 
       if (koyuZemin) {
         if (r === '#18212f' || r === '#000000' || r === '#000' || r === '#1e293b' || r === '#0f172a') {
-          return boardMode ? '#ffffff' : '#e2e8f0';
+          return karaTahta ? '#ffffff' : '#e2e8f0';
         }
-        // Projeksiyonda koyu mavi/kırmızı/yeşil/mor kalemlerin mat siyah zeminde rahat okunması için parlak tonlar
-        if (boardMode) {
+        if (karaTahta) {
           if (r === '#1d4ed8') return '#60a5fa';
           if (r === '#dc2626') return '#f87171';
           if (r === '#059669') return '#34d399';
@@ -4050,16 +4163,17 @@
       for (let i = 1; i < LASER_STATE.noktalar.length; i++) {
         const a = LASER_STATE.noktalar[i - 1];
         const b = LASER_STATE.noktalar[i];
-        if (b.t - a.t > 140) continue; // Parmak kaldırıldıysa kopukluk bırak
+        if (b.t - a.t > 140) continue;
 
         const yas = simdi - b.t;
         const alfa = yas <= 1200 ? 1 : Math.max(0, 1 - (yas - 1200) / 500);
         if (alfa <= 0.01) continue;
 
-        const ax = a.x * w, ay = a.y * w;
-        const bx = b.x * w, by = b.y * w;
+        const ax = a.x * w;
+        const ay = a.y * w;
+        const bx = b.x * w;
+        const by = b.y * w;
 
-        // Dış kırmızı parlama
         pLaserCtx.beginPath();
         pLaserCtx.moveTo(ax, ay);
         pLaserCtx.lineTo(bx, by);
@@ -4068,7 +4182,6 @@
         pLaserCtx.lineWidth = 11 * (w / 1080);
         pLaserCtx.stroke();
 
-        // Parlak çekirdek
         pLaserCtx.beginPath();
         pLaserCtx.moveTo(ax, ay);
         pLaserCtx.lineTo(bx, by);
@@ -4077,12 +4190,12 @@
         pLaserCtx.stroke();
       }
 
-      // Aktif uç noktada parlak lazer başı
       const son = LASER_STATE.noktalar[LASER_STATE.noktalar.length - 1];
       const sonYas = simdi - son.t;
       const sonAlfa = sonYas <= 1200 ? 1 : Math.max(0, 1 - (sonYas - 1200) / 500);
       if (sonAlfa > 0.05) {
-        const sx = son.x * w, syPt = son.y * w;
+        const sx = son.x * w;
+        const syPt = son.y * w;
         pLaserCtx.beginPath();
         pLaserCtx.arc(sx, syPt, 6.5 * (w / 1080), 0, Math.PI * 2);
         pLaserCtx.fillStyle = `rgba(239, 68, 68, ${(sonAlfa * 0.9).toFixed(3)})`;
@@ -4113,9 +4226,7 @@
         updatedAt: Date.now()
       };
 
-      // 1. Anında yerel IndexedDB outbox deposuna yaz (ekranı hiç kilitleme)
       await LocalDB.set('outbox', outboxKey, kayitNesnesi);
-      // Yerel önbellekte de sınıf tahtasını güncel tut
       await LocalDB.set('boards', `CLASS__${sinifKodu}__${soruId}`, {
         cizimJson: paketV2,
         updatedAt: Date.now()
@@ -4190,7 +4301,6 @@
      */
     async function outboxKeepaliveGonder() {
       if (!APP.token || !APP.apiUrl) return;
-      // Aktif kartta henüz kuyruğa alınmamış değişiklik varsa onu da ekle
       if (APP.tahtaDegisti && APP.user && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste' && APP.aktifPaket) {
         const fullId = paketAktifSoruId();
         if (fullId) {
@@ -4220,7 +4330,6 @@
           cizimJson: v.cizimJson,
           kartAcikMi: Boolean(v.kartAcikMi)
         });
-        // keepalive 64 KiB bütçe koruması
         if (bodyStr.length < 60000) {
           try {
             fetch(APP.apiUrl, {
@@ -4539,7 +4648,6 @@
         requestAnimationFrame(clampDrawToolbarPosition);
       });
 
-      // İmleç (🖱️) düğmesi
       if ($('btn-dtb-cursor')) {
         $('btn-dtb-cursor').addEventListener('click', () => {
           dtbPopoverKapat();
@@ -4548,7 +4656,6 @@
         });
       }
 
-      // Çizim araçları (Kalem, Fosfor, Düz, Kesikli, Vuruş Silgisi, Lazer)
       tb.querySelectorAll('[data-ptool]').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!cizimIzinliMi()) return;
@@ -4563,7 +4670,6 @@
         });
       });
 
-      // Hazır Geometrik Şekiller açılır paleti (⬡)
       if ($('btn-dtb-shapes')) {
         $('btn-dtb-shapes').addEventListener('click', (e) => {
           e.stopPropagation();
@@ -4606,7 +4712,6 @@
       if ($('btn-poly-minus')) $('btn-poly-minus').addEventListener('click', (e) => { e.stopPropagation(); polyDegistir(-1); });
       if ($('btn-poly-plus')) $('btn-poly-plus').addEventListener('click', (e) => { e.stopPropagation(); polyDegistir(1); });
 
-      // Renk, 5 Kademeli Kalınlık + Sürgü & Silgi Ayarları paleti
       if ($('btn-dtb-style')) {
         $('btn-dtb-style').addEventListener('click', (e) => {
           e.stopPropagation();
@@ -4631,21 +4736,18 @@
         });
       });
 
-      // 5 kademeli kalınlık düğmeleri (1.0, 1.7, 2.5, 3.6, 5.4)
       tb.querySelectorAll('[data-psize-val]').forEach((btn) => {
         btn.addEventListener('click', () => {
           kalemKalinliginiAyarla(Number(btn.getAttribute('data-psize-val')), true);
         });
       });
 
-      // 0.8 - 8.0 ince kalınlık sürgüsü
       if ($('dtb-size-slider')) {
         $('dtb-size-slider').addEventListener('input', (e) => {
           kalemKalinliginiAyarla(Number(e.target.value), true);
         });
       }
 
-      // Silgi tercih kutuları
       if ($('chk-eraser-highlighter-only')) {
         $('chk-eraser-highlighter-only').addEventListener('change', (e) => {
           APP.eraserHighlighterOnly = Boolean(e.target.checked);
@@ -4660,13 +4762,11 @@
         });
       }
 
-      // Dışarı tıklayınca açık paletleri kapat
       document.addEventListener('pointerdown', (e) => {
         if (!DTB_STATE.popoverOpen && !DTB_STATE.shapesOpen) return;
         if (!tb.contains(e.target)) dtbPopoverKapat();
       });
 
-      // Avuç içi reddi (Yalnızca Kalem) anahtarı
       if ($('btn-dtb-palm')) {
         $('btn-dtb-palm').addEventListener('click', () => {
           APP.palmRejection = !APP.palmRejection;
@@ -4680,7 +4780,6 @@
         });
       }
 
-      // Kompakt ↔ Tam Mod geçişi
       if ($('btn-dtb-compact')) {
         $('btn-dtb-compact').addEventListener('click', () => {
           APP.compactToolbar = !APP.compactToolbar;
@@ -4691,7 +4790,6 @@
         });
       }
 
-      // Dikey / Yatay döndürme düğmesi (↕)
       if ($('btn-dtb-rotate')) {
         $('btn-dtb-rotate').addEventListener('click', () => {
           DTB_STATE.vertical = !DTB_STATE.vertical;
@@ -4702,7 +4800,6 @@
         });
       }
 
-      // Mini düğmeye küçült (✕)
       if ($('btn-dtb-collapse')) {
         $('btn-dtb-collapse').addEventListener('click', () => {
           dtbPopoverKapat();
@@ -4715,7 +4812,6 @@
         });
       }
 
-      // "Çizimi Koru" anahtarı
       if ($('btn-p-keep-drawing')) {
         $('btn-p-keep-drawing').addEventListener('click', () => {
           APP.cizimiKoru = !APP.cizimiKoru;
@@ -4732,21 +4828,25 @@
     function drawToolbarGorunurlugunuGuncelle(goster) {
       const tb = $('draw-toolbar');
       if (!tb) return;
-      tb.classList.toggle('hidden', !goster);
-      if (!goster) {
-        dtbPopoverKapat();
-        return;
-      }
       drawToolbarSuruklemeKur();
-      if (tb.dataset.loadedPos !== '1') {
-        tb.dataset.loadedPos = '1';
-        drawToolbarKonumuYukle();
+
+      if (goster) {
+        const yeniAcildi = tb.classList.contains('hidden');
+        tb.classList.remove('hidden');
+        if (yeniAcildi) {
+          drawToolbarKonumuYukle();
+        } else {
+          requestAnimationFrame(clampDrawToolbarPosition);
+        }
+        kalemDugmeleriniGuncelle();
+      } else {
+        dtbPopoverKapat();
+        tb.classList.add('hidden');
       }
-      requestAnimationFrame(clampDrawToolbarPosition);
     }
 
     /* =========================================================================
-       MODÜL 7A: TEK DOSYA HTML KONU PAKETİ + MOBİL 1080 PX SANAL SAHNE + TAHTA
+       MODÜL 7A: TEK DOSYA HTML KONU PAKETİ + ŞEFFAF 7 SINIFLI TAHTA MOTORU
        ========================================================================= */
     const pCanvas = $('paket-canvas');
     const pCtx = pCanvas.getContext('2d');
@@ -4755,8 +4855,18 @@
     let pAktifStroke = null;
     let pSilgiAktif = false;
     let pSilgiDegisiklik = false;
-    APP.paketIframeScrollY = 0;
     APP.paketStageHeight = 680;
+    APP.paketIframeScrollY = 0;
+
+    function odakYakinlastirmaAyarla(yeniZoom) {
+      const val = Math.max(0.75, Math.min(2.0, Number(Number(yeniZoom).toFixed(2)) || 1));
+      APP.boardZoom = val;
+      mobilSanalSahneGuncelle();
+      requestAnimationFrame(() => {
+        paketCanvasBoyutlandir();
+        clampDrawToolbarPosition();
+      });
+    }
 
     function mobilSanalSahneGuncelle() {
       const stage = $('paket-stage');
@@ -4769,23 +4879,41 @@
       const sanalAktif = kucukEkran && kayitliDersteCizim;
       APP.isMobileVirtual = sanalAktif;
 
+      const odakZoom = Math.max(0.75, Math.min(2.0, Number(APP.boardZoom) || 1));
+      const zoomAktif = Math.abs(odakZoom - 1) > 0.01;
+
       stage.classList.toggle('mobile-virtual', sanalAktif);
+      stage.classList.toggle('zoomed-stage', !sanalAktif && zoomAktif);
       if (zoomBar) zoomBar.classList.toggle('hidden', !sanalAktif);
+
+      if ($('btn-board-zoom-reset')) {
+        $('btn-board-zoom-reset').textContent = `%${Math.round(odakZoom * 100)}`;
+        $('btn-board-zoom-reset').classList.toggle('active', zoomAktif);
+      }
 
       const bazH = Math.max(540, APP.paketStageHeight || 680);
 
       if (sanalAktif) {
         const gorunurW = Math.max(280, stage.clientWidth || (window.innerWidth - 28));
         const baseScale = gorunurW / 1080;
-        const toplamScale = baseScale * (APP.mobileZoom || 1);
+        const toplamScale = baseScale * (APP.mobileZoom || 1) * odakZoom;
         wrap.style.width = '1080px';
         wrap.style.height = bazH + 'px';
         wrap.style.transform = `scale(${toplamScale.toFixed(4)})`;
+        wrap.style.marginRight = Math.max(0, Math.ceil(1080 * toplamScale - gorunurW)) + 'px';
         stage.style.height = Math.ceil(bazH * toplamScale) + 'px';
+      } else if (zoomAktif) {
+        const bazW = Math.max(320, stage.clientWidth || (window.innerWidth - 28));
+        wrap.style.width = bazW + 'px';
+        wrap.style.height = bazH + 'px';
+        wrap.style.transform = `scale(${odakZoom.toFixed(4)})`;
+        wrap.style.marginRight = Math.max(0, Math.ceil(bazW * (odakZoom - 1))) + 'px';
+        stage.style.height = Math.ceil(bazH * odakZoom) + 'px';
       } else {
         wrap.style.width = '100%';
         wrap.style.height = '100%';
         wrap.style.transform = 'none';
+        wrap.style.marginRight = '0px';
         stage.style.height = bazH + 'px';
       }
 
@@ -4794,7 +4922,6 @@
       });
     }
 
-    // İframe içinden gelen gerçek yükseklik ve kaydırma bildirimi
     window.addEventListener('message', (e) => {
       const iframe = $('paket-iframe');
       if (!iframe || e.source !== iframe.contentWindow || !e.data) return;
@@ -4840,25 +4967,31 @@
         : '';
 
       const ilkBoard = document.body.classList.contains('board-mode');
+      const ilkBoardStyle = APP.boardStyle || 'kara';
       const ilkDark = document.body.classList.contains('dark-theme');
+      const ilkGosterSatir = cokluKart
+        ? ('kartGoster(' + JSON.stringify(ilkKartId) + ');')
+        : 'yukseklikBildir();';
 
       const kopru = `<style id="portal-paket-bridge-style">
   ${kartCss}  html, body { height: auto !important; min-height: 0 !important; overflow-x: hidden !important; }
-  /* PROJEKSİYON KARA TAHTA MODU: Tüm eski ve yeni föylerde sınıf adından bağımsız %100 uyumlu akıllı koyu filtre */
-  html.portal-board-mode {
+  html.portal-board-kara {
     background: #ffffff !important;
     min-height: 100% !important;
     filter: invert(0.93) hue-rotate(180deg) contrast(1.06);
   }
-  /* Yumuşak Gece Modu: Göz yormayan koyu okuma filtresi */
+  html.portal-board-sepya {
+    background: #faf6ee !important;
+    min-height: 100% !important;
+    filter: sepia(0.24) contrast(0.98) brightness(0.98);
+  }
   html.portal-dark-mode {
     background: #ffffff !important;
     min-height: 100% !important;
     filter: invert(0.88) hue-rotate(180deg) contrast(1.02);
   }
-  /* Fotoğraf veya görsel varsa renkleri negatif olmasın diye geri çevir */
-  html.portal-board-mode img,
-  html.portal-board-mode video,
+  html.portal-board-kara img,
+  html.portal-board-kara video,
   html.portal-dark-mode img,
   html.portal-dark-mode video {
     filter: invert(1) hue-rotate(180deg);
@@ -4867,9 +5000,12 @@
 <script>
 (function(){
   var rafId = 0;
-  function temaUygula(boardMode, dark){
-    document.documentElement.classList.toggle('portal-board-mode', Boolean(boardMode));
-    document.documentElement.classList.toggle('portal-dark-mode', Boolean(dark) && !Boolean(boardMode));
+  function temaUygula(boardMode, dark, boardStyle){
+    var b = Boolean(boardMode);
+    var st = boardStyle || 'kara';
+    document.documentElement.classList.toggle('portal-board-kara', b && st === 'kara');
+    document.documentElement.classList.toggle('portal-board-sepya', b && st === 'sepya');
+    document.documentElement.classList.toggle('portal-dark-mode', !b && Boolean(dark));
   }
   function yukseklikBildir(){
     if (rafId) cancelAnimationFrame(rafId);
@@ -4909,7 +5045,7 @@
     if (!e.data) return;
     if (e.data.tip === 'KART_GOSTER') kartGoster(e.data.kartId);
     if (e.data.tip === 'YUKSEKLIK_ISTE') yukseklikBildir();
-    if (e.data.tip === 'PORTAL_TEMA_DEGISTI') temaUygula(e.data.boardMode, e.data.dark);
+    if (e.data.tip === 'PORTAL_TEMA_DEGISTI') temaUygula(e.data.boardMode, e.data.dark, e.data.boardStyle);
   });
   window.addEventListener('scroll', function(){
     try { window.parent.postMessage({ tip: 'PORTAL_PAKET_SCROLL', scrollY: window.scrollY || 0 }, '*'); } catch(e) {}
@@ -4917,8 +5053,8 @@
   window.addEventListener('resize', yukseklikBildir);
   window.addEventListener('load', yukseklikBildir);
   function gozlemBaslat(){
-    temaUygula(${JSON.stringify(ilkBoard)}, ${JSON.stringify(ilkDark)});
-    ${cokluKart ? `kartGoster(${JSON.stringify(ilkKartId)});` : 'yukseklikBildir();'}
+    temaUygula(${JSON.stringify(ilkBoard)}, ${JSON.stringify(ilkDark)}, ${JSON.stringify(ilkBoardStyle)});
+    ${ilkGosterSatir}
     if (typeof ResizeObserver !== 'undefined' && document.body) {
       new ResizeObserver(yukseklikBildir).observe(document.body);
     }
@@ -5006,7 +5142,6 @@
       const takipler = (APP.aktifPaket && APP.aktifPaket.takipler) || {};
       const tahtalar = (APP.aktifPaket && APP.aktifPaket.tahtalar) || {};
 
-      // Üst çubuk: tüm kartlar
       wrap.innerHTML = kartlar.map((k, idx) => tekKartPillHtml(k, idx, takipler, tahtalar)).join('');
       wrap.querySelectorAll('[data-pk-idx]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -5020,7 +5155,6 @@
       $('btn-paket-prev').disabled = ilkMi;
       $('btn-paket-next').disabled = sonMu;
 
-      // ±3 Pencereli Sağ Geçiş Şeridi (En fazla 7 kart + İlk/Son okları)
       const sideNav = $('paket-side-nav');
       const sideWrap = $('paket-side-pills');
       if (sideNav && sideWrap) {
@@ -5058,7 +5192,6 @@
     }
 
     async function paketKartiniGoster(index, iframeMesajGonder = true, zorunluYukle = false) {
-      // İyimser Kayıt: Çizimi Koru kapalıysa ve öğretmen çizimi değiştiyse beklemeden arka plan kuyruğuna al
       if (!APP.cizimiKoru && !zorunluYukle && APP.tahtaDegisti && APP.user && APP.user.rol === 'OGRETMEN' && APP.tahtaModu === 'derste') {
         const oncekiId = paketAktifSoruId();
         if (oncekiId) {
@@ -5114,7 +5247,6 @@
         APP.sonTemizlenenStrokes = null;
         if ($('btn-p-undo-clear')) $('btn-p-undo-clear').classList.add('hidden');
 
-        // 1. Temiz kopyayı yerelden yükle
         const localData = await LocalDB.get('boards', `${APP.user.kullaniciAdi}__${fullId}`);
         if (localData) {
           APP.temizStrokes = localData.cizimJson
@@ -5122,7 +5254,6 @@
             : strokelariCoz(localData);
         }
 
-        // 2. Önce bekleyen outbox kuyruğuna bak (henüz sunucuya gitmemiş iyimser kayıt varsa onu göster)
         const pendingOutbox = await LocalDB.get('outbox', `${APP.aktifSinif}__${fullId}`);
         if (pendingOutbox && pendingOutbox.cizimJson) {
           APP.ogretmenStrokes = strokelariCoz(pendingOutbox.cizimJson);
@@ -5134,7 +5265,6 @@
               APP.ogretmenStrokes = strokelariCoz(res.cizimJson);
             }
           } catch {
-            // Çevrimdışıysa yerel sınıf yedeğine bak
             const localClass = await LocalDB.get('boards', `CLASS__${APP.aktifSinif}__${fullId}`);
             if (localClass && localClass.cizimJson) {
               APP.ogretmenStrokes = strokelariCoz(localClass.cizimJson);
@@ -5154,7 +5284,8 @@
       const h = wrap.clientHeight;
       if (!w || !h) return;
 
-      const rawDpr = window.devicePixelRatio || 1;
+      const zoomCarpani = Math.max(1, Number(APP.boardZoom) || 1);
+      const rawDpr = (window.devicePixelRatio || 1) * zoomCarpani;
       const dpr = Math.max(1, Math.min(rawDpr, 4096 / Math.max(w, 1), 6144 / Math.max(h, 1)));
       pCanvas.width = Math.round(w * dpr);
       pCanvas.height = Math.round(h * dpr);
@@ -5337,7 +5468,6 @@
 
     function avucIciEngelleMi(e) {
       if (!APP.palmRejection) return false;
-      // Avuç içi reddi açıkken parmak dokunuşunu (touch) çizimden dışla; kalem (pen) ve fare (mouse) çalışır
       if (e.pointerType === 'touch') return true;
       if (e.pointerType === 'pen' && e.buttons === 0 && e.pressure === 0) return true;
       return false;
@@ -5373,14 +5503,12 @@
       dtbPopoverKapat();
       try { pCanvas.setPointerCapture(e.pointerId); } catch {}
 
-      // 1. Lazer İşaretçi (kaydedilmez)
       if (APP.tool === 'laser') {
         LASER_STATE.aktif = true;
         lazerNoktaEkle(normalizeNoktaGenislik(pCanvas, e, APP.paketIframeScrollY || 0));
         return;
       }
 
-      // 2. Vuruş (Stroke) Silgisi
       if (APP.tool === 'eraser') {
         pSilgiAktif = true;
         pSilgiDegisiklik = false;
@@ -5389,7 +5517,6 @@
         return;
       }
 
-      // 3. Çizim / Şekil
       pCiziliyor = true;
       gecmisAnlikKaydet();
       APP.sonTemizlenenStrokes = null;
@@ -5466,7 +5593,6 @@
         pAktifStroke.points[1] = pt;
         paketTahtayiCiz();
       } else {
-        // getCoalescedEvents() ile hızlı el yazısında köşelenmeyi önle
         const events = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length)
           ? e.getCoalescedEvents()
           : [e];
@@ -5502,7 +5628,6 @@
           }
         }
         pSilgiDegisiklik = false;
-        // Opsiyonel: Silme bitince otomatik önceki kaleme dön
         if (APP.eraserAutoReturn) {
           APP.tool = APP.lastDrawTool || 'pen';
           silgiImleciniGizle();
@@ -6540,6 +6665,42 @@
       });
     }
 
+    // Odak Şeridi: Cihaza Özel Zemin Seçimi (Kara Tahta / Açık Kâğıt / Sepya)
+    document.querySelectorAll('[data-board-style]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const stil = btn.getAttribute('data-board-style') || 'kara';
+        SafeStorage.set(STORAGE_KEYS.BOARD_STYLE, stil);
+        temayiUygula();
+      });
+    });
+
+    // Odak Şeridi: 0 px Kaymasız Yakınlaştırma (− / %100 / +) ve İsteğe Bağlı Tam Ekran (⛶)
+    const ODAK_ZOOM_ADIMLARI = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
+    if ($('btn-board-zoom-out')) {
+      $('btn-board-zoom-out').addEventListener('click', () => {
+        const mevcut = Number(APP.boardZoom) || 1;
+        const hedef = [...ODAK_ZOOM_ADIMLARI].reverse().find((v) => v < mevcut - 0.02) || ODAK_ZOOM_ADIMLARI[0];
+        odakYakinlastirmaAyarla(hedef);
+      });
+    }
+    if ($('btn-board-zoom-reset')) {
+      $('btn-board-zoom-reset').addEventListener('click', () => {
+        odakYakinlastirmaAyarla(1);
+      });
+    }
+    if ($('btn-board-zoom-in')) {
+      $('btn-board-zoom-in').addEventListener('click', () => {
+        const mevcut = Number(APP.boardZoom) || 1;
+        const hedef = ODAK_ZOOM_ADIMLARI.find((v) => v > mevcut + 0.02) || ODAK_ZOOM_ADIMLARI[ODAK_ZOOM_ADIMLARI.length - 1];
+        odakYakinlastirmaAyarla(hedef);
+      });
+    }
+    if ($('btn-board-fullscreen')) {
+      $('btn-board-fullscreen').addEventListener('click', () => {
+        tarayiciTamEkranDegistir();
+      });
+    }
+
     $('btn-logout').addEventListener('click', async () => {
       await aktifPaketDegisikliginiKuyrugaAl();
       try { await apiCagir('cikis'); } catch {}
@@ -7255,6 +7416,9 @@ window.cevapla=function(i,sec){
       }, 150);
     });
     document.addEventListener('fullscreenchange', () => {
+      if ($('btn-board-fullscreen')) {
+        $('btn-board-fullscreen').classList.toggle('btn-active-toggle', Boolean(document.fullscreenElement));
+      }
       mobilSanalSahneGuncelle();
       paketCanvasBoyutlandir();
       clampDrawToolbarPosition();
