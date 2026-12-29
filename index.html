@@ -2940,7 +2940,19 @@
         <label style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.85rem;"><input type="checkbox" id="t-konu-ek" /> 6. ✨ Ek Sekme</label>
       </div>
 
-      <button id="btn-t-save-konu" class="btn btn-primary">Konuyu Kaydet</button>
+      <!-- v5.1 Kurum & Grup Bazlı Konu İzolasyonu (İşaretlenmeyen kurumlara kapalı kalır) -->
+      <div class="field" style="padding: 12px 14px; border: 1.5px solid var(--primary); border-radius: 12px; background: var(--bg-subtle); margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+          <label style="margin: 0; color: var(--text-main);">🏢 Açık Olacağı Kurum / Çalışma Grupları <span style="font-weight: 600; color: var(--text-muted);">(Seçilmeyen kurumlara kapalı kalır)</span></label>
+          <div id="t-konu-kurum-hizli" style="display: flex; gap: 5px; flex-wrap: wrap;"></div>
+        </div>
+        <div id="t-konu-gruplar-checks" style="display: flex; flex-wrap: wrap; gap: 7px;"></div>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <button id="btn-t-save-konu" class="btn btn-primary">Konuyu Kaydet</button>
+        <button type="button" id="btn-t-reset-konu" class="btn btn-sm">↺ Yeni Konu Formu</button>
+      </div>
 
       <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
         <h4 style="margin-bottom: 8px;">Mevcut Konular (Düzenle, ▲/▼ Sırala veya Kalıcı Sil)</h4>
@@ -8619,8 +8631,112 @@
 
       sinifFormunuDoldur();
       konuListesiniCiz();
+      konuGrupSecicisiniCiz(null);
       await ogretmenIcerikListesiniYukle();
       bildirimRozetiniGuncelle();
+    }
+
+    function konuGrupSecicisiniCiz(seciliGrupKodlari = null) {
+      const checksWrap = $('t-konu-gruplar-checks');
+      const hizliWrap = $('t-konu-kurum-hizli');
+      if (!checksWrap || !hizliWrap) return;
+
+      const aktifGruplar = (APP.tumSiniflar || []).filter((g) => g.durum !== 'ARSIV');
+      if (aktifGruplar.length === 0) {
+        hizliWrap.innerHTML = '';
+        checksWrap.innerHTML = '<span style="font-size: 0.84rem; color: var(--text-muted);">Henüz aktif çalışma grubu yok.</span>';
+        return;
+      }
+
+      // Yeni konu eklerken üstte seçili grubun yalnızca kendi kurumu açık gelsin, diğer kurumlar kapalı kalsın
+      let seciliSet;
+      if (Array.isArray(seciliGrupKodlari)) {
+        seciliSet = new Set(seciliGrupKodlari);
+      } else {
+        const aktifGrup = aktifGruplar.find((g) => g.kod === APP.aktifSinif);
+        if (aktifGrup) {
+          if (aktifGrup.grupTipi === 'OZEL_DERS') {
+            seciliSet = new Set([aktifGrup.kod]);
+          } else {
+            const aktifKurum = aktifGrup.ustKurum || 'Final';
+            seciliSet = new Set(
+              aktifGruplar
+                .filter((g) => (g.ustKurum || 'Final') === aktifKurum && g.grupTipi !== 'OZEL_DERS')
+                .map((g) => g.kod)
+            );
+          }
+        } else {
+          seciliSet = new Set();
+        }
+      }
+
+      // Kurum bazlı hızlı toplu aç/kapa düğmeleri
+      const kurumMap = {};
+      aktifGruplar.forEach((g) => {
+        const k = g.ustKurum || (g.grupTipi === 'OZEL_DERS' ? 'Özel Dersler' : 'Diğer');
+        if (!kurumMap[k]) kurumMap[k] = [];
+        kurumMap[k].push(g.kod);
+      });
+
+      const hizliBtnler = Object.keys(kurumMap).map((kurum) => {
+        const kodlar = kurumMap[kurum];
+        const hepsiSecili = kodlar.every((c) => seciliSet.has(c));
+        return `<button type="button" class="btn btn-xs ${hepsiSecili ? 'btn-active-toggle' : ''}" data-kurum-toggle="${escapeHtml(kurum)}">${hepsiSecili ? '✓ ' : '+ '}${escapeHtml(kurum)} (${kodlar.length})</button>`;
+      }).join('');
+      hizliWrap.innerHTML = hizliBtnler + '<button type="button" class="btn btn-xs" id="btn-t-konu-gruplar-temizle">✕ Hepsini Kapat</button>';
+
+      checksWrap.innerHTML = aktifGruplar.map((g) => {
+        const k = g.ustKurum || (g.grupTipi === 'OZEL_DERS' ? 'Özel Dersler' : 'Kurum');
+        const checked = seciliSet.has(g.kod);
+        return `<label style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; background: var(--bg-surface); border: 1px solid ${checked ? 'var(--primary)' : 'var(--border)'}; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
+          <input type="checkbox" class="t-konu-grup-cb" data-grup-kurum="${escapeHtml(k)}" value="${escapeHtml(g.kod)}" ${checked ? 'checked' : ''} />
+          <span>${escapeHtml(g.kod)}</span>
+          <span style="font-size: 0.72rem; color: var(--text-muted);">(${escapeHtml(k)})</span>
+        </label>`;
+      }).join('');
+
+      const dugmeDurumYenile = () => {
+        const guncelSecili = new Set(Array.from(checksWrap.querySelectorAll('.t-konu-grup-cb:checked')).map((el) => el.value));
+        hizliWrap.querySelectorAll('[data-kurum-toggle]').forEach((b) => {
+          const kurum = b.getAttribute('data-kurum-toggle');
+          const kodlar = kurumMap[kurum] || [];
+          const hepsi = kodlar.length > 0 && kodlar.every((c) => guncelSecili.has(c));
+          b.classList.toggle('btn-active-toggle', hepsi);
+          b.textContent = `${hepsi ? '✓ ' : '+ '}${kurum} (${kodlar.length})`;
+        });
+      };
+
+      checksWrap.querySelectorAll('.t-konu-grup-cb').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          if (cb.parentElement) cb.parentElement.style.borderColor = cb.checked ? 'var(--primary)' : 'var(--border)';
+          dugmeDurumYenile();
+        });
+      });
+
+      hizliWrap.querySelectorAll('[data-kurum-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const kurum = btn.getAttribute('data-kurum-toggle');
+          const kodlar = kurumMap[kurum] || [];
+          const cbler = Array.from(checksWrap.querySelectorAll('.t-konu-grup-cb')).filter((cb) => kodlar.includes(cb.value));
+          const hepsiAcik = cbler.length > 0 && cbler.every((cb) => cb.checked);
+          cbler.forEach((cb) => {
+            cb.checked = !hepsiAcik;
+            if (cb.parentElement) cb.parentElement.style.borderColor = cb.checked ? 'var(--primary)' : 'var(--border)';
+          });
+          dugmeDurumYenile();
+        });
+      });
+
+      const temizleBtn = $('btn-t-konu-gruplar-temizle');
+      if (temizleBtn) {
+        temizleBtn.addEventListener('click', () => {
+          checksWrap.querySelectorAll('.t-konu-grup-cb').forEach((cb) => {
+            cb.checked = false;
+            if (cb.parentElement) cb.parentElement.style.borderColor = 'var(--border)';
+          });
+          dugmeDurumYenile();
+        });
+      }
     }
 
     function sinifFormunuDoldur() {
@@ -8665,6 +8781,17 @@
         return '<span class="badge badge-muted">👁 GIZLI</span>';
       };
 
+      const konuKurumOzetiHtml = (konuKodu) => {
+        const aciklar = (APP.tumSiniflar || []).filter((g) => g.durum !== 'ARSIV' && (g.aktifKonular || []).includes(konuKodu));
+        if (aciklar.length === 0) return '<span class="badge badge-muted">Kapalı (0 grup)</span>';
+        const sayim = {};
+        aciklar.forEach((g) => {
+          const k = g.ustKurum || 'Grup';
+          sayim[k] = (sayim[k] || 0) + 1;
+        });
+        return Object.keys(sayim).map((k) => `<span class="badge badge-primary">🏢 ${escapeHtml(k)} (${sayim[k]})</span>`).join(' ');
+      };
+
       wrap.innerHTML = APP.konular.map((k, idx) => `
         <div class="student-row">
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -8672,6 +8799,7 @@
             ${yayinRozet(k.yayinDurumu || (k.durum === 'Yayinda' ? 'ACIK' : 'GIZLI'))}
             <strong>${escapeHtml(k.baslik)}</strong>
             <span class="badge badge-muted">${escapeHtml(k.konuKodu)}</span>
+            ${konuKurumOzetiHtml(k.konuKodu)}
             ${(k.onkosulKonular && k.onkosulKonular.length) ? `<span style="font-size: 0.76rem; color: var(--primary);">🔗 ${escapeHtml(k.onkosulKonular.join(', '))}</span>` : ''}
           </div>
           <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
@@ -8699,7 +8827,11 @@
           if ($('t-konu-tekrar')) $('t-konu-tekrar').checked = Boolean(k.tekrarAcik);
           if ($('t-konu-tarama')) $('t-konu-tarama').checked = Boolean(k.taramaAcik);
           if ($('t-konu-ek')) $('t-konu-ek').checked = Boolean(k.ekAcik);
-          showToast('Konu düzenleme için yüklendi.');
+          const acikGruplar = (APP.tumSiniflar || [])
+            .filter((g) => g.durum !== 'ARSIV' && (g.aktifKonular || []).includes(k.konuKodu))
+            .map((g) => g.kod);
+          konuGrupSecicisiniCiz(acikGruplar);
+          showToast('Konu ve açık olduğu kurumlar düzenleme için yüklendi.');
         });
       });
 
@@ -9728,7 +9860,7 @@
             box.classList.remove('hidden');
           }
         }
-        showToast(res.mesaj || 'Özel ders öğrencisi oluşturuldu!', 'success');
+        showToast(res.mesaj || 'Özel ders öğrencisi ve grubu oluşturuldu!', 'success');
         await ogretmenPaneliniAc();
       });
     }
@@ -9738,17 +9870,46 @@
         const ustKurum = ($('t-yeni-grup-kurum').value || '').trim() || 'Final';
         const gorunenAd = ($('t-yeni-grup-ad').value || '').trim() || grupKodu;
         if (!grupKodu) { showToast('Grup kodu zorunludur.', 'error'); return; }
-        const res = await apiCagir('ogretmenGrupKaydet', { grupKodu, ustKurum, gorunenAd, grupTipi: 'KURUM', durum: 'AKTIF' });
+        const res = await apiCagir('ogretmenGrupKaydet', {
+          grupKodu,
+          ustKurum,
+          grupTipi: 'KURUM',
+          gorunenAd,
+          durum: 'AKTIF'
+        });
         if (res.ok) {
-          $('t-yeni-grup-kod').value = ''; $('t-yeni-grup-kurum').value = ''; $('t-yeni-grup-ad').value = '';
-          showToast('Yeni kurum sınıfı eklendi.', 'success');
+          $('t-yeni-grup-kod').value = '';
+          $('t-yeni-grup-ad').value = '';
+          showToast(res.mesaj || 'Yeni kurum sınıfı eklendi!', 'success');
           await ogretmenPaneliniAc();
-        } else showToast(res.hata || 'Eklenemedi.', 'error');
+        } else {
+          showToast(res.hata || 'Sınıf eklenemedi.', 'error');
+        }
       });
     }
 
-    // Sekme 2: Konu kaydet (3 durumlu yayın + 6 sekme + önkoşul)
+    // Sekme 2: Konu kaydet (3 durumlu yayın + 6 sekme + önkoşul + kurum/grup izolasyonu)
+    if ($('btn-t-reset-konu')) {
+      $('btn-t-reset-konu').addEventListener('click', () => {
+        $('t-konu-kod').value = '';
+        $('t-konu-baslik').value = '';
+        $('t-konu-kapsam').value = '';
+        $('t-konu-durum').value = 'ACIK';
+        if ($('t-konu-onkosul')) $('t-konu-onkosul').value = '';
+        if ($('t-konu-ek-baslik')) $('t-konu-ek-baslik').value = '6. ✨ Ek Sekme';
+        $('t-konu-ders').checked = true;
+        $('t-konu-osym').checked = false;
+        $('t-konu-odev').checked = false;
+        if ($('t-konu-tekrar')) $('t-konu-tekrar').checked = false;
+        if ($('t-konu-tarama')) $('t-konu-tarama').checked = false;
+        if ($('t-konu-ek')) $('t-konu-ek').checked = false;
+        konuGrupSecicisiniCiz(null);
+        showToast('Yeni konu formu hazırlandı (yalnızca seçili kurum işaretli).');
+      });
+    }
+
     $('btn-t-save-konu').addEventListener('click', async () => {
+      const hedefGruplar = Array.from(document.querySelectorAll('.t-konu-grup-cb:checked')).map((cb) => cb.value);
       const res = await apiCagir('ogretmenKonuKaydet', {
         konuKodu: $('t-konu-kod').value.trim(),
         baslik: $('t-konu-baslik').value.trim(),
@@ -9761,9 +9922,11 @@
         odevAcik: $('t-konu-odev').checked,
         tekrarAcik: $('t-konu-tekrar') ? $('t-konu-tekrar').checked : false,
         taramaAcik: $('t-konu-tarama') ? $('t-konu-tarama').checked : false,
-        ekAcik: $('t-konu-ek') ? $('t-konu-ek').checked : false
+        ekAcik: $('t-konu-ek') ? $('t-konu-ek').checked : false,
+        grupGuncelle: true,
+        hedefGruplar
       });
-      if (res.ok) { showToast('Konu kaydedildi!', 'success'); await ogretmenPaneliniAc(); }
+      if (res.ok) { showToast('Konu ve kurum erişimleri kaydedildi!', 'success'); await ogretmenPaneliniAc(); }
       else showToast(res.hata || 'Kaydedilemedi.', 'error');
     });
 
