@@ -1,7 +1,7 @@
 {
   "name": "Ökkeş Boyraz — Matematik & Geometri Çalışma Alanı",
   "short_name": "ÖB Portal",
-  "description": "Kişisel Matematik & Geometri Akıllı Tahta ve Ders Föyü Çalışma Portalı",
+  "description": "Kişisel Matematik & Geometri Akıllı Tahta, Özel Ders ve Ders Föyü Çalışma Portalı (v5.1)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
