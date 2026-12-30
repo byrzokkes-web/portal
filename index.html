@@ -2259,6 +2259,7 @@
           <button type="button" class="btn btn-sm" id="btn-p-formulas" title="Bu Soru, Bu Föy, Önkoşullar & TYT-AYT Formülleri">📐 Formüller</button>
           <button type="button" class="btn btn-sm" id="btn-p-goal-free" title="Hedefi / Şıkları buzlu camla gizle (Goal-Free Geometri)">🙈 Hedefi Gizle</button>
           <button type="button" class="btn btn-sm" id="btn-p-offline-pack" title="Bu dersi ve tüm sekmelerini yedekle / çevrimdışı kullanım için cihaza indir">📥 Dersi Eşitle</button>
+          <button type="button" class="btn btn-sm" id="btn-p-pdf" title="Aktif föy veya soru paketini temiz A4 PDF olarak yazdır / indir">🖨️ PDF İndir</button>
           <button type="button" class="btn btn-anim btn-sm hidden" id="btn-p-gemini" title="Sadece Öğretmen: Soruyu Gemini ile çöz / farklı yol & fikir al (Sesli veya Yazılı)">✨ Gemini'ye Sor</button>
 
           <span id="paket-keep-badge" class="badge badge-warning hidden" title="Kart değiştirirken ekrandaki çizim korunur">📌 Çizimi Koru</span>
@@ -2275,7 +2276,7 @@
 
       <div class="paket-stage" id="paket-stage">
         <div class="paket-virtual-wrap" id="paket-virtual-wrap">
-          <iframe id="paket-iframe" class="paket-iframe" sandbox="allow-scripts"></iframe>
+          <iframe id="paket-iframe" class="paket-iframe" sandbox="allow-scripts allow-modals"></iframe>
           <div id="paket-alt-yazim-alani" class="paket-alt-yazim-alani" aria-hidden="true">
             <span class="paket-alt-yazim-etiket">✎ Ek Çözüm Alanı</span>
           </div>
@@ -3231,6 +3232,20 @@
       <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
         <button type="button" class="btn" id="btn-close-monthly-report">Kapat</button>
         <button type="button" class="btn btn-primary" id="btn-copy-monthly-report">📋 Metni Kopyala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v5.2.1 Mobil / iOS Safari İçin Temiz A4 PDF Açma Modalı -->
+  <div id="modal-pdf-ready" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin-bottom: 6px;">🖨️ A4 PDF / Yazdırma Hazır</h3>
+      <p id="pdf-ready-desc" style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">
+        Test / föy sayfanız (aktif soru grubunuzla birlikte) temiz A4 yazdırma biçiminde hazırlandı.
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn" id="btn-close-pdf-ready">Kapat</button>
+        <button type="button" class="btn btn-primary" id="btn-open-pdf-blob">📄 A4 Sayfayı Aç &amp; Yazdır</button>
       </div>
     </div>
   </div>
@@ -8353,8 +8368,13 @@
     min-height: 0 !important;
     touch-action: pan-y !important;
   }
-  [data-portal-kart] { display: none !important; }
-  [data-portal-kart].portal-aktif-kart { display: block !important; }
+  @media screen {
+    [data-portal-kart] { display: none !important; }
+    [data-portal-kart].portal-aktif-kart { display: block !important; }
+  }
+  @media print {
+    [data-portal-kart] { display: block !important; break-inside: avoid; page-break-inside: avoid; }
+  }
   /* v5.1 Goal-Free (Hedefi / Şıkları Gizle) */
   body.portal-goal-free .siklar,
   body.portal-goal-free .soru-siklar,
@@ -8429,7 +8449,58 @@
       document.body.classList.toggle('portal-mobil-dikey', Boolean(d.aktif));
       setTimeout(yukseklikBildir, 60);
     }
+    if (d.tip === 'PORTAL_PDF_ISTEK') {
+      try {
+        window.parent.postMessage({
+          tip: 'PORTAL_PDF_YAZDIR',
+          baslik: document.title || '',
+          html: yazdirmaHtmlHazirla()
+        }, '*');
+      } catch (e) {}
+    }
   });
+  function yazdirmaHtmlHazirla() {
+    try {
+      var klon = document.documentElement.cloneNode(true);
+      var kaldir = klon.querySelectorAll('#portal-bridge-style, #portal-bridge-script, script');
+      kaldir.forEach(function(el) { el.remove(); });
+      var b = klon.querySelector('body');
+      if (b) {
+        b.classList.remove('portal-goal-free', 'portal-mobil-dikey');
+      }
+      var st = document.createElement('style');
+      st.id = 'portal-print-override';
+      st.textContent = [
+        '@page { size: A4 portrait; margin: 11mm; }',
+        'html, body { background: #ffffff !important; color: #111827 !important; height: auto !important; overflow: visible !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
+        '[data-portal-kart] { display: block !important; break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px !important; }',
+        '.print-only-baslik { display: block !important; }',
+        '.kart-ust-sag, .sag-bolme, .panel-kutu, .tahta-alani, .soru-sag, .hedef-gizli-not, .no-print, [data-hedef-gizle], [data-panel-ac], [data-pdf-indir], .btn-pdf, .pdf-btn, .svg-buyut-modal, .alt-aksiyon-serit, .cozum-step-bar, .katman-kontrol { display: none !important; }',
+        '.soru-govde { display: block !important; grid-template-columns: 1fr !important; }',
+        '.soru-sol { width: 100% !important; max-width: 100% !important; border-right: none !important; padding-right: 0 !important; }',
+        '.hedef-kapsayici { filter: none !important; opacity: 1 !important; pointer-events: auto !important; }',
+        '.k-katman { display: block !important; opacity: 1 !important; }'
+      ].join('\n');
+      var head = klon.querySelector('head');
+      if (head) head.appendChild(st);
+      else if (b) b.insertBefore(st, b.firstChild);
+      return '<!DOCTYPE html>\n' + klon.outerHTML;
+    } catch (e) {
+      return '';
+    }
+  }
+  var orijinalPrint = typeof window.print === 'function' ? window.print.bind(window) : null;
+  window.print = function() {
+    try {
+      window.parent.postMessage({
+        tip: 'PORTAL_PDF_YAZDIR',
+        baslik: document.title || '',
+        html: yazdirmaHtmlHazirla()
+      }, '*');
+    } catch (e) {
+      if (orijinalPrint) orijinalPrint();
+    }
+  };
   window.addEventListener('scroll', function() {
     try { window.parent.postMessage({ tip: 'PORTAL_PAKET_SCROLL', y: window.scrollY || 0 }, '*'); } catch (e) {}
   }, { passive: true });
@@ -8897,6 +8968,157 @@
       showToast('Temizlenen çizimler geri getirildi.', 'success');
     }
 
+    /* =========================================================================
+       v5.2.1 ÇAPRAZ PLATFORM (MASAÜSTÜ + TABLET + MOBİL/iOS) PDF / YAZDIR MOTORU
+       ========================================================================= */
+    let _pdfBekleyenTimer = null;
+    let _sonPdfHtml = '';
+    let _sonPdfBaslik = '';
+
+    function pdfBaslikEkle(hamHtml, baslik) {
+      let html = String(hamHtml || '').trim();
+      if (!html) return '';
+      const guvenliBaslik = escapeHtml(baslik || (APP.aktifKonu ? `${APP.aktifKonu.baslik} • ${APP.aktifSekme}` : 'Ökkeş Boyraz Portalı'));
+      const ogrenciEtiket = APP.user ? escapeHtml(`${APP.user.adSoyad} (${APP.aktifSinif || APP.user.sinif || ''})`) : '';
+      const tarih = new Date().toLocaleDateString('tr-TR');
+      if (!/print-only-baslik/i.test(html) && /<body[^>]*>/i.test(html)) {
+        const ustBant = `<div class="print-only-baslik" style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e293b;padding-bottom:6px;margin-bottom:14px;font-family:Segoe UI,Arial,sans-serif;font-size:12px;color:#1e293b;"><strong>Ökkeş Boyraz • ${guvenliBaslik}</strong><span>${ogrenciEtiket ? ogrenciEtiket + ' · ' : ''}${tarih}</span></div>`;
+        html = html.replace(/<body([^>]*)>/i, '<body$1>
+' + ustBant);
+      }
+      return html;
+    }
+
+    function hamPakettenYazdirmaHtmlUret() {
+      if (!APP.aktifPaketHtml) return '';
+      try {
+        const doc = new DOMParser().parseFromString(String(APP.aktifPaketHtml), 'text/html');
+        doc.querySelectorAll('script').forEach((el) => el.remove());
+        const st = doc.createElement('style');
+        st.textContent = [
+          '@page { size: A4 portrait; margin: 11mm; }',
+          'html, body { background: #ffffff !important; color: #111827 !important; height: auto !important; overflow: visible !important; }',
+          '[data-portal-kart] { display: block !important; break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px !important; }',
+          '.print-only-baslik { display: block !important; }',
+          '.kart-ust-sag, .sag-bolme, .panel-kutu, .tahta-alani, .soru-sag, .hedef-gizli-not, .no-print, [data-hedef-gizle], [data-panel-ac], [data-pdf-indir], .btn-pdf, .pdf-btn, .svg-buyut-modal, .alt-aksiyon-serit, .cozum-step-bar, .katman-kontrol { display: none !important; }',
+          '.soru-govde { display: block !important; grid-template-columns: 1fr !important; }',
+          '.soru-sol { width: 100% !important; max-width: 100% !important; border-right: none !important; padding-right: 0 !important; }',
+          '.k-katman { display: block !important; opacity: 1 !important; }'
+        ].join('\n');
+        if (doc.head) doc.head.appendChild(st);
+        return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+      } catch {
+        return '';
+      }
+    }
+
+    function pdfYeniSekmedeAc(htmlMetin) {
+      if (!htmlMetin) return false;
+      const eylemCubugu = `
+<div id="portal-pdf-top-bar" class="no-print" style="position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#1e3a8a;color:#fff;font-family:Segoe UI,Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,0.18);">
+  <span style="font-weight:700;font-size:14px;">📄 A4 Yazdırma / PDF Görünümü</span>
+  <div style="display:flex;gap:8px;">
+    <button type="button" onclick="window.print()" style="padding:7px 14px;border-radius:8px;border:0;background:#ffffff;color:#1e3a8a;font-weight:800;cursor:pointer;">🖨️ Yazdır / PDF Kaydet</button>
+    <button type="button" onclick="window.close()" style="padding:7px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.45);background:transparent;color:#ffffff;font-weight:700;cursor:pointer;">✕ Kapat</button>
+  </div>
+</div>
+<script>window.addEventListener('load', function(){ setTimeout(function(){ try { window.print(); } catch(e){} }, 260); });<\/script>`;
+      const tamHtml = /<body[^>]*>/i.test(htmlMetin)
+        ? htmlMetin.replace(/<body([^>]*)>/i, '<body$1>
+' + eylemCubugu)
+        : (eylemCubugu + htmlMetin);
+
+      try {
+        const blob = new Blob([tamHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const w = window.open(url, '_blank');
+        if (w) {
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch {} }, 60000);
+          return true;
+        }
+        URL.revokeObjectURL(url);
+      } catch {}
+      return false;
+    }
+
+    function paketPdfYazdir(htmlIcerik, baslik = '') {
+      if (_pdfBekleyenTimer) { clearTimeout(_pdfBekleyenTimer); _pdfBekleyenTimer = null; }
+      const kaynak = htmlIcerik || hamPakettenYazdirmaHtmlUret();
+      if (!kaynak) {
+        showToast('Yazdırılacak aktif bir föy veya soru paketi bulunamadı.', 'error');
+        return;
+      }
+
+      const hazirHtml = pdfBaslikEkle(kaynak, baslik);
+      _sonPdfHtml = hazirHtml;
+      _sonPdfBaslik = baslik || (APP.aktifKonu ? APP.aktifKonu.baslik : 'Çalışma Paketi');
+
+      const ua = navigator.userAgent || '';
+      const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      // iOS / iPadOS Safari iframe.contentWindow.print() yerine temiz A4 sekmesinde yazdırmayı tercih eder
+      if (isIos) {
+        if ($('pdf-ready-desc')) {
+          $('pdf-ready-desc').textContent = `"${_sonPdfBaslik}" temiz A4 PDF biçiminde hazırlandı. Aşağıdaki düğmeye dokunarak yazdırabilir veya "PDF olarak kaydet" seçebilirsiniz.`;
+        }
+        if ($('modal-pdf-ready')) $('modal-pdf-ready').classList.remove('hidden');
+        return;
+      }
+
+      // Masaüstü & Android (Chrome / Edge / Firefox / Samsung Tablet / PWA):
+      // Korumasız aynı-köken gizli yazdırma çerçevesi — popup engelleyiciye takılmaz!
+      try {
+        let frame = document.getElementById('portal-print-frame');
+        if (frame) frame.remove();
+        frame = document.createElement('iframe');
+        frame.id = 'portal-print-frame';
+        frame.setAttribute('aria-hidden', 'true');
+        frame.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:0.01;border:0;pointer-events:none;z-index:-1;';
+        document.body.appendChild(frame);
+
+        const fDoc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+        if (!fDoc) throw new Error('Yazdırma çerçevesi açılamadı');
+
+        fDoc.open();
+        fDoc.write(hazirHtml);
+        fDoc.close();
+
+        showToast('🖨️ Yazdırma penceresi açılıyor — hedef olarak "PDF olarak kaydet" seçebilirsiniz.');
+        setTimeout(() => {
+          try {
+            if (frame.contentWindow) {
+              frame.contentWindow.focus();
+              frame.contentWindow.print();
+            }
+          } catch {
+            if ($('modal-pdf-ready')) $('modal-pdf-ready').classList.remove('hidden');
+          }
+        }, 240);
+      } catch {
+        if ($('modal-pdf-ready')) $('modal-pdf-ready').classList.remove('hidden');
+      }
+    }
+
+    function aktifPaketiPdfYazdir() {
+      if (!APP.aktifPaket) {
+        showToast('Önce PDF olarak yazdırmak istediğiniz bir konu/test paketi açın.');
+        return;
+      }
+      const iframe = $('paket-iframe');
+      if (iframe && iframe.contentWindow) {
+        if (_pdfBekleyenTimer) clearTimeout(_pdfBekleyenTimer);
+        _pdfBekleyenTimer = setTimeout(() => {
+          _pdfBekleyenTimer = null;
+          paketPdfYazdir(hamPakettenYazdirmaHtmlUret(), APP.aktifKonu ? APP.aktifKonu.baslik : '');
+        }, 450);
+        try {
+          iframe.contentWindow.postMessage({ tip: 'PORTAL_PDF_ISTEK' }, '*');
+          return;
+        } catch {}
+      }
+      paketPdfYazdir(hamPakettenYazdirmaHtmlUret(), APP.aktifKonu ? APP.aktifKonu.baslik : '');
+    }
+
     // Iframe mesajları + v5.1 PORTAL_TARAMA_TOPLU_GONDER (Batch Sync + Jitter)
     window.addEventListener('message', (e) => {
       const d = e && e.data;
@@ -8912,6 +9134,12 @@
       } else if (d.tip === 'PORTAL_PAKET_SCROLL') {
         APP.paketIframeScrollY = Number(d.y) || 0;
         paketTahtayiCiz();
+      } else if (d.tip === 'PORTAL_PDF_YAZDIR') {
+        if (d.html) {
+          paketPdfYazdir(d.html, d.baslik || (APP.aktifKonu ? APP.aktifKonu.baslik : ''));
+        } else {
+          aktifPaketiPdfYazdir();
+        }
       } else if (d.tip === 'PORTAL_TARAMA_TOPLU_GONDER' || d.tip === 'PORTAL_TARAMA_YANIT') {
         if (!APP.user || !APP.aktifKonu) return;
         if (APP.user.rol === 'OGRETMEN') {
@@ -10712,6 +10940,28 @@
     if ($('btn-p-fit-screen')) {
       $('btn-p-fit-screen').addEventListener('click', () => {
         if (typeof ekranaSigdirToggle === 'function') ekranaSigdirToggle();
+      });
+    }
+
+    if ($('btn-p-pdf')) {
+      $('btn-p-pdf').addEventListener('click', () => {
+        if (typeof aktifPaketiPdfYazdir === 'function') aktifPaketiPdfYazdir();
+      });
+    }
+
+    if ($('btn-close-pdf-ready')) {
+      $('btn-close-pdf-ready').addEventListener('click', () => {
+        if ($('modal-pdf-ready')) $('modal-pdf-ready').classList.add('hidden');
+      });
+    }
+
+    if ($('btn-open-pdf-blob')) {
+      $('btn-open-pdf-blob').addEventListener('click', () => {
+        if ($('modal-pdf-ready')) $('modal-pdf-ready').classList.add('hidden');
+        const acildi = typeof pdfYeniSekmedeAc === 'function' ? pdfYeniSekmedeAc(_sonPdfHtml) : false;
+        if (!acildi) {
+          showToast('Tarayıcı yeni sekmeyi engelledi — lütfen açılır pencereye izin verip tekrar deneyin.', 'error');
+        }
       });
     }
 
