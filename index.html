@@ -2275,7 +2275,7 @@
 
       <div class="paket-stage" id="paket-stage">
         <div class="paket-virtual-wrap" id="paket-virtual-wrap">
-          <iframe id="paket-iframe" class="paket-iframe" sandbox="allow-scripts"></iframe>
+          <iframe id="paket-iframe" class="paket-iframe" sandbox="allow-scripts allow-downloads allow-modals"></iframe>
           <div id="paket-alt-yazim-alani" class="paket-alt-yazim-alani" aria-hidden="true">
             <span class="paket-alt-yazim-etiket">✎ Ek Çözüm Alanı</span>
           </div>
@@ -8353,8 +8353,13 @@
     min-height: 0 !important;
     touch-action: pan-y !important;
   }
-  [data-portal-kart] { display: none !important; }
-  [data-portal-kart].portal-aktif-kart { display: block !important; }
+  @media screen {
+    [data-portal-kart] { display: none !important; }
+    [data-portal-kart].portal-aktif-kart { display: block !important; }
+  }
+  @media print {
+    [data-portal-kart] { display: block !important; }
+  }
   /* v5.1 Goal-Free (Hedefi / Şıkları Gizle) */
   body.portal-goal-free .siklar,
   body.portal-goal-free .soru-siklar,
