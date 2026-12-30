@@ -1,13 +1,13 @@
 /* ============================================================================
- * Ökkeş Boyraz Portalı — v5.2.1 OFFLINE-FIRST + PDF BRIDGE PWA Service Worker
+ * Ökkeş Boyraz Portalı — v5.2 OFFLINE-FIRST PWA Service Worker (sw.js)
  * - GitHub Pages güncellemelerini anında yansıtır (Network-First).
  * - Google Apps Script API / POST isteklerine ASLA müdahale etmez.
  * - Kabuk dosyalarını ve çevrimdışı föy paketlerini sürümlü Cache Storage'da
  *   saklar; internet yokken URL hash/query olsa bile kabuk kesin açılır.
  * ============================================================================ */
 
-const SHELL_CACHE = 'okkes-portal-v521-shell';
-const PACK_CACHE = 'okkes-portal-v521-offline-packs';
+const SHELL_CACHE = 'okkes-portal-v52-shell';
+const PACK_CACHE = 'okkes-portal-v52-offline-packs';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
