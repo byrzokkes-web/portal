@@ -1907,6 +1907,54 @@
       .pw-strip-value { font-family: ui-monospace, Consolas, monospace; font-size: 10.5pt; font-weight: 800; color: #000000; }
       .pw-strip-note { font-size: 8pt; color: #334155; font-style: italic; }
     }
+
+    /* =========================================================================
+       v5.2 ÇEVRİMDIŞI ÖNCELİKLİ (OFFLINE-FIRST) & AKILLI EŞİTLEME STİLLERİ
+       ========================================================================= */
+    @keyframes syncSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-sync-busy #sync-btn-icon {
+      display: inline-block;
+      animation: syncSpin 1s linear infinite;
+    }
+
+    .btn-sync-offline {
+      background: var(--warning-soft) !important;
+      border-color: var(--warning) !important;
+      color: var(--warning) !important;
+    }
+
+    .btn-sync-ok {
+      background: var(--success-soft) !important;
+      border-color: var(--success) !important;
+      color: var(--success) !important;
+    }
+
+    .offline-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--warning-soft);
+      border: 1.5px solid var(--warning);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .badge-offline-ready {
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid rgba(4, 120, 87, 0.25);
+    }
+
 /* === PARCA:01 SON === */
   </style>
 </head>
@@ -1932,6 +1980,11 @@
         Öğretmen Paneli <span id="header-notif-badge" class="notif-pill hidden">0</span>
       </button>
 
+      <button type="button" id="btn-sync-now" class="btn btn-sm" title="Aktif dersi yedekle ve çevrimdışı için eşitle (Wi-Fi bağlanınca diğer dersler arka planda eşitlenir)">
+        <span id="sync-btn-icon">🔄</span>
+        <span id="sync-btn-label">Eşitle</span>
+        <span id="sync-pending-badge" class="notif-pill hidden">0</span>
+      </button>
       <button id="btn-pwa-install" class="btn btn-anim btn-sm hidden" title="Cihaza Uygulama Olarak Kur (Tam Ekran)">📲 Kur</button>
       <button id="btn-open-formulas" class="btn btn-sm" title="Geometri Formülleri Çekmecesini Aç">📐 Formüller</button>
       <button id="btn-cb-mode" class="btn btn-sm" title="Renk Körü Güvenli Palet (Mavi–Turuncu–Mor)">🎨</button>
@@ -2016,6 +2069,11 @@
     <div id="ios-home-tip" class="ios-tip-bar hidden">
       <span>💡 <strong>Uygulama İpucu:</strong> Tam ekran kullanmak ve yerel notların silinmemesi için tarayıcı menüsünden <strong>Ana Ekrana Ekle</strong> yapabilirsin.</span>
       <button type="button" id="btn-dismiss-ios-tip" class="btn btn-xs">Anladım</button>
+    </div>
+
+    <div id="offline-mode-banner" class="offline-banner hidden">
+      <span id="offline-banner-text">📴 <strong>Çevrimdışı Mod:</strong> Cihaza indirilmiş derslerinizle internet olmadan çalışabilirsiniz. Yaptığınız değişiklikler Wi-Fi/internet bağlanınca arka planda otomatik eşitlenir.</span>
+      <button type="button" id="btn-offline-retry" class="btn btn-xs">↻ Bağlantıyı Dene</button>
     </div>
 
     <div class="announcement-bar">
@@ -2200,7 +2258,7 @@
           <button type="button" class="btn btn-sm" id="btn-p-scratchpad" title="Kayar Boş İşlem Sayfası (Ctrl+V / Fotoğraf destekli)">📄 Boş Sayfa</button>
           <button type="button" class="btn btn-sm" id="btn-p-formulas" title="Bu Soru, Bu Föy, Önkoşullar & TYT-AYT Formülleri">📐 Formüller</button>
           <button type="button" class="btn btn-sm" id="btn-p-goal-free" title="Hedefi / Şıkları buzlu camla gizle (Goal-Free Geometri)">🙈 Hedefi Gizle</button>
-          <button type="button" class="btn btn-sm" id="btn-p-offline-pack" title="Bu konuyu çevrimdışı kullanım için cihaza indir">📥 Çevrimdışı</button>
+          <button type="button" class="btn btn-sm" id="btn-p-offline-pack" title="Bu dersi ve tüm sekmelerini yedekle / çevrimdışı kullanım için cihaza indir">📥 Dersi Eşitle</button>
           <button type="button" class="btn btn-anim btn-sm hidden" id="btn-p-gemini" title="Sadece Öğretmen: Soruyu Gemini ile çöz / farklı yol & fikir al (Sesli veya Yazılı)">✨ Gemini'ye Sor</button>
 
           <span id="paket-keep-badge" class="badge badge-warning hidden" title="Kart değiştirirken ekrandaki çizim korunur">📌 Çizimi Koru</span>
@@ -3208,7 +3266,10 @@
       BOARD_PREFS: 'okkes_portal_board_prefs',
       IOS_TIP_DISMISSED: 'okkes_portal_ios_tip_v1',
       A11Y_PREFS: 'okkes_portal_a11y_v51',
-      SESSION_STATE: 'okkes_portal_resume_state_v51'
+      SESSION_STATE: 'okkes_portal_resume_state_v51',
+      CACHED_USER: 'okkes_portal_cached_user_v52',
+      LAST_SYNC: 'okkes_portal_last_sync_v52',
+      RECENT_CLASSES: 'okkes_portal_recent_classes_v52'
     };
 
     const SafeStorage = (() => {
@@ -3361,7 +3422,14 @@
       geminiPendingImage: '',
       geminiPendingText: '',
       geminiBusy: false,
-      geminiListening: false
+      geminiListening: false,
+
+      // v5.2 Çevrimdışı Öncelikli (Offline-First) & Akıllı Eşitleme
+      offlineMode: false,
+      syncing: false,
+      bgSyncRunning: false,
+      offlineTopicsSet: new Set(),
+      lastSyncAt: Number(SafeStorage.get('okkes_portal_last_sync_v52') || 0)
     };
 
     const $ = (id) => document.getElementById(id);
@@ -3371,17 +3439,23 @@
        ========================================================================= */
     const LocalDB = (() => {
       let dbPromise = null;
-      const ramFallback = { images: {}, boards: {}, packages: {}, outbox: {}, karmaPool: {}, wrongBook: {} };
+      const ramFallback = {
+        images: {}, boards: {}, packages: {}, outbox: {}, karmaPool: {}, wrongBook: {},
+        cacheHome: {}, cacheTopics: {}, syncQueue: {}, boardsCache: {}
+      };
 
       function open() {
         if (dbPromise) return dbPromise;
         dbPromise = new Promise((resolve, reject) => {
           try {
             if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB yok'));
-            const req = indexedDB.open('OkkesPortalDB_v2', 4);
+            const req = indexedDB.open('OkkesPortalDB_v2', 5);
             req.onupgradeneeded = (e) => {
               const db = e.target.result;
-              ['images', 'boards', 'packages', 'outbox', 'karmaPool', 'wrongBook'].forEach((st) => {
+              [
+                'images', 'boards', 'packages', 'outbox', 'karmaPool', 'wrongBook',
+                'cacheHome', 'cacheTopics', 'syncQueue', 'boardsCache'
+              ].forEach((st) => {
                 if (!db.objectStoreNames.contains(st)) db.createObjectStore(st);
               });
             };
@@ -3558,9 +3632,23 @@
       el.classList.remove('hidden');
     }
 
+    function agHatasiMi(err) {
+      if (!err) return false;
+      if (err.isNetworkError) return true;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+      const msg = String(err.message || err || '').toLowerCase();
+      return err.name === 'AbortError' || msg.includes('failed to fetch') || msg.includes('network') || msg.includes('load failed') || msg.includes('timeout');
+    }
+
     async function apiCagir(islem, ekVeri = {}, ozelUrl = null, ekSecenekler = {}) {
       const hedefUrl = ozelUrl || APP.apiUrl;
       if (!hedefUrl) throw new Error('Google API adresi henüz tanımlanmadı.');
+
+      if (typeof navigator !== 'undefined' && navigator.onLine === false && !(ekSecenekler && ekSecenekler.keepalive)) {
+        const offErr = new Error('İnternet bağlantısı yok (Çevrimdışı Mod).');
+        offErr.isNetworkError = true;
+        throw offErr;
+      }
 
       const payload = Object.assign({ islem, token: APP.token }, ekVeri);
       const fetchOpts = {
@@ -3571,13 +3659,40 @@
       };
       if (ekSecenekler && ekSecenekler.keepalive) fetchOpts.keepalive = true;
 
-      const yanit = await fetch(hedefUrl, fetchOpts);
+      const uzunIslem = ['ogretmenHtmlPaketKaydet', 'ogretmenGeminiSor', 'ogretmenYedekAl', 'htmlPaketGetir', 'ogretmenSoruKaydet'].includes(islem);
+      const varsayilanTimeout = islem === 'oturumKontrol' ? 5500 : (uzunIslem ? 45000 : 15000);
+      const timeoutMs = (ekSecenekler && ekSecenekler.timeoutMs) ? ekSecenekler.timeoutMs : varsayilanTimeout;
+
+      let ctrl = null;
+      let timer = null;
+      if (typeof AbortController !== 'undefined' && !(ekSecenekler && ekSecenekler.keepalive)) {
+        ctrl = new AbortController();
+        fetchOpts.signal = ctrl.signal;
+        timer = setTimeout(() => { try { ctrl.abort(); } catch {} }, timeoutMs);
+      }
+
+      let yanit;
+      try {
+        yanit = await fetch(hedefUrl, fetchOpts);
+      } catch (fetchErr) {
+        const netErr = new Error(fetchErr && fetchErr.name === 'AbortError' ? 'Bağlantı zaman aşımına uğradı.' : 'Sunucuya ulaşılamadı.');
+        netErr.isNetworkError = true;
+        throw netErr;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+
       const metin = await yanit.text();
       let veri;
       try {
         veri = JSON.parse(metin);
       } catch {
         throw new Error('API beklenen JSON yanıtını döndürmedi. Web Uygulaması adresini kontrol edin.');
+      }
+
+      if (APP.offlineMode) {
+        APP.offlineMode = false;
+        if (typeof esitlemeArayuzunuGuncelle === 'function') esitlemeArayuzunuGuncelle();
       }
 
       if (!veri.ok && veri.kod === 'OTURUM_GECERSIZ' && islem !== 'giris' && islem !== 'ping') {
@@ -3591,7 +3706,501 @@
     function oturumuTemizle() {
       APP.token = '';
       APP.user = null;
+      APP.offlineMode = false;
       SafeStorage.remove(STORAGE_KEYS.TOKEN);
+      SafeStorage.remove(STORAGE_KEYS.CACHED_USER);
+    }
+
+    /* =========================================================================
+       MODÜL 3C: v5.2 ÇEVRİMDIŞI ÖNCELİKLİ (OFFLINE-FIRST) & AKILLI EŞİTLEME
+       ========================================================================= */
+    function cevrimdisiKullaniciKaydet(kullanici, aktifSinif = '') {
+      if (!kullanici || !kullanici.kullaniciAdi) return;
+      SafeStorage.set(STORAGE_KEYS.CACHED_USER, JSON.stringify({
+        kullanici,
+        aktifSinif: aktifSinif || APP.aktifSinif || kullanici.sinif || '',
+        savedAt: Date.now()
+      }));
+    }
+
+    function cevrimdisiKullaniciOku() {
+      const raw = SafeStorage.get(STORAGE_KEYS.CACHED_USER);
+      if (!raw) return null;
+      try {
+        const obj = JSON.parse(raw);
+        return obj && obj.kullanici && obj.kullanici.kullaniciAdi ? obj : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function sonSinifKaydet(sinifKodu) {
+      const kod = String(sinifKodu || '').trim();
+      if (!kod) return;
+      let liste = sonSiniflariGetir().filter((x) => x !== kod);
+      liste.unshift(kod);
+      if (liste.length > 5) liste = liste.slice(0, 5);
+      SafeStorage.set(STORAGE_KEYS.RECENT_CLASSES, JSON.stringify(liste));
+    }
+
+    function sonSiniflariGetir() {
+      try {
+        const arr = JSON.parse(SafeStorage.get(STORAGE_KEYS.RECENT_CLASSES) || '[]');
+        return Array.isArray(arr) ? arr.filter(Boolean) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function homeCacheAnahtari(kullaniciAdi, sinifKodu) {
+      return `home__${String(kullaniciAdi || 'anon').toLowerCase()}__${String(sinifKodu || 'DEFAULT')}`;
+    }
+
+    function topicCacheAnahtari(kullaniciAdi, sinifKodu, konuKodu, sekme) {
+      return `topic__${String(kullaniciAdi || 'anon').toLowerCase()}__${String(sinifKodu || '')}__${String(konuKodu || '')}__${sekmeKoduCoz(sekme || 'Ders')}`;
+    }
+
+    async function senkronKuyrugaEkle(anahtar, islem, veri, aciklama = '') {
+      await LocalDB.set('syncQueue', anahtar, {
+        islem,
+        veri,
+        aciklama,
+        user: APP.user ? APP.user.kullaniciAdi : '',
+        createdAt: Date.now()
+      });
+      await esitlemeArayuzunuGuncelle();
+    }
+
+    async function bekleyenDegisiklikSayisiniGetir() {
+      try {
+        const [outboxList, queueList] = await Promise.all([
+          LocalDB.getAllEntries('outbox'),
+          LocalDB.getAllEntries('syncQueue')
+        ]);
+        const userK = APP.user ? APP.user.kullaniciAdi : '';
+        const qFiltered = (queueList || []).filter((e) => !e.value || !e.value.user || !userK || e.value.user === userK);
+        const oCount = (APP.user && APP.user.rol === 'OGRETMEN') ? (outboxList || []).length : 0;
+        return oCount + qFiltered.length;
+      } catch {
+        return 0;
+      }
+    }
+
+    async function cevrimdisiKonuHaritasiniGuncelle() {
+      try {
+        const entries = await LocalDB.getAllEntries('packages');
+        const yeniSet = new Set();
+        (entries || []).forEach((e) => {
+          const k = String(e.key || '');
+          if (k.startsWith('LATEST__')) {
+            const p = k.split('__');
+            if (p[1]) yeniSet.add(p[1]);
+          } else if (k.includes('__')) {
+            const p = k.split('__');
+            if (p[0]) yeniSet.add(p[0]);
+          }
+        });
+        APP.offlineTopicsSet = yeniSet;
+      } catch {}
+    }
+
+    async function esitlemeArayuzunuGuncelle() {
+      const btn = $('btn-sync-now');
+      const icon = $('sync-btn-icon');
+      const label = $('sync-btn-label');
+      const badge = $('sync-pending-badge');
+      const banner = $('offline-mode-banner');
+      const packBtn = $('btn-p-offline-pack');
+
+      const cevrimdisi = APP.offlineMode || (typeof navigator !== 'undefined' && navigator.onLine === false);
+      const bekleyen = await bekleyenDegisiklikSayisiniGetir();
+
+      if (btn) {
+        btn.classList.toggle('btn-sync-busy', Boolean(APP.syncing));
+        btn.classList.toggle('btn-sync-offline', Boolean(cevrimdisi && !APP.syncing));
+        btn.classList.toggle('btn-sync-ok', Boolean(!cevrimdisi && !APP.syncing && bekleyen === 0 && APP.lastSyncAt > 0));
+        if (icon) icon.textContent = APP.syncing ? '🔄' : (cevrimdisi ? '📴' : '🔄');
+        if (label) {
+          if (APP.syncing) label.textContent = 'Eşitleniyor...';
+          else if (cevrimdisi) label.textContent = 'Çevrimdışı';
+          else label.textContent = 'Eşitle';
+        }
+        const sonZaman = APP.lastSyncAt ? new Date(APP.lastSyncAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : 'Henüz yok';
+        btn.title = cevrimdisi
+          ? `Çevrimdışı Mod — ${bekleyen} değişiklik Wi-Fi/internet gelince otomatik eşitlenecek`
+          : `Aktif dersi yedekle & eşitle (Son eşitleme: ${sonZaman}${bekleyen > 0 ? ', ' + bekleyen + ' bekliyor' : ''})`;
+      }
+
+      if (badge) {
+        badge.textContent = bekleyen > 99 ? '99+' : String(bekleyen);
+        badge.classList.toggle('hidden', bekleyen <= 0);
+      }
+
+      if (banner) {
+        banner.classList.toggle('hidden', !cevrimdisi);
+        const txt = $('offline-banner-text');
+        if (txt && cevrimdisi) {
+          txt.innerHTML = bekleyen > 0
+            ? `📴 <strong>Çevrimdışı Mod:</strong> Cihazdaki indirilmiş derslerle çalışabilirsiniz. <strong>${bekleyen} değişiklik</strong> Wi-Fi/internet bağlanınca arka planda otomatik yedeklenecek.`
+            : '📴 <strong>Çevrimdışı Mod:</strong> Cihaza indirilmiş derslerinizle internet olmadan çalışabilirsiniz. Yaptığınız değişiklikler Wi-Fi/internet bağlanınca arka planda otomatik eşitlenir.';
+        }
+      }
+
+      if (packBtn && APP.aktifKonu) {
+        const hazirMi = APP.offlineTopicsSet && APP.offlineTopicsSet.has(APP.aktifKonu.konuKodu);
+        packBtn.classList.toggle('btn-active-toggle', Boolean(hazirMi));
+        packBtn.textContent = hazirMi ? '✓ Çevrimdışı Hazır' : '📥 Dersi Eşitle';
+      }
+    }
+
+    async function syncQueueKuyrugunuIsle(bildirMi = false) {
+      if (!APP.token || !APP.apiUrl || !APP.user) return { gonderilen: 0, kalan: 0 };
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        const kalan = (await LocalDB.getAllEntries('syncQueue')).length;
+        return { gonderilen: 0, kalan };
+      }
+
+      const kayitlar = await LocalDB.getAllEntries('syncQueue');
+      if (!kayitlar || kayitlar.length === 0) return { gonderilen: 0, kalan: 0 };
+
+      let gonderilen = 0;
+      let kalan = 0;
+      for (const item of kayitlar) {
+        const val = item.value;
+        if (!val || !val.islem) {
+          await LocalDB.delete('syncQueue', item.key);
+          continue;
+        }
+        if (val.user && APP.user && val.user !== APP.user.kullaniciAdi) continue;
+        try {
+          const res = await apiCagir(val.islem, val.veri || {});
+          if (res && res.ok) {
+            await LocalDB.delete('syncQueue', item.key);
+            gonderilen++;
+          } else if (res && res.kod === 'OTURUM_GECERSIZ') {
+            return { gonderilen, kalan: kayitlar.length - gonderilen };
+          } else {
+            kalan++;
+          }
+        } catch (err) {
+          kalan++;
+          if (agHatasiMi(err)) break;
+        }
+      }
+
+      await esitlemeArayuzunuGuncelle();
+      if (bildirMi && gonderilen > 0) {
+        showToast(`☁️ ${gonderilen} çevrimdışı değişiklik sunucuya yedeklendi.`, 'success');
+      }
+      return { gonderilen, kalan };
+    }
+
+    async function tumBekleyenleriYedekle(bildirMi = false) {
+      let tahtaOnce = 0;
+      try {
+        if (APP.user && APP.user.rol === 'OGRETMEN') {
+          tahtaOnce = (await LocalDB.getAllEntries('outbox')).length;
+          if (typeof outboxKuyrugunuIsle === 'function') await outboxKuyrugunuIsle(false);
+        }
+      } catch {}
+      const tahtaSonra = (APP.user && APP.user.rol === 'OGRETMEN') ? (await LocalDB.getAllEntries('outbox')).length : 0;
+      const tahtaGonderilen = Math.max(0, tahtaOnce - tahtaSonra);
+      const qSonuc = await syncQueueKuyrugunuIsle(false);
+      const toplamGonderilen = tahtaGonderilen + qSonuc.gonderilen;
+      const toplamKalan = tahtaSonra + qSonuc.kalan;
+      if (bildirMi && toplamGonderilen > 0) {
+        showToast(`☁️ ${toplamGonderilen} bekleyen değişiklik yedeklendi.`, 'success');
+      }
+      await esitlemeArayuzunuGuncelle();
+      return { gonderilen: toplamGonderilen, kalan: toplamKalan };
+    }
+
+    async function kisaBekle(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    /**
+     * Bir konunun (dersin) açık/dolu tüm sekmelerini, HTML paketlerini, Drive'a taşmış
+     * büyük tahta çizimlerini ve soru görsellerini cihaza indirip IndexedDB + SW'ye kaydeder.
+     */
+    async function tekDersiCevrimdisiIndir(konuObjVeyaKod, sinifKodu = '', secenekler = {}) {
+      if (!APP.user || !APP.token) return { ok: false, inenPaket: 0, inenTahta: 0 };
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, inenPaket: 0, inenTahta: 0 };
+
+      const hedefSinif = sinifKodu || APP.aktifSinif || (APP.user.rol === 'OGRENCI' ? APP.user.sinif : '');
+      const konuKodu = typeof konuObjVeyaKod === 'string' ? konuObjVeyaKod : (konuObjVeyaKod && konuObjVeyaKod.konuKodu);
+      if (!konuKodu || !hedefSinif) return { ok: false, inenPaket: 0, inenTahta: 0 };
+
+      const konuObj = typeof konuObjVeyaKod === 'object' && konuObjVeyaKod
+        ? konuObjVeyaKod
+        : APP.konular.find((k) => k.konuKodu === konuKodu);
+
+      let sekmeler = [];
+      if (secenekler.sadeceSekme) {
+        sekmeler = [sekmeKoduCoz(secenekler.sadeceSekme)];
+      } else if (konuObj) {
+        const aday = new Set(Array.isArray(konuObj.doluSekmeler) ? konuObj.doluSekmeler.map(sekmeKoduCoz) : []);
+        if (konuObj.dersAcik) aday.add('Ders');
+        if (konuObj.osymAcik) aday.add('Osym');
+        if (konuObj.odevAcik) aday.add('Odev');
+        if (konuObj.tekrarAcik) aday.add('Tekrar');
+        if (konuObj.taramaAcik) aday.add('Tarama');
+        if (konuObj.ekAcik) aday.add('Ek');
+        sekmeler = Array.from(aday);
+      }
+      if (sekmeler.length === 0) sekmeler = ['Ders'];
+
+      let inenPaket = 0;
+      let inenTahta = 0;
+      let guncelSekme = 0;
+
+      for (const sekme of sekmeler) {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) break;
+        try {
+          const res = await apiCagir('konuSorulariGetir', { konuKodu, sekme, sinifKodu: hedefSinif });
+          if (!res || !res.ok) continue;
+
+          await LocalDB.set('cacheTopics', topicCacheAnahtari(APP.user.kullaniciAdi, hedefSinif, konuKodu, sekme), {
+            res,
+            cachedAt: Date.now()
+          });
+          guncelSekme++;
+
+          // HTML paketi varsa ve cihazda güncel sürümü yoksa indir
+          if (res.htmlPaket && res.htmlPaket.varMi) {
+            const driveId = res.htmlPaket.driveId || res.htmlPaket.dosyaId || '';
+            const cacheKey = `${konuKodu}__${sekme}__${driveId || res.htmlPaket.guncelleme || 'v1'}`;
+            const latestKey = `LATEST__${konuKodu}__${sekme}`;
+            let html = secenekler.zorla ? null : (await LocalDB.get('packages', cacheKey));
+
+            if (!html) {
+              const pRes = await apiCagir('htmlPaketGetir', { konuKodu, sekme, sinifKodu: hedefSinif, driveId });
+              if (pRes && pRes.ok && (pRes.htmlIcerik || pRes.html)) {
+                html = pRes.htmlIcerik || pRes.html;
+                await LocalDB.set('packages', cacheKey, html);
+                await LocalDB.set('packages', latestKey, html);
+                if (typeof karmaHavuzuIndeksle === 'function') karmaHavuzuIndeksle(konuKodu, sekme, html);
+                if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                  navigator.serviceWorker.controller.postMessage({ tip: 'OFFLINE_PACK_SAVE', key: cacheKey, html });
+                }
+                inenPaket++;
+              }
+            } else {
+              // LATEST anahtarının da bu sürümle güncel olduğundan emin ol
+              await LocalDB.set('packages', latestKey, html);
+            }
+
+            // Drive'a taşmış (45 KB üstü) büyük tahta çizimleri varsa onları da yerel boardsCache'e çek
+            const tahtalar = res.htmlPaket.tahtalar || {};
+            for (const sid of Object.keys(tahtalar)) {
+              const tVal = tahtalar[sid];
+              if (tVal && typeof tVal === 'object' && tVal.cizimVar && tVal.driveId) {
+                const bKey = `${hedefSinif}__${sid}`;
+                const bCache = await LocalDB.get('boardsCache', bKey);
+                if (secenekler.zorla || !bCache || bCache.driveId !== tVal.driveId) {
+                  try {
+                    const tRes = await apiCagir('tahtaGetir', { sinifKodu: hedefSinif, soruId: sid });
+                    if (tRes && tRes.ok && tRes.cizimVar && tRes.cizimJson) {
+                      const jsonStr = typeof tRes.cizimJson === 'string' ? tRes.cizimJson : JSON.stringify(tRes.cizimJson);
+                      await LocalDB.set('boardsCache', bKey, { cizimJson: jsonStr, driveId: tVal.driveId, updatedAt: Date.now() });
+                      inenTahta++;
+                    }
+                  } catch {}
+                }
+              }
+            }
+          }
+
+          // Klasik tekli sorular varsa görselleri önbellekle
+          if (Array.isArray(res.sorular)) {
+            for (const s of res.sorular) {
+              if (s && s.gorselDriveId) {
+                const mevcutImg = await LocalDB.get('images', s.gorselDriveId);
+                if (!mevcutImg) {
+                  try {
+                    const gRes = await apiCagir('gorselGetir', { driveId: s.gorselDriveId });
+                    if (gRes && gRes.ok && gRes.dataUrl) await LocalDB.set('images', s.gorselDriveId, gRes.dataUrl);
+                  } catch {}
+                }
+              }
+            }
+          }
+        } catch (err) {
+          if (agHatasiMi(err)) break;
+        }
+        if (secenekler.sessiz) await kisaBekle(260);
+      }
+
+      await cevrimdisiKonuHaritasiniGuncelle();
+      return { ok: guncelSekme > 0, inenPaket, inenTahta, guncelSekme };
+    }
+
+    /**
+     * Kullanıcı "🔄 Eşitle" veya "📥 Dersi Eşitle" tuşuna bastığında:
+     * 1) Öncelikle o dersteki (aktif konudaki) çizimleri/değişiklikleri yedekler ve o dersi cihaza tam indirir.
+     * 2) Ardından arka planda sessizce diğer dersleri de kontrol edip eşitler.
+     */
+    async function aktifDersiEsitle(bildirMi = true) {
+      if (!APP.user || !APP.token) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        APP.offlineMode = true;
+        const bekleyen = await bekleyenDegisiklikSayisiniGetir();
+        await esitlemeArayuzunuGuncelle();
+        if (bildirMi) {
+          showToast(bekleyen > 0
+            ? `📴 Şu an çevrimdışısınız. ${bekleyen} değişiklik güvende; Wi-Fi bağlanınca otomatik eşitlenecek.`
+            : '📴 Şu an çevrimdışısınız. İnternet bağlanınca otomatik eşitleme başlayacak.');
+        }
+        return;
+      }
+
+      if (APP.syncing) return;
+      APP.syncing = true;
+      await esitlemeArayuzunuGuncelle();
+
+      try {
+        // Aktif derste kaydedilmemiş kalem çizimi varsa önce kuyruğa al
+        if (typeof aktifPaketDegisikliginiKuyrugaAl === 'function') {
+          await aktifPaketDegisikliginiKuyrugaAl();
+        }
+        // 1) Önce bekleyen tüm yerel değişiklikleri buluta yedekle
+        const yedekSonuc = await tumBekleyenleriYedekle(false);
+
+        const konuEkraninda = $('view-topic') && !$('view-topic').classList.contains('hidden') && APP.aktifKonu;
+        let dersSonuc = { ok: false, inenPaket: 0, inenTahta: 0, guncelSekme: 0 };
+
+        if (konuEkraninda) {
+          // Öncelik: Açık olan bu dersin tüm sekmeleri ve tahtaları
+          dersSonuc = await tekDersiCevrimdisiIndir(APP.aktifKonu, APP.aktifSinif, { sessiz: false });
+          if (bildirMi) {
+            const parcalar = [];
+            if (yedekSonuc.gonderilen > 0) parcalar.push(`${yedekSonuc.gonderilen} değişiklik yedeklendi`);
+            if (dersSonuc.guncelSekme > 0) parcalar.push(`${dersSonuc.guncelSekme} sekme çevrimdışı hazır`);
+            showToast(`✅ "${APP.aktifKonu.baslik}" eşitlendi${parcalar.length ? ' (' + parcalar.join(', ') + ')' : ''}!`, 'success');
+          }
+        } else {
+          // Ana sayfadaysa: Ana sayfa listesini tazele + son kalınan/ilk aktif dersi öncelikle eşitle
+          await anasayfayiYukle(APP.aktifSinif);
+          const aktifler = APP.user.rol === 'OGRETMEN'
+            ? APP.konular.filter((k) => Boolean(k.buSiniftaAktif))
+            : APP.konular.slice();
+          const skKod = APP.aktifGrupNesnesi && APP.aktifGrupNesnesi.sonKalinan && APP.aktifGrupNesnesi.sonKalinan.konuKodu;
+          const oncelikli = (skKod && aktifler.find((k) => k.konuKodu === skKod)) || aktifler[0] || null;
+          if (oncelikli) {
+            dersSonuc = await tekDersiCevrimdisiIndir(oncelikli, APP.aktifSinif, { sessiz: false });
+          }
+          if (bildirMi) {
+            const parcalar = [];
+            if (yedekSonuc.gonderilen > 0) parcalar.push(`${yedekSonuc.gonderilen} değişiklik yedeklendi`);
+            if (oncelikli) parcalar.push(`"${oncelikli.baslik}" öncelikli indirildi`);
+            showToast(`✅ Eşitleme tamamlandı${parcalar.length ? ' — ' + parcalar.join(', ') : ''}. Diğer dersler arka planda eşitleniyor...`, 'success');
+          }
+        }
+
+        APP.lastSyncAt = Date.now();
+        SafeStorage.set(STORAGE_KEYS.LAST_SYNC, String(APP.lastSyncAt));
+        if (!$('view-home').classList.contains('hidden')) anasayfaKonulariniCiz();
+      } catch (err) {
+        if (agHatasiMi(err)) {
+          APP.offlineMode = true;
+          if (bildirMi) showToast('Bağlantı kurulamadı; çevrimdışı modda çalışmaya devam edebilirsiniz.');
+        } else if (bildirMi) {
+          showToast(err.message || 'Eşitleme sırasında hata oluştu.', 'error');
+        }
+      } finally {
+        APP.syncing = false;
+        await esitlemeArayuzunuGuncelle();
+        // Aktif ders bittikten sonra diğer dersleri de sessizce arka planda eşitle
+        setTimeout(() => arkaPlanEsitlemeBaslat({ sessiz: true, sebep: 'sonrasi' }), 1500);
+      }
+    }
+
+    /**
+     * Cihaz Wi-Fi / internete bağlandığında veya uygulama açıkken arka planda sessizce:
+     * 1) Diğer derslerde çevrimdışı yapılmış tüm bekleyen değişiklikleri yedekler,
+     * 2) Aktif gruptaki (ve öğretmense son gezdiği diğer gruplardaki) diğer derslerin
+     *    güncel föylerini ve tahta çizimlerini kotayı yormadan (450 ms aralıklı) cihaza eşitler.
+     */
+    async function arkaPlanEsitlemeBaslat(secenekler = {}) {
+      if (!APP.user || !APP.token || APP.bgSyncRunning) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      // Aktif çizim yapılırken veya manuel eşitleme sürerken araya girme
+      if (APP.syncing || (typeof pCiziliyor !== 'undefined' && pCiziliyor)) return;
+
+      APP.bgSyncRunning = true;
+      let toplamGonderilen = 0;
+      let toplamInenPaket = 0;
+      let toplamInenTahta = 0;
+
+      try {
+        // 1) Tüm bekleyen değişiklikleri (tüm sınıflar + öğrenci kayıtları) buluta yedekle
+        const yRes = await tumBekleyenleriYedekle(false);
+        toplamGonderilen = yRes.gonderilen || 0;
+
+        // Veri tasarrufu açıksa veya çok yavaş (2G) bağlantıdaysa toplu arka plan indirme yapma
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const kisitliAg = Boolean(conn && (conn.saveData || conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g'));
+        if (kisitliAg) return;
+
+        // 2) Önce aktif sınıfın, ardından (öğretmense) son gezilen diğer sınıfların listesini tazele
+        const hedefSiniflar = [];
+        if (APP.aktifSinif) hedefSiniflar.push(APP.aktifSinif);
+        if (APP.user.rol === 'OGRETMEN') {
+          sonSiniflariGetir().forEach((sk) => {
+            if (hedefSiniflar.indexOf(sk) === -1 && hedefSiniflar.length < 4) hedefSiniflar.push(sk);
+          });
+        }
+
+        for (const sinifKodu of hedefSiniflar) {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) break;
+          let homeRes = null;
+          try {
+            homeRes = await apiCagir('anasayfaVerisi', { sinifKodu });
+          } catch (e) {
+            if (agHatasiMi(e)) break;
+            continue;
+          }
+          if (!homeRes || !homeRes.ok || !homeRes.sinif) continue;
+
+          await LocalDB.set('cacheHome', homeCacheAnahtari(APP.user.kullaniciAdi, homeRes.sinif.kod), {
+            res: homeRes,
+            cachedAt: Date.now()
+          });
+
+          const aktifKonular = APP.user.rol === 'OGRETMEN'
+            ? (homeRes.konular || []).filter((k) => Boolean(k.buSiniftaAktif))
+            : (homeRes.konular || []);
+
+          // Aktif dersten başlayıp diğer dersleri de sırayla (en fazla 14 konu/döngü) arka planda eşitle
+          const siraliKonular = aktifKonular.slice(0, 14);
+          for (const k of siraliKonular) {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) break;
+            if (APP.syncing) break;
+            const dRes = await tekDersiCevrimdisiIndir(k, homeRes.sinif.kod, { sessiz: true });
+            toplamInenPaket += dRes.inenPaket || 0;
+            toplamInenTahta += dRes.inenTahta || 0;
+            await kisaBekle(450);
+          }
+        }
+
+        APP.lastSyncAt = Date.now();
+        SafeStorage.set(STORAGE_KEYS.LAST_SYNC, String(APP.lastSyncAt));
+        if ($('view-home') && !$('view-home').classList.contains('hidden')) {
+          anasayfaKonulariniCiz();
+        }
+
+        const degisiklikVar = toplamGonderilen > 0 || toplamInenPaket > 0 || toplamInenTahta > 0;
+        if (degisiklikVar && (!secenekler.sessiz || secenekler.sebep === 'wifi')) {
+          const bilgi = [];
+          if (toplamGonderilen > 0) bilgi.push(`${toplamGonderilen} değişiklik yedeklendi`);
+          if (toplamInenPaket > 0) bilgi.push(`${toplamInenPaket} yeni ders indirildi`);
+          if (toplamInenTahta > 0) bilgi.push(`${toplamInenTahta} tahta güncellendi`);
+          showToast(`☁️ Arka plan eşitleme tamamlandı: ${bilgi.join(', ')}.`, 'success');
+        }
+      } finally {
+        APP.bgSyncRunning = false;
+        await esitlemeArayuzunuGuncelle();
+      }
     }
 
     /* =========================================================================
@@ -3848,14 +4457,51 @@
         if (!APP.apiUrl) { ekraniGoster('view-setup'); return; }
         if (!APP.token) { ekraniGoster('view-login'); return; }
 
-        const res = await apiCagir('oturumKontrol');
-        if (res.ok && res.kullanici) {
-          APP.user = res.kullanici;
-          if (APP.user.ilkGiris) {
+        await cevrimdisiKonuHaritasiniGuncelle();
+
+        let kullaniciVerisi = null;
+        let cevrimdisiAcilis = false;
+        const onbellekProfil = cevrimdisiKullaniciOku();
+
+        if (typeof navigator !== 'undefined' && navigator.onLine === false && onbellekProfil) {
+          kullaniciVerisi = onbellekProfil.kullanici;
+          cevrimdisiAcilis = true;
+          APP.offlineMode = true;
+        } else {
+          try {
+            const res = await apiCagir('oturumKontrol', {}, null, { timeoutMs: 5500 });
+            if (res.ok && res.kullanici) {
+              kullaniciVerisi = res.kullanici;
+              APP.offlineMode = false;
+              cevrimdisiKullaniciKaydet(res.kullanici, onbellekProfil ? onbellekProfil.aktifSinif : '');
+            } else {
+              oturumuTemizle();
+              ekraniGoster('view-login');
+              return;
+            }
+          } catch (netErr) {
+            if (agHatasiMi(netErr) && onbellekProfil) {
+              kullaniciVerisi = onbellekProfil.kullanici;
+              cevrimdisiAcilis = true;
+              APP.offlineMode = true;
+            } else {
+              ekraniGoster('view-login');
+              return;
+            }
+          }
+        }
+
+        if (kullaniciVerisi) {
+          APP.user = kullaniciVerisi;
+          if (APP.user.ilkGiris && !cevrimdisiAcilis) {
             ekraniGoster('view-force-pw');
           } else {
             const kurtar = konumDurumunuOku();
-            await anasayfayiYukle(kurtar && kurtar.grup ? kurtar.grup : '');
+            const baslangicGrup = (kurtar && kurtar.grup) || (onbellekProfil && onbellekProfil.aktifSinif) || '';
+            await anasayfayiYukle(baslangicGrup);
+            if (cevrimdisiAcilis) {
+              showToast('📴 Çevrimdışı açıldı — İndirilmiş derslerinizle çalışabilirsiniz.');
+            }
             // 2. Katman Konum Kurtarma: Sayfa yenilendiyse veya QR ile gelindiyse doğrudan kaldığı karta aç!
             if (kurtar && kurtar.konu) {
               const konuVar = APP.konular.some((k) => k.konuKodu === kurtar.konu);
@@ -3973,6 +4619,9 @@
           if (k.yayinDurumu === 'DERS') rozetler.push('<span class="badge badge-warning">🔒 Sadece Derste</span>');
           if (k.yayinDurumu === 'GIZLI') rozetler.push('<span class="badge badge-muted">👁 Gizli</span>');
           if (!k.buSiniftaAktif) rozetler.push('<span class="badge badge-muted">Bu Grupta Kapalı</span>');
+        }
+        if (APP.offlineTopicsSet && APP.offlineTopicsSet.has(k.konuKodu)) {
+          rozetler.push('<span class="badge badge-offline-ready" title="İnternet olmadan açılabilir">✓ Çevrimdışı</span>');
         }
 
         const kapaliMi = ogretmenMi && !k.buSiniftaAktif;
@@ -4132,39 +4781,71 @@
       ekraniGoster('view-home');
       APP.kapaliKonulariGoster = false;
       APP.sadeceEksikleriGoster = false;
+      await cevrimdisiKonuHaritasiniGuncelle();
+
+      const kAdi = APP.user ? APP.user.kullaniciAdi : '';
+      const hedefSinif = sinifKodu || APP.aktifSinif || (APP.user.rol === 'OGRENCI' ? APP.user.sinif : '');
+      let res = null;
+      let onbellekten = false;
+
       try {
-        const hedefSinif = sinifKodu || APP.aktifSinif || (APP.user.rol === 'OGRENCI' ? APP.user.sinif : '');
-        const res = await apiCagir('anasayfaVerisi', { sinifKodu: hedefSinif });
-        if (!res.ok) {
-          showToast(res.hata || 'Ana sayfa verisi alınamadı.', 'error');
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          throw Object.assign(new Error('Çevrimdışı'), { isNetworkError: true });
+        }
+        const canli = await apiCagir('anasayfaVerisi', { sinifKodu: hedefSinif });
+        if (!canli.ok) {
+          showToast(canli.hata || 'Ana sayfa verisi alınamadı.', 'error');
           return;
         }
-
-        APP.aktifSinif = res.sinif.kod;
-        APP.aktifGrupNesnesi = res.sinif;
-        APP.konular = res.konular || [];
-        APP.eksikOzeti = res.eksikOzeti || null;
-        APP.yanlisDefteri = res.yanlisDefteri || [];
-        APP.hataRadari = res.hataRadari || [];
-        if (typeof res.geminiAnahtarVar === 'boolean') APP.geminiAnahtarVar = res.geminiAnahtarVar;
-        if (res.tumSiniflar) APP.tumSiniflar = res.tumSiniflar;
-
-        ustCubuguGuncelle();
-        iosIpucunuKontrolEt();
-
-        if (APP.user.rol === 'OGRETMEN' && typeof bildirimRozetiniGuncelle === 'function') {
-          bildirimRozetiniGuncelle();
-        }
-
-        $('home-class-title').textContent = res.sinif.gorunenAd;
-        $('home-class-code').textContent = res.sinif.kod;
-        $('home-announcement').textContent = res.sinif.duyuru || 'Hoş geldiniz.';
-
-        await ucModluAnasayfaPanelleriniCiz(res);
-        anasayfaKonulariniCiz();
+        res = canli;
+        APP.offlineMode = false;
+        const gercekSinif = res.sinif.kod;
+        await LocalDB.set('cacheHome', homeCacheAnahtari(kAdi, gercekSinif), { res, cachedAt: Date.now() });
+        await LocalDB.set('cacheHome', homeCacheAnahtari(kAdi, 'LAST'), { res, cachedAt: Date.now() });
       } catch (err) {
-        showToast(err.message || 'Bağlantı hatası.', 'error');
+        if (agHatasiMi(err)) {
+          APP.offlineMode = true;
+          const yerel = (hedefSinif ? await LocalDB.get('cacheHome', homeCacheAnahtari(kAdi, hedefSinif)) : null)
+            || (await LocalDB.get('cacheHome', homeCacheAnahtari(kAdi, 'LAST')));
+          if (yerel && yerel.res && yerel.res.sinif) {
+            res = yerel.res;
+            onbellekten = true;
+          } else {
+            await esitlemeArayuzunuGuncelle();
+            showToast('Bu sınıf/hesap henüz cihaza eşitlenmedi. İnternet varken bir kez açmanız yeterli.', 'error');
+            return;
+          }
+        } else {
+          showToast(err.message || 'Bağlantı hatası.', 'error');
+          return;
+        }
       }
+
+      APP.aktifSinif = res.sinif.kod;
+      APP.aktifGrupNesnesi = res.sinif;
+      APP.konular = res.konular || [];
+      APP.eksikOzeti = res.eksikOzeti || null;
+      APP.yanlisDefteri = res.yanlisDefteri || [];
+      APP.hataRadari = res.hataRadari || [];
+      if (typeof res.geminiAnahtarVar === 'boolean') APP.geminiAnahtarVar = res.geminiAnahtarVar;
+      if (res.tumSiniflar) APP.tumSiniflar = res.tumSiniflar;
+
+      sonSinifKaydet(APP.aktifSinif);
+      cevrimdisiKullaniciKaydet(APP.user, APP.aktifSinif);
+      ustCubuguGuncelle();
+      iosIpucunuKontrolEt();
+      await esitlemeArayuzunuGuncelle();
+
+      if (!onbellekten && APP.user.rol === 'OGRETMEN' && typeof bildirimRozetiniGuncelle === 'function') {
+        bildirimRozetiniGuncelle();
+      }
+
+      $('home-class-title').textContent = res.sinif.gorunenAd;
+      $('home-class-code').textContent = res.sinif.kod;
+      $('home-announcement').textContent = res.sinif.duyuru || 'Hoş geldiniz.';
+
+      await ucModluAnasayfaPanelleriniCiz(res);
+      anasayfaKonulariniCiz();
     }
 
     /* =========================================================================
@@ -4207,18 +4888,43 @@
       listEl.querySelectorAll('[data-wb-step]').forEach((b) => {
         b.addEventListener('click', async () => {
           const [id, gun] = b.getAttribute('data-wb-step').split('|');
-          const r = await apiCagir('ogrenciYanlisDefteriGuncelle', { kayitId: id, ekGun: Number(gun) || 3 });
-          if (r.ok) { showToast('Bir sonraki tekrar 3 gün sonraya planlandı.', 'success'); anasayfayiYukle(); $('modal-wrong-book').classList.add('hidden'); }
+          const ekGun = Number(gun) || 3;
+          try {
+            const r = await apiCagir('ogrenciYanlisDefteriGuncelle', { kayitId: id, ekGun });
+            if (r.ok) { showToast('Bir sonraki tekrar 3 gün sonraya planlandı.', 'success'); anasayfayiYukle(); $('modal-wrong-book').classList.add('hidden'); }
+          } catch (err) {
+            if (agHatasiMi(err)) {
+              await senkronKuyrugaEkle(`wb__${APP.user.kullaniciAdi}__${id}`, 'ogrenciYanlisDefteriGuncelle', { kayitId: id, ekGun }, 'Yanlış defteri erteleme');
+              const yeniTarih = new Date(Date.now() + ekGun * 86400000).toISOString().slice(0, 10);
+              const hedef = APP.yanlisDefteri.find((x) => x.kayitId === id);
+              if (hedef) hedef.sonrakiTekrarTarihi = yeniTarih;
+              showToast('⏳ Çevrimdışı kaydedildi (+3 gün); internet bağlanınca eşitlenecek.');
+              $('modal-wrong-book').classList.add('hidden');
+            } else {
+              showToast(err.message || 'Güncellenemedi.', 'error');
+            }
+          }
         });
       });
       listEl.querySelectorAll('[data-wb-done]').forEach((b) => {
         b.addEventListener('click', async () => {
           const id = b.getAttribute('data-wb-done');
-          const r = await apiCagir('ogrenciYanlisDefteriGuncelle', { kayitId: id, tekrarDurumu: 'OTURDU' });
-          if (r.ok) {
-            APP.yanlisDefteri = APP.yanlisDefteri.filter((x) => x.kayitId !== id);
-            showToast('Harika! Soru Oturdu arşivine kaldırıldı.', 'success');
-            yanlisDefteriModalAc();
+          try {
+            const r = await apiCagir('ogrenciYanlisDefteriGuncelle', { kayitId: id, tekrarDurumu: 'OTURDU' });
+            if (r.ok) {
+              APP.yanlisDefteri = APP.yanlisDefteri.filter((x) => x.kayitId !== id);
+              showToast('Harika! Soru Oturdu arşivine kaldırıldı.', 'success');
+              yanlisDefteriModalAc();
+            }
+          } catch (err) {
+            if (agHatasiMi(err)) {
+              await senkronKuyrugaEkle(`wb__${APP.user.kullaniciAdi}__${id}`, 'ogrenciYanlisDefteriGuncelle', { kayitId: id, tekrarDurumu: 'OTURDU' }, 'Yanlış defteri arşivi');
+              APP.yanlisDefteri = APP.yanlisDefteri.filter((x) => x.kayitId !== id);
+              showToast('⏳ Çevrimdışı Oturdu olarak işaretlendi; internet bağlanınca eşitlenecek.');
+              yanlisDefteriModalAc();
+            } else {
+              showToast(err.message || 'Güncellenemedi.', 'error');
+            }
           }
         });
       });
@@ -4919,13 +5625,52 @@
       kayitDurumunuGoster('idle');
 
       try {
-        const res = await apiCagir('konuSorulariGetir', {
-          konuKodu,
-          sekme: normSekme,
-          sinifKodu: APP.aktifSinif
-        });
-        if (!res.ok) {
-          showToast(res.hata || 'Konu açılamadı.', 'error');
+        const tCacheKey = topicCacheAnahtari(APP.user ? APP.user.kullaniciAdi : '', APP.aktifSinif, konuKodu, normSekme);
+        let res = null;
+        try {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            throw Object.assign(new Error('Çevrimdışı'), { isNetworkError: true });
+          }
+          res = await apiCagir('konuSorulariGetir', {
+            konuKodu,
+            sekme: normSekme,
+            sinifKodu: APP.aktifSinif
+          });
+          if (res && res.ok) {
+            await LocalDB.set('cacheTopics', tCacheKey, { res, cachedAt: Date.now() });
+          }
+        } catch (netErr) {
+          if (agHatasiMi(netErr)) {
+            APP.offlineMode = true;
+            await esitlemeArayuzunuGuncelle();
+            const yerel = await LocalDB.get('cacheTopics', tCacheKey);
+            if (yerel && yerel.res && yerel.res.ok) {
+              res = yerel.res;
+            } else {
+              // Konunun önbellekte HTML paketi varsa hafif sentetik metadata ile yine de aç!
+              const yedekHtml = await LocalDB.get('packages', `LATEST__${konuKodu}__${normSekme}`);
+              const konuBilgi = APP.konular.find((k) => k.konuKodu === konuKodu);
+              if (yedekHtml && konuBilgi) {
+                res = {
+                  ok: true,
+                  sinifKodu: APP.aktifSinif,
+                  konu: konuBilgi,
+                  htmlPaket: { varMi: true, dosyaAdi: `${konuKodu}_${normSekme}.html`, htmlIcerik: yedekHtml, kartlar: [], tahtalar: {}, takipler: {} },
+                  sorular: []
+                };
+              } else {
+                showToast('Bu ders/sekme henüz cihaza indirilmedi. Wi-Fi bağlanınca otomatik indirilecek.', 'error');
+                ekraniGoster('view-home');
+                return;
+              }
+            }
+          } else {
+            throw netErr;
+          }
+        }
+
+        if (!res || !res.ok) {
+          showToast((res && res.hata) || 'Konu açılamadı.', 'error');
           ekraniGoster('view-home');
           return;
         }
@@ -6140,7 +6885,21 @@
       kayitDurumunuGoster('saving');
 
       await LocalDB.set('outbox', anahtar, { sinifKodu, soruId, cizimJson, updatedAt: Date.now() });
+      await LocalDB.set('boardsCache', anahtar, { cizimJson, updatedAt: Date.now() });
+      // Yerel konu önbelleğindeki tahta haritasını da tazele (internetsiz yeniden açılışta kaybolmasın)
+      try {
+        if (APP.aktifKonu && APP.user && typeof topicCacheAnahtari === 'function') {
+          const tKey = topicCacheAnahtari(APP.user.kullaniciAdi, sinifKodu, APP.aktifKonu.konuKodu, APP.aktifSekme);
+          const yerel = await LocalDB.get('cacheTopics', tKey);
+          if (yerel && yerel.res && yerel.res.htmlPaket) {
+            yerel.res.htmlPaket.tahtalar = yerel.res.htmlPaket.tahtalar || {};
+            yerel.res.htmlPaket.tahtalar[soruId] = cizimJson;
+            await LocalDB.set('cacheTopics', tKey, yerel);
+          }
+        }
+      } catch {}
       paketNumaraCubuguCiz();
+      if (typeof esitlemeArayuzunuGuncelle === 'function') esitlemeArayuzunuGuncelle();
       await outboxKuyrugunuIsle(bildirMi);
     }
 
@@ -6192,6 +6951,7 @@
         }
       } finally {
         APP.outboxFlushing = false;
+        if (typeof esitlemeArayuzunuGuncelle === 'function') esitlemeArayuzunuGuncelle();
         if (APP._outboxTekrar) { APP._outboxTekrar = false; setTimeout(() => outboxKuyrugunuIsle(false), 300); }
       }
     }
@@ -7873,7 +8633,10 @@
       try {
         const paketDriveId = htmlPaket.driveId || htmlPaket.dosyaId || htmlPaket.fileId || '';
         const cacheKey = `${APP.aktifKonu.konuKodu}__${APP.aktifSekme}__${paketDriveId || htmlPaket.guncelleme || 'v1'}`;
-        let htmlIcerik = htmlPaket.htmlIcerik || htmlPaket.html || (await LocalDB.get('packages', cacheKey));
+        const latestKey = `LATEST__${APP.aktifKonu.konuKodu}__${APP.aktifSekme}`;
+        let htmlIcerik = htmlPaket.htmlIcerik || htmlPaket.html
+          || (await LocalDB.get('packages', cacheKey))
+          || (await LocalDB.get('packages', latestKey));
         let icerikRes = null;
 
         if (!htmlIcerik) {
@@ -7883,10 +8646,18 @@
             icerikRes = yanit;
             htmlIcerik = yanit.htmlIcerik || yanit.html;
             await LocalDB.set('packages', cacheKey, htmlIcerik);
+            await LocalDB.set('packages', latestKey, htmlIcerik);
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+              navigator.serviceWorker.controller.postMessage({ tip: 'OFFLINE_PACK_SAVE', key: cacheKey, html: htmlIcerik });
+            }
           } else {
             throw new Error((yanit && yanit.hata) || 'HTML paket içeriği alınamadı.');
           }
+        } else {
+          await LocalDB.set('packages', latestKey, htmlIcerik);
         }
+        if (typeof cevrimdisiKonuHaritasiniGuncelle === 'function') await cevrimdisiKonuHaritasiniGuncelle();
+        if (typeof esitlemeArayuzunuGuncelle === 'function') esitlemeArayuzunuGuncelle();
 
         APP.aktifPaketHtml = htmlIcerik;
         htmlPaketBaglaminiCoz(htmlIcerik);
@@ -7964,15 +8735,20 @@
       // Öğretmen için grubun Son_Kalinan_JSON kaydını sessizce güncelle (Mod 1 & Mod 2 "Geçen Ders")
       if (APP.user && APP.user.rol === 'OGRETMEN') {
         if (sonKalinanTimer) clearTimeout(sonKalinanTimer);
+        const kalinanVeri = {
+          grupKodu: APP.aktifSinif,
+          konuKodu: APP.aktifKonu.konuKodu,
+          konuBaslik: APP.aktifKonu.baslik,
+          sekme: APP.aktifSekme,
+          kartId: kart.id,
+          kartIndex: index
+        };
         sonKalinanTimer = setTimeout(() => {
-          apiCagir('ogretmenSonKalinanKaydet', {
-            grupKodu: APP.aktifSinif,
-            konuKodu: APP.aktifKonu.konuKodu,
-            konuBaslik: APP.aktifKonu.baslik,
-            sekme: APP.aktifSekme,
-            kartId: kart.id,
-            kartIndex: index
-          }).catch(() => {});
+          apiCagir('ogretmenSonKalinanKaydet', kalinanVeri).catch((err) => {
+            if (typeof agHatasiMi === 'function' && agHatasiMi(err) && typeof senkronKuyrugaEkle === 'function') {
+              senkronKuyrugaEkle(`kalinan__${kalinanVeri.grupKodu}`, 'ogretmenSonKalinanKaydet', kalinanVeri, 'Son kalınan kart');
+            }
+          });
         }, 2500);
       }
 
@@ -7996,18 +8772,31 @@
       }
 
       if (!APP.cizimiKoru) {
-        const outboxKayit = await LocalDB.get('outbox', `${APP.aktifSinif}__${fullId}`);
+        const bAnahtar = `${APP.aktifSinif}__${fullId}`;
+        const outboxKayit = await LocalDB.get('outbox', bAnahtar);
         let tahtaGirdisi = (outboxKayit && outboxKayit.cizimJson) || (APP.aktifPaket.tahtalar && APP.aktifPaket.tahtalar[fullId]) || '';
 
         if (!outboxKayit && tahtaGirdisi && typeof tahtaGirdisi === 'object' && tahtaGirdisi.cizimVar && !tahtaGirdisi.s && !tahtaGirdisi.strokes) {
-          APP.ogretmenStrokes = []; paketTahtayiCiz();
-          try {
-            const tRes = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: fullId });
-            if (tRes && tRes.ok && tRes.cizimVar && tRes.cizimJson) {
-              tahtaGirdisi = tRes.cizimJson;
-              APP.aktifPaket.tahtalar[fullId] = typeof tRes.cizimJson === 'string' ? tRes.cizimJson : JSON.stringify(tRes.cizimJson);
-            } else tahtaGirdisi = '';
-          } catch { tahtaGirdisi = ''; }
+          const cachedBoard = await LocalDB.get('boardsCache', bAnahtar);
+          if (cachedBoard && cachedBoard.cizimJson && (!tahtaGirdisi.driveId || cachedBoard.driveId === tahtaGirdisi.driveId || navigator.onLine === false)) {
+            tahtaGirdisi = cachedBoard.cizimJson;
+          } else {
+            APP.ogretmenStrokes = []; paketTahtayiCiz();
+            try {
+              const tRes = await apiCagir('tahtaGetir', { sinifKodu: APP.aktifSinif, soruId: fullId });
+              if (tRes && tRes.ok && tRes.cizimVar && tRes.cizimJson) {
+                const jsonStr = typeof tRes.cizimJson === 'string' ? tRes.cizimJson : JSON.stringify(tRes.cizimJson);
+                tahtaGirdisi = jsonStr;
+                APP.aktifPaket.tahtalar[fullId] = jsonStr;
+                await LocalDB.set('boardsCache', bAnahtar, { cizimJson: jsonStr, driveId: tahtaGirdisi.driveId || '', updatedAt: Date.now() });
+              } else tahtaGirdisi = '';
+            } catch {
+              tahtaGirdisi = (cachedBoard && cachedBoard.cizimJson) || '';
+            }
+          }
+        } else if (!outboxKayit && !tahtaGirdisi) {
+          const cachedBoard = await LocalDB.get('boardsCache', bAnahtar);
+          if (cachedBoard && cachedBoard.cizimJson) tahtaGirdisi = cachedBoard.cizimJson;
         }
 
         if (paketAktifSoruId() === fullId) {
@@ -8135,20 +8924,32 @@
           sekmeKodu: y.sekmeKodu || d.sekmeKodu || APP.aktifSekme,
           cizimJson: y.cizimVar && APP.temizStrokes.length > 0 ? strokelariPaketleV2(APP.temizStrokes) : (y.cizimJson || '')
         }));
+        const taramaPayload = {
+          konuKodu: APP.aktifKonu.konuKodu,
+          sekmeKodu: d.sekmeKodu || APP.aktifSekme,
+          yanitlar: temizListe
+        };
+        const kuyrugaKoy = async () => {
+          if (typeof senkronKuyrugaEkle === 'function') {
+            await senkronKuyrugaEkle(`tarama__${APP.user.kullaniciAdi}__${taramaPayload.konuKodu}__${taramaPayload.sekmeKodu}__${Date.now()}`, 'ogrenciTaramaTopluKaydet', taramaPayload, 'Tarama yanıtları');
+          }
+          showToast('⏳ Yanıtlarınız cihaza kaydedildi; internet bağlanınca otomatik eşitlenecek.');
+        };
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          kuyrugaKoy();
+          return;
+        }
         // Google Apps Script 30 eşzamanlı istek tavanına karşı 0–3000 ms rastgele jitter
         const jitter = Math.floor(Math.random() * 2800);
         showToast('Yanıtlarınız kaydediliyor...');
         setTimeout(async () => {
           try {
-            const res = await apiCagir('ogrenciTaramaTopluKaydet', {
-              konuKodu: APP.aktifKonu.konuKodu,
-              sekmeKodu: d.sekmeKodu || APP.aktifSekme,
-              yanitlar: temizListe
-            });
+            const res = await apiCagir('ogrenciTaramaTopluKaydet', taramaPayload);
             if (res.ok) showToast(res.mesaj || 'Yanıtlarınız kaydedildi ve yanlış defteriniz güncellendi.', 'success');
             else showToast(res.hata || 'Yanıtlar kaydedilemedi.', 'error');
-          } catch {
-            showToast('Bağlantı hatası — lütfen birazdan tekrar gönderin.', 'error');
+          } catch (err) {
+            if (typeof agHatasiMi === 'function' && agHatasiMi(err)) await kuyrugaKoy();
+            else showToast('Yanıtlar gönderilemedi — lütfen tekrar deneyin.', 'error');
           }
         }, jitter);
       } else if (d.tip === 'PORTAL_IFRAME_PINCH') {
@@ -9750,8 +10551,16 @@
         const res = await apiCagir('giris', { kullaniciAdi: $('login-username').value.trim(), sifre: $('login-password').value });
         if (!res.ok) { alertBox.textContent = res.hata || 'Giriş başarısız.'; alertBox.classList.remove('hidden'); return; }
         APP.token = res.token; APP.user = res.kullanici;
-        SafeStorage.set(STORAGE_KEYS.TOKEN, res.token); $('login-password').value = '';
-        if (APP.user.ilkGiris) ekraniGoster('view-force-pw'); else await anasayfayiYukle();
+        APP.offlineMode = false;
+        SafeStorage.set(STORAGE_KEYS.TOKEN, res.token);
+        if (typeof cevrimdisiKullaniciKaydet === 'function') cevrimdisiKullaniciKaydet(APP.user, APP.user.sinif || '');
+        $('login-password').value = '';
+        if (APP.user.ilkGiris) {
+          ekraniGoster('view-force-pw');
+        } else {
+          await anasayfayiYukle();
+          setTimeout(() => { if (typeof arkaPlanEsitlemeBaslat === 'function') arkaPlanEsitlemeBaslat({ sessiz: true, sebep: 'giris' }); }, 2500);
+        }
       } catch (err) { alertBox.textContent = err.message || 'Bağlantı hatası.'; alertBox.classList.remove('hidden'); }
       finally { btn.disabled = false; btn.textContent = 'Giriş Yap'; }
     });
@@ -9788,9 +10597,22 @@
     if ($('btn-save-secret-note')) {
       $('btn-save-secret-note').addEventListener('click', async () => {
         const not = ($('private-secret-note').value || '').trim();
-        const res = await apiCagir('ogretmenGizliNotKaydet', { grupKodu: APP.aktifSinif, not });
-        if (res.ok) showToast('Gizli öğretmen notu kaydedildi.', 'success');
-        else showToast(res.hata || 'Kaydedilemedi.', 'error');
+        const veri = { grupKodu: APP.aktifSinif, not };
+        try {
+          const res = await apiCagir('ogretmenGizliNotKaydet', veri);
+          if (res.ok) {
+            if (APP.aktifGrupNesnesi) APP.aktifGrupNesnesi.ogretmenGizliNotu = not;
+            showToast('Gizli öğretmen notu kaydedildi.', 'success');
+          } else showToast(res.hata || 'Kaydedilemedi.', 'error');
+        } catch (err) {
+          if (typeof agHatasiMi === 'function' && agHatasiMi(err)) {
+            if (APP.aktifGrupNesnesi) APP.aktifGrupNesnesi.ogretmenGizliNotu = not;
+            await senkronKuyrugaEkle(`gizli__${APP.aktifSinif}`, 'ogretmenGizliNotKaydet', veri, 'Gizli özel ders notu');
+            showToast('⏳ Gizli not cihaza kaydedildi; internet bağlanınca eşitlenecek.');
+          } else {
+            showToast(err.message || 'Kaydedilemedi.', 'error');
+          }
+        }
       });
     }
     if ($('btn-copy-daily-summary')) $('btn-copy-daily-summary').addEventListener('click', gunlukOzelDersOzetiKopyala);
@@ -9903,17 +10725,37 @@
       });
     }
 
+    if ($('btn-sync-now')) {
+      $('btn-sync-now').addEventListener('click', () => {
+        if (typeof aktifDersiEsitle === 'function') aktifDersiEsitle(true);
+      });
+    }
+    if ($('btn-offline-retry')) {
+      $('btn-offline-retry').addEventListener('click', () => {
+        if (typeof aktifDersiEsitle === 'function') aktifDersiEsitle(true);
+      });
+    }
+
     if ($('btn-p-offline-pack')) {
       $('btn-p-offline-pack').addEventListener('click', async () => {
-        if (!APP.aktifKonu || !APP.aktifPaket || !APP.aktifPaketHtml) {
-          showToast('Önce çevrimdışına alınacak bir konu paketi açın.'); return;
+        if (!APP.aktifKonu) {
+          showToast('Önce çevrimdışına alınacak bir konu açın.'); return;
         }
-        const key = `${APP.aktifKonu.konuKodu}__${APP.aktifSekme}__${APP.aktifPaket.dosyaId || 'v1'}`;
-        await LocalDB.set('packages', key, APP.aktifPaketHtml);
-        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.controller.postMessage({ tip: 'OFFLINE_PACK_SAVE', key, html: APP.aktifPaketHtml });
+        // Çevrimdışıysa en azından açık olan paketi garantiye al
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          if (APP.aktifPaket && APP.aktifPaketHtml) {
+            const key = `${APP.aktifKonu.konuKodu}__${APP.aktifSekme}__${APP.aktifPaket.dosyaId || 'v1'}`;
+            await LocalDB.set('packages', key, APP.aktifPaketHtml);
+            await LocalDB.set('packages', `LATEST__${APP.aktifKonu.konuKodu}__${APP.aktifSekme}`, APP.aktifPaketHtml);
+            await cevrimdisiKonuHaritasiniGuncelle();
+            await esitlemeArayuzunuGuncelle();
+            showToast(`📥 "${APP.aktifKonu.baslik}" cihazda hazır! İnternet bağlanınca tüm sekmeler otomatik eşitlenir.`, 'success');
+          } else {
+            showToast('Çevrimdışısınız — internet bağlanınca bu ders otomatik eşitlenecektir.');
+          }
+          return;
         }
-        showToast(`📥 "${APP.aktifKonu.baslik}" çevrimdışı kullanım için cihaza kaydedildi!`, 'success');
+        if (typeof aktifDersiEsitle === 'function') await aktifDersiEsitle(true);
       });
     }
 
@@ -9942,18 +10784,39 @@
         const fullId = paketAktifSoruId();
         if (!fullId || !APP.aktifKonu) return;
         const durum = btn.getAttribute('data-pstatus');
+        const payload = { konuKodu: APP.aktifKonu.konuKodu, soruId: fullId, durum };
+        const arayuzuGuncelle = async () => {
+          APP.aktifPaket.takipler = APP.aktifPaket.takipler || {};
+          APP.aktifPaket.takipler[fullId] = { durum };
+          document.querySelectorAll('.p-track-btn').forEach((b) => {
+            b.className = 'track-btn p-track-btn' + (b.getAttribute('data-pstatus') === durum ? ' selected-' + durum : '');
+          });
+          paketNumaraCubuguCiz();
+          try {
+            const tKey = topicCacheAnahtari(APP.user.kullaniciAdi, APP.aktifSinif, APP.aktifKonu.konuKodu, APP.aktifSekme);
+            const yerel = await LocalDB.get('cacheTopics', tKey);
+            if (yerel && yerel.res && yerel.res.htmlPaket) {
+              yerel.res.htmlPaket.takipler = yerel.res.htmlPaket.takipler || {};
+              yerel.res.htmlPaket.takipler[fullId] = { durum };
+              await LocalDB.set('cacheTopics', tKey, yerel);
+            }
+          } catch {}
+        };
         try {
-          const res = await apiCagir('eksikDurumKaydet', { konuKodu: APP.aktifKonu.konuKodu, soruId: fullId, durum });
+          const res = await apiCagir('eksikDurumKaydet', payload);
           if (res.ok) {
-            APP.aktifPaket.takipler = APP.aktifPaket.takipler || {};
-            APP.aktifPaket.takipler[fullId] = { durum };
-            document.querySelectorAll('.p-track-btn').forEach((b) => {
-              b.className = 'track-btn p-track-btn' + (b.getAttribute('data-pstatus') === durum ? ' selected-' + durum : '');
-            });
-            paketNumaraCubuguCiz();
+            await arayuzuGuncelle();
             showToast('Durumun kaydedildi.', 'success');
           }
-        } catch { showToast('Kaydedilemedi.', 'error'); }
+        } catch (err) {
+          if (typeof agHatasiMi === 'function' && agHatasiMi(err)) {
+            await arayuzuGuncelle();
+            await senkronKuyrugaEkle(`eksik__${APP.user.kullaniciAdi}__${fullId}`, 'eksikDurumKaydet', payload, 'Öz-değerlendirme');
+            showToast('⏳ Durumun cihaza kaydedildi; internet bağlanınca eşitlenecek.');
+          } else {
+            showToast('Kaydedilemedi.', 'error');
+          }
+        }
       });
     });
 
@@ -10013,11 +10876,20 @@
       btn.addEventListener('click', async () => {
         const soru = APP.sorular[APP.aktifSoruIndex]; if (!soru || !APP.aktifKonu) return;
         const durum = btn.getAttribute('data-status');
-        const res = await apiCagir('eksikDurumKaydet', { konuKodu: APP.aktifKonu.konuKodu, soruId: soru.soruId, durum });
-        if (res.ok) {
+        const payload = { konuKodu: APP.aktifKonu.konuKodu, soruId: soru.soruId, durum };
+        const uygula = () => {
           soru.takip = { durum };
           document.querySelectorAll('.track-btn:not(.p-track-btn)').forEach((b) => { b.className = 'track-btn' + (b.getAttribute('data-status') === durum ? ' selected-' + durum : ''); });
-          showToast('Durumun kaydedildi.', 'success');
+        };
+        try {
+          const res = await apiCagir('eksikDurumKaydet', payload);
+          if (res.ok) { uygula(); showToast('Durumun kaydedildi.', 'success'); }
+        } catch (err) {
+          if (typeof agHatasiMi === 'function' && agHatasiMi(err)) {
+            uygula();
+            await senkronKuyrugaEkle(`eksik__${APP.user.kullaniciAdi}__${soru.soruId}`, 'eksikDurumKaydet', payload, 'Öz-değerlendirme');
+            showToast('⏳ Durumun cihaza kaydedildi; internet bağlanınca eşitlenecek.');
+          } else showToast('Kaydedilemedi.', 'error');
         }
       });
     });
@@ -10040,8 +10912,18 @@
       e.preventDefault();
       const paketAktif = !$('paket-workspace').classList.contains('hidden') && APP.aktifPaket;
       const soru = APP.sorular[APP.aktifSoruIndex];
-      const res = await apiCagir('bildirimGonder', { tip: 'Hata', soruId: paketAktif ? paketAktifSoruId() : (soru ? soru.soruId : ''), not: $('report-note').value.trim() });
-      if (res.ok) { $('modal-report').classList.add('hidden'); showToast('Bildiriminiz öğretmene iletildi.', 'success'); }
+      const payload = { tip: 'Hata', soruId: paketAktif ? paketAktifSoruId() : (soru ? soru.soruId : ''), not: $('report-note').value.trim() };
+      try {
+        const res = await apiCagir('bildirimGonder', payload);
+        if (res.ok) { $('modal-report').classList.add('hidden'); showToast('Bildiriminiz öğretmene iletildi.', 'success'); }
+        else showToast(res.hata || 'Gönderilemedi.', 'error');
+      } catch (err) {
+        if (typeof agHatasiMi === 'function' && agHatasiMi(err)) {
+          await senkronKuyrugaEkle(`bld__${APP.user.kullaniciAdi}__${Date.now()}`, 'bildirimGonder', payload, 'Hata/Eksik bildirimi');
+          $('modal-report').classList.add('hidden');
+          showToast('⏳ Bildiriminiz kaydedildi; internet bağlanınca öğretmene otomatik iletilecek.');
+        } else showToast(err.message || 'Gönderilemedi.', 'error');
+      }
     });
 
     // Öğretmen Paneli 7 sekme geçişleri
@@ -10400,13 +11282,58 @@
       new ResizeObserver(() => { sahneDonusumunuUygula(); paketCanvasBoyutlandir(); }).observe($('paket-stage'));
     }
 
-    window.addEventListener('online', () => outboxKuyrugunuIsle(true));
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') outboxKeepaliveGonder(); });
+    window.addEventListener('offline', () => {
+      APP.offlineMode = true;
+      if (typeof esitlemeArayuzunuGuncelle === 'function') esitlemeArayuzunuGuncelle();
+      showToast('📴 Bağlantı kesildi — Çevrimdışı modda çalışmaya devam edebilirsiniz.');
+    });
+
+    window.addEventListener('online', () => {
+      APP.offlineMode = false;
+      if (typeof esitlemeArayuzunuGuncelle === 'function') esitlemeArayuzunuGuncelle();
+      // Wi-Fi / internet bağlandığında önce bekleyenleri yedekle, sonra diğer dersleri de arka planda eşitle
+      setTimeout(() => {
+        if (typeof arkaPlanEsitlemeBaslat === 'function') {
+          arkaPlanEsitlemeBaslat({ sessiz: false, sebep: 'wifi' });
+        } else {
+          outboxKuyrugunuIsle(true);
+        }
+      }, 1500);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        outboxKeepaliveGonder();
+      } else if (document.visibilityState === 'visible' && APP.user && navigator.onLine !== false) {
+        if (typeof tumBekleyenleriYedekle === 'function') tumBekleyenleriYedekle(false);
+      }
+    });
+
     window.addEventListener('pagehide', () => outboxKeepaliveGonder());
-    setInterval(() => { if (APP.user && APP.user.rol === 'OGRETMEN') outboxKuyrugunuIsle(false); }, 20000);
+
+    // Her 30 saniyede bekleyen yerel değişiklik varsa sessizce buluta yedekle
+    setInterval(() => {
+      if (!APP.user || navigator.onLine === false) return;
+      if (typeof tumBekleyenleriYedekle === 'function') tumBekleyenleriYedekle(false);
+    }, 30000);
+
+    // Her 6 dakikada bir internet açıkken diğer dersleri arka planda tazele
+    setInterval(() => {
+      if (!APP.user || navigator.onLine === false) return;
+      if (typeof arkaPlanEsitlemeBaslat === 'function') arkaPlanEsitlemeBaslat({ sessiz: true, sebep: 'periyodik' });
+    }, 360000);
 
     baslat().then(() => {
-      if (APP.user && APP.user.rol === 'OGRETMEN') outboxKuyrugunuIsle(false);
+      if (typeof esitlemeArayuzunuGuncelle === 'function') esitlemeArayuzunuGuncelle();
+      if (APP.user && navigator.onLine !== false) {
+        setTimeout(() => {
+          if (typeof arkaPlanEsitlemeBaslat === 'function') {
+            arkaPlanEsitlemeBaslat({ sessiz: true, sebep: 'acilis' });
+          } else if (APP.user && APP.user.rol === 'OGRETMEN') {
+            outboxKuyrugunuIsle(false);
+          }
+        }, 3500);
+      }
     });
 /* === PARCA:05 SON === */
   </script>
