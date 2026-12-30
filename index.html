@@ -8480,11 +8480,11 @@
         '.soru-sol { width: 100% !important; max-width: 100% !important; border-right: none !important; padding-right: 0 !important; }',
         '.hedef-kapsayici { filter: none !important; opacity: 1 !important; pointer-events: auto !important; }',
         '.k-katman { display: block !important; opacity: 1 !important; }'
-      ].join('\n');
+      ].join('\\n');
       var head = klon.querySelector('head');
       if (head) head.appendChild(st);
       else if (b) b.insertBefore(st, b.firstChild);
-      return '<!DOCTYPE html>\n' + klon.outerHTML;
+      return '<!DOCTYPE html>\\n' + klon.outerHTML;
     } catch (e) {
       return '';
     }
@@ -8983,8 +8983,7 @@
       const tarih = new Date().toLocaleDateString('tr-TR');
       if (!/print-only-baslik/i.test(html) && /<body[^>]*>/i.test(html)) {
         const ustBant = `<div class="print-only-baslik" style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e293b;padding-bottom:6px;margin-bottom:14px;font-family:Segoe UI,Arial,sans-serif;font-size:12px;color:#1e293b;"><strong>Ökkeş Boyraz • ${guvenliBaslik}</strong><span>${ogrenciEtiket ? ogrenciEtiket + ' · ' : ''}${tarih}</span></div>`;
-        html = html.replace(/<body([^>]*)>/i, '<body$1>
-' + ustBant);
+        html = html.replace(/<body([^>]*)>/i, '<body$1>\n' + ustBant);
       }
       return html;
     }
@@ -9024,8 +9023,7 @@
 </div>
 <script>window.addEventListener('load', function(){ setTimeout(function(){ try { window.print(); } catch(e){} }, 260); });<\/script>`;
       const tamHtml = /<body[^>]*>/i.test(htmlMetin)
-        ? htmlMetin.replace(/<body([^>]*)>/i, '<body$1>
-' + eylemCubugu)
+        ? htmlMetin.replace(/<body([^>]*)>/i, '<body$1>\n' + eylemCubugu)
         : (eylemCubugu + htmlMetin);
 
       try {
