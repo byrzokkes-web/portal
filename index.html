@@ -2,16 +2,15 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Ökkeş Boyraz — Matematik &amp; Geometri Çalışma Alanı (v5.1)</title>
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ökkeş Boyraz — Matematik & Geometri Çalışma Portalı</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='32' y='43' font-family='Segoe UI,Arial,sans-serif' font-size='28' font-weight='900' fill='%23ffffff' text-anchor='middle'%3E%C3%96B%3C/text%3E%3C/svg%3E" />
   <meta name="theme-color" content="#1d4ed8" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ÖB Portal" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231d4ed8'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23ffffff' stroke-opacity='0.22' stroke-width='12'/%3E%3Ctext x='256' y='322' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='900' font-size='220' fill='%23ffffff'%3E%C3%96B%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231d4ed8'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23ffffff' stroke-opacity='0.22' stroke-width='12'/%3E%3Ctext x='256' y='322' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-weight='900' font-size='220' fill='%23ffffff'%3E%C3%96B%3C/text%3E%3C/svg%3E" />
   <style>
 /* === PARCA:01 BASLANGIC === */
     /* =========================================================================
@@ -83,10 +82,10 @@
       padding: 0;
     }
 
-    /* v5.1 Pull-to-Refresh 1. Katman Kilidi */
+    /* v5.1.2 Pull-to-Refresh 1. Katman Kilidi (overflow-x: clip ile kesintisiz mobil/tablet kaydırma) */
     html, body {
       max-width: 100vw;
-      overflow-x: hidden;
+      overflow-x: clip;
       overscroll-behavior: none;
       overscroll-behavior-y: none;
       background: var(--bg-page);
@@ -1075,6 +1074,15 @@
 
     .paket-stage.pinching, .paket-stage.user-zoomed { touch-action: none; }
 
+    .paket-stage.fit-screen-mode {
+      background: var(--bg-subtle);
+    }
+
+    .paket-stage.fit-screen-mode .paket-virtual-wrap {
+      background: #ffffff;
+      box-shadow: 0 4px 22px rgba(15, 23, 42, 0.12);
+    }
+
     .paket-stage.mobile-dual-view .paket-virtual-wrap {
       width: 100% !important;
       transform: none !important;
@@ -1090,7 +1098,58 @@
       will-change: transform;
     }
 
-    .paket-iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #ffffff; z-index: 1; }
+    .paket-iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #ffffff; z-index: 1; }
+
+    /* v5.1.2 Kart Altı Ek Çözüm Alanı (0 px çizim kayması, kalemle yazılabilir) */
+    .paket-alt-yazim-alani {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      background-color: #fcfcfa;
+      background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
+      border-top: 1.5px dashed #cbd5e1;
+      pointer-events: none;
+    }
+
+    .paket-alt-yazim-etiket {
+      position: absolute;
+      top: 9px;
+      left: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.2px;
+      user-select: none;
+    }
+
+    .stage-expand-pill {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      z-index: 16;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      touch-action: manipulation;
+    }
+
+    .stage-expand-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
 
     .stage-zoom-pill {
       position: absolute;
@@ -1230,6 +1289,7 @@
 
     .paket-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; touch-action: none; cursor: crosshair; }
     .paket-canvas.passthrough { pointer-events: none; cursor: default; }
+    .paket-canvas.palm-scroll { touch-action: pan-y; }
     .paket-canvas.eraser-mode { cursor: none; }
     .paket-canvas.laser-mode { cursor: pointer; }
     .paket-canvas.lasso-mode { cursor: crosshair; }
@@ -2136,6 +2196,7 @@
             <button class="mode-btn" id="btn-p-mode-temiz">Temiz Kopya</button>
           </div>
 
+          <button type="button" class="btn btn-sm" id="btn-p-fit-screen" title="Uzun kural ve soru kartlarını tek ekrana sığdır (0 px çizim kayması)">⤢ Ekrana Sığdır</button>
           <button type="button" class="btn btn-sm" id="btn-p-scratchpad" title="Kayar Boş İşlem Sayfası (Ctrl+V / Fotoğraf destekli)">📄 Boş Sayfa</button>
           <button type="button" class="btn btn-sm" id="btn-p-formulas" title="Bu Soru, Bu Föy, Önkoşullar & TYT-AYT Formülleri">📐 Formüller</button>
           <button type="button" class="btn btn-sm" id="btn-p-goal-free" title="Hedefi / Şıkları buzlu camla gizle (Goal-Free Geometri)">🙈 Hedefi Gizle</button>
@@ -2157,6 +2218,9 @@
       <div class="paket-stage" id="paket-stage">
         <div class="paket-virtual-wrap" id="paket-virtual-wrap">
           <iframe id="paket-iframe" class="paket-iframe" sandbox="allow-scripts"></iframe>
+          <div id="paket-alt-yazim-alani" class="paket-alt-yazim-alani" aria-hidden="true">
+            <span class="paket-alt-yazim-etiket">✎ Ek Çözüm Alanı</span>
+          </div>
           <div id="paket-scratchpad-bg" class="paket-scratchpad-bg pattern-grid" aria-hidden="true">
             <div id="paket-scratchpad-svg-layer" class="paket-scratchpad-svg-layer hidden"></div>
           </div>
@@ -2200,6 +2264,7 @@
         </div>
 
         <div id="paket-loading" class="paket-loading hidden">Konu paketi yükleniyor...</div>
+        <button type="button" id="btn-stage-expand-bottom" class="stage-expand-pill no-print" title="Alttaki ek çözüm alanını +240 px genişlet">＋ Alt Alan</button>
         <div id="paket-status-banner" class="board-readonly-banner">Etkileşim Modu (2 parmakla yakınlaştırabilirsiniz)</div>
       </div>
 
@@ -3224,12 +3289,16 @@
       eraserHighlighterOnly: false,
       eraserAutoReturn: false,
 
-      // PWA & Zoom
+      // PWA & Zoom + Ekrana Sığdır (v5.1.2)
       pwaPrompt: null,
       userZoom: 1,
       panX: 0,
       panY: 0,
       fitScale: 1,
+      fitToScreen: false,
+      baseOffsetX: 0,
+      paketIcerikHeight: 680,
+      paketEkAltBosluk: 0,
 
       // Kayıt & Outbox
       saveStatus: 'idle',
@@ -3553,7 +3622,7 @@
         // Ders sahnesindeyken (veya tüm uygulama açıkken) tepede aşağı çekmeyi izle
         ptrBasY = e.touches[0].clientY;
         const icKaydir = kaydirilabilirUstBul(e.target);
-        const sayfaTepede = (window.scrollY || document.documentElement.scrollTop || 0) <= 1;
+        const sayfaTepede = (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) <= 1;
         const icTepede = !icKaydir || icKaydir.scrollTop <= 1;
         ptrAktif = sayfaTepede && icTepede;
       }, { passive: true });
@@ -3563,7 +3632,7 @@
         const dy = e.touches[0].clientY - ptrBasY;
         // Sadece tepede aşağı çekme (pull-to-refresh) jestini engelle; normal yukarı kaydırma serbest!
         if (dy > 6) {
-          const sayfaTepede = (window.scrollY || document.documentElement.scrollTop || 0) <= 1;
+          const sayfaTepede = (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0) <= 1;
           const icKaydir = kaydirilabilirUstBul(e.target);
           const icTepede = !icKaydir || icKaydir.scrollTop <= 1;
           if (sayfaTepede && icTepede && e.cancelable) {
@@ -3714,6 +3783,7 @@
         if (typeof p.palmRejection === 'boolean') APP.palmRejection = p.palmRejection;
         if (typeof p.eraserHighlighterOnly === 'boolean') APP.eraserHighlighterOnly = p.eraserHighlighterOnly;
         if (typeof p.eraserAutoReturn === 'boolean') APP.eraserAutoReturn = p.eraserAutoReturn;
+        if (typeof p.fitToScreen === 'boolean') APP.fitToScreen = p.fitToScreen;
       } catch {}
     }
 
@@ -3723,7 +3793,7 @@
         hlAlpha: APP.hlAlpha, fillAlpha: APP.fillAlpha, holdToShape: APP.holdToShape,
         autoShapeFill: APP.autoShapeFill, compactToolbar: APP.compactToolbar,
         palmRejection: APP.palmRejection, eraserHighlighterOnly: APP.eraserHighlighterOnly,
-        eraserAutoReturn: APP.eraserAutoReturn
+        eraserAutoReturn: APP.eraserAutoReturn, fitToScreen: APP.fitToScreen
       }));
     }
 
@@ -6701,6 +6771,7 @@
 
       if ($('paket-save-status')) $('paket-save-status').addEventListener('click', () => { if (APP.saveStatus === 'error' || APP.saveStatus === 'offline') outboxKuyrugunuIsle(true); });
       if ($('btn-stage-zoom-reset')) $('btn-stage-zoom-reset').addEventListener('click', (e) => { e.stopPropagation(); sahneYakinlastirmaSifirla(false); });
+      if ($('btn-stage-expand-bottom')) $('btn-stage-expand-bottom').addEventListener('click', (e) => { e.stopPropagation(); altYazimAlaniGenislet(); });
       if ($('btn-geom-step-cancel')) $('btn-geom-step-cancel').addEventListener('click', (e) => { e.stopPropagation(); geomInsaIptal(true); });
 
       if ($('btn-side-nav-toggle')) {
@@ -6761,7 +6832,10 @@
     let pHoldRawPoints = null;
     let sonKalinanTimer = null;
 
-    APP.paketStageHeight = 680;
+    const VARSAYILAN_ALT_YAZIM_BOSLUGU = 260;
+    APP.paketIcerikHeight = 680;
+    APP.paketEkAltBosluk = 0;
+    APP.paketStageHeight = 680 + VARSAYILAN_ALT_YAZIM_BOSLUGU;
     APP.paketIframeScrollY = 0;
     APP.aktifSahneRefGenislik = SABIT_SAHNE_GENISLIGI;
 
@@ -6869,14 +6943,17 @@
       }, 480);
     }
 
-    // 2 Parmakla Yakınlaştırma & Dikey Mobil Çift Görünüm (< 768 px)
+    // 2 Parmakla Yakınlaştırma, Ekrana Sığdır & Dikey Mobil Çift Görünüm (v5.1.2)
     const TOUCH_NAV = {
       pointers: new Map(), pinching: false, panning: false,
       startDist: 0, startZoom: 1, startPanX: 0, startPanY: 0, startMidX: 0, startMidY: 0,
-      iframePinch: false, iframePan: false
+      iframePinch: false, iframePan: false,
+      scrollAnchorCy: 0, scrollStartCx: 0, scrollLockAxis: '',
+      iframeStartCx: 0, iframeStartCy: 0
     };
 
     function mobilDikeyGorunumAktifMi() {
+      if (APP.fitToScreen) return false;
       if (window.innerWidth >= 768 || APP.scratchpadOpen) return false;
       if (APP.tahtaModu === 'temiz') return true;
       if (APP.aktifSekme === 'Tekrar' || APP.aktifSekme === 'Tarama') return true;
@@ -6884,23 +6961,108 @@
       return false;
     }
 
+    function aktifCizimAltSiniriPx(icerikH) {
+      if (APP.scratchpadOpen) return 0;
+      const tum = (APP.ogretmenStrokes || []).concat(APP.temizStrokes || []);
+      let maxY = 0;
+      for (let i = 0; i < tum.length; i++) {
+        const s = tum[i];
+        if (!s || !Array.isArray(s.points)) continue;
+        const yCarpan = s.ym === 'w' ? SABIT_SAHNE_GENISLIGI : icerikH;
+        for (let j = 0; j < s.points.length; j++) {
+          const py = (Number(s.points[j][1]) || 0) * yCarpan;
+          if (py > maxY) maxY = py;
+        }
+      }
+      return Math.ceil(maxY);
+    }
+
+    function sahneToplamYukseklikHesapla(mobilDikey = false) {
+      const icerikH = Math.max(560, Number(APP.paketIcerikHeight) || 680);
+      const ekManual = Math.max(0, Number(APP.paketEkAltBosluk) || 0);
+      const cizimAltY = aktifCizimAltSiniriPx(icerikH);
+      // Normal görünümde her kartın altında ferah 260 px (mobilde 180 px) noktalı çözüm alanı bulunur.
+      // Ekrana Sığdır açıkken gereksiz küçülmeyi önlemek için boş alt alan gizlenir; ancak alt alanda kayıtlı çizim varsa veya '+ Alt Alan' tıklandıysa otomatik açılır.
+      const bazBosluk = APP.fitToScreen ? 0 : (mobilDikey ? 180 : VARSAYILAN_ALT_YAZIM_BOSLUGU);
+      const istenenH = icerikH + bazBosluk + ekManual;
+      const cizimGerekenH = cizimAltY > icerikH - 10 ? (cizimAltY + 90) : 0;
+      const tabanH = Math.min(5400, Math.max(icerikH, istenenH, cizimGerekenH));
+      APP.paketStageHeight = tabanH;
+      return { icerikH, tabanH };
+    }
+
+    function altYazimAlaniGenislet() {
+      APP.paketEkAltBosluk = Math.min(1200, (Number(APP.paketEkAltBosluk) || 0) + 240);
+      sahneDonusumunuUygula();
+      requestAnimationFrame(() => {
+        paketCanvasBoyutlandir();
+        clampDrawToolbarPosition();
+      });
+      showToast('Alt çözüm alanı genişletildi (+240 px).');
+    }
+
+    function sahneFitOlceginiHesapla(stage, stageW, tabanH) {
+      const scaleW = stageW / SABIT_SAHNE_GENISLIGI;
+      if (!APP.fitToScreen) return { fitScale: scaleW, sahneH: Math.max(420, Math.ceil(tabanH * scaleW)) };
+      const rect = stage.getBoundingClientRect();
+      const ustKonum = (rect.top > 0 && rect.top < window.innerHeight * 0.48)
+        ? rect.top
+        : (document.body.classList.contains('board-mode') ? 50 : 108);
+      const altBosluk = document.body.classList.contains('board-mode') ? 14 : 62;
+      const uygunH = Math.max(260, window.innerHeight - ustKonum - altBosluk);
+      const scaleH = uygunH / Math.max(300, tabanH);
+      const fitScale = Math.min(scaleW, scaleH);
+      const sahneH = Math.max(260, Math.ceil(tabanH * fitScale));
+      return { fitScale, sahneH };
+    }
+
     function panSinirla() {
       const stage = $('paket-stage');
       if (!stage) return;
       const stageW = Math.max(300, stage.clientWidth || window.innerWidth - 20);
-      const tabanH = Math.max(560, Number(APP.paketStageHeight) || 680);
-      APP.fitScale = stageW / SABIT_SAHNE_GENISLIGI;
-      if (APP.userZoom <= 1.03) { APP.userZoom = 1; APP.panX = 0; APP.panY = 0; return; }
+      const tabanH = sahneToplamYukseklikHesapla(false).tabanH;
+      const olcum = sahneFitOlceginiHesapla(stage, stageW, tabanH);
+      APP.fitScale = olcum.fitScale;
+      const sahneH = olcum.sahneH;
+
+      if (APP.userZoom <= 1.03) {
+        APP.userZoom = 1;
+        APP.panX = 0;
+        APP.panY = 0;
+        const renderedW = SABIT_SAHNE_GENISLIGI * APP.fitScale;
+        APP.baseOffsetX = renderedW < stageW - 0.5 ? (stageW - renderedW) * 0.5 : 0;
+        return;
+      }
+
       APP.userZoom = Math.min(3.0, Math.max(1, APP.userZoom));
       const toplamOlcek = APP.fitScale * APP.userZoom;
-      const sahneH = Math.max(420, Math.ceil(tabanH * APP.fitScale));
-      APP.panX = Math.max(Math.min(0, stageW - SABIT_SAHNE_GENISLIGI * toplamOlcek), Math.min(0, Number(APP.panX) || 0));
-      APP.panY = Math.max(Math.min(0, sahneH - tabanH * toplamOlcek), Math.min(0, Number(APP.panY) || 0));
+      const renderedW = SABIT_SAHNE_GENISLIGI * toplamOlcek;
+      const renderedH = tabanH * toplamOlcek;
+
+      if (renderedW <= stageW + 0.5) {
+        APP.baseOffsetX = (stageW - renderedW) * 0.5;
+        APP.panX = 0;
+      } else {
+        APP.baseOffsetX = 0;
+        APP.panX = Math.max(stageW - renderedW, Math.min(0, Number(APP.panX) || 0));
+      }
+
+      if (renderedH <= sahneH + 0.5) {
+        APP.panY = 0;
+      } else {
+        APP.panY = Math.max(sahneH - renderedH, Math.min(0, Number(APP.panY) || 0));
+      }
     }
 
     function sahneDonusumunuUygula() {
       const stage = $('paket-stage'), wrap = $('paket-virtual-wrap'), resetPill = $('btn-stage-zoom-reset');
       if (!stage || !wrap) return;
+
+      const btnFit = $('btn-p-fit-screen');
+      if (btnFit) {
+        btnFit.classList.toggle('btn-active-toggle', Boolean(APP.fitToScreen));
+        btnFit.textContent = APP.fitToScreen ? '✓ Ekrana Sığdır' : '⤢ Ekrana Sığdır';
+      }
 
       const mobilDikey = mobilDikeyGorunumAktifMi();
       stage.classList.toggle('mobile-dual-view', mobilDikey);
@@ -6908,30 +7070,50 @@
         try { $('paket-iframe').contentWindow.postMessage({ tip: 'PORTAL_MOBIL_MOD', aktif: mobilDikey }, '*'); } catch {}
       }
 
+      const iframeEl = $('paket-iframe');
+      const altAlanEl = $('paket-alt-yazim-alani');
+      const expandPill = $('btn-stage-expand-bottom');
+      if (expandPill) expandPill.classList.toggle('hidden', Boolean(APP.scratchpadOpen));
+
       if (mobilDikey) {
         const stageW = Math.max(300, stage.clientWidth || window.innerWidth - 16);
-        const tabanH = Math.max(560, Number(APP.paketStageHeight) || 680);
+        const olcu = sahneToplamYukseklikHesapla(true);
         APP.fitScale = 1;
+        APP.baseOffsetX = 0;
         APP.userZoom = 1; APP.panX = 0; APP.panY = 0;
         wrap.style.width = stageW + 'px';
-        wrap.style.height = tabanH + 'px';
+        wrap.style.height = olcu.tabanH + 'px';
         wrap.style.transform = 'none';
-        stage.style.height = tabanH + 'px';
+        stage.style.height = olcu.tabanH + 'px';
+        if (iframeEl) iframeEl.style.height = olcu.icerikH + 'px';
+        if (altAlanEl) {
+          altAlanEl.style.top = olcu.icerikH + 'px';
+          altAlanEl.classList.toggle('hidden', olcu.tabanH <= olcu.icerikH + 4);
+        }
+        stage.classList.remove('fit-screen-mode');
         if (resetPill) resetPill.classList.add('hidden');
         return;
       }
 
       const stageW = Math.max(300, stage.clientWidth || window.innerWidth - 20);
-      const tabanH = Math.max(560, Number(APP.paketStageHeight) || 680);
-      APP.fitScale = stageW / SABIT_SAHNE_GENISLIGI;
+      const olcu = sahneToplamYukseklikHesapla(false);
+      const tabanH = olcu.tabanH;
       panSinirla();
 
+      const olcum = sahneFitOlceginiHesapla(stage, stageW, tabanH);
       const toplamOlcek = APP.fitScale * APP.userZoom;
-      const sahneH = Math.max(420, Math.ceil(tabanH * APP.fitScale));
+      const sahneH = olcum.sahneH;
+      const totalX = (APP.baseOffsetX || 0) + (APP.panX || 0);
       wrap.style.width = SABIT_SAHNE_GENISLIGI + 'px';
       wrap.style.height = tabanH + 'px';
-      wrap.style.transform = `translate3d(${APP.panX.toFixed(1)}px, ${APP.panY.toFixed(1)}px, 0) scale(${toplamOlcek.toFixed(5)})`;
+      wrap.style.transform = `translate3d(${totalX.toFixed(1)}px, ${(APP.panY || 0).toFixed(1)}px, 0) scale(${toplamOlcek.toFixed(5)})`;
       stage.style.height = sahneH + 'px';
+      if (iframeEl) iframeEl.style.height = olcu.icerikH + 'px';
+      if (altAlanEl) {
+        altAlanEl.style.top = olcu.icerikH + 'px';
+        altAlanEl.classList.toggle('hidden', tabanH <= olcu.icerikH + 4);
+      }
+      stage.classList.toggle('fit-screen-mode', Boolean(APP.fitToScreen && APP.baseOffsetX > 2));
 
       const yakinMi = APP.userZoom > 1.02;
       stage.classList.toggle('user-zoomed', yakinMi);
@@ -6939,6 +7121,35 @@
       if (resetPill) {
         resetPill.classList.toggle('hidden', !yakinMi);
         if (yakinMi) resetPill.textContent = `↺ %${Math.round(APP.userZoom * 100)}`;
+      }
+      if (pCanvas) {
+        const kalemAktif = cizimIzinliMi() && !APP.paketEtkilesimModu;
+        pCanvas.classList.toggle('palm-scroll', Boolean(kalemAktif && APP.palmRejection && !yakinMi));
+      }
+    }
+
+    function ekranaSigdirToggle(zorla = null) {
+      const yeni = zorla === null ? !APP.fitToScreen : Boolean(zorla);
+      APP.fitToScreen = yeni;
+      APP.userZoom = 1; APP.panX = 0; APP.panY = 0;
+      tahtaTercihleriniKaydet();
+      if (yeni) {
+        const controls = document.querySelector('#paket-workspace .board-controls-bar');
+        if (controls) {
+          const ust = controls.getBoundingClientRect().top + window.scrollY - (document.body.classList.contains('board-mode') ? 4 : 62);
+          window.scrollTo({ top: Math.max(0, ust), behavior: 'auto' });
+        }
+      }
+      sahneDonusumunuUygula();
+      requestAnimationFrame(() => {
+        sahneDonusumunuUygula();
+        paketCanvasBoyutlandir();
+        clampDrawToolbarPosition();
+      });
+      if (zorla === null) {
+        showToast(yeni
+          ? '⤢ Ekrana Sığdır açık — uzun kurallar tek ekrana oturur (0 px çizim kayması).'
+          : '⤢ Ekrana Sığdır kapatıldı — tam genişlikte kaydırılabilir görünüm.');
       }
     }
 
@@ -6969,7 +7180,7 @@
       const x1 = p1x - sRect.left, y1 = p1y - sRect.top, x2 = p2x - sRect.left, y2 = p2y - sRect.top;
       TOUCH_NAV.pinching = true; TOUCH_NAV.panning = false;
       TOUCH_NAV.startDist = Math.max(10, Math.hypot(x2 - x1, y2 - y1));
-      TOUCH_NAV.startZoom = APP.userZoom; TOUCH_NAV.startPanX = APP.panX; TOUCH_NAV.startPanY = APP.panY;
+      TOUCH_NAV.startZoom = APP.userZoom; TOUCH_NAV.startPanX = (APP.baseOffsetX || 0) + APP.panX; TOUCH_NAV.startPanY = APP.panY;
       TOUCH_NAV.startMidX = (x1 + x2) * 0.5; TOUCH_NAV.startMidY = (y1 + y2) * 0.5;
       sahneDonusumunuUygula();
     }
@@ -7376,7 +7587,10 @@
     -webkit-text-size-adjust: 100% !important;
     text-size-adjust: 100% !important;
     overflow-x: hidden !important;
-    overscroll-behavior-y: none !important;
+    overflow-y: visible !important;
+    overscroll-behavior-y: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
     touch-action: pan-y !important;
   }
   [data-portal-kart] { display: none !important; }
@@ -7418,8 +7632,15 @@
   function yukseklikBildir() {
     try {
       var aktif = document.querySelector('[data-portal-kart].portal-aktif-kart');
-      var h = aktif ? Math.max(aktif.scrollHeight + 48, document.body.scrollHeight) : Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-      window.parent.postMessage({ tip: 'PORTAL_PAKET_YUKSEKLIK', yukseklik: Math.max(580, Math.ceil(h)) }, '*');
+      var h = 580;
+      if (aktif) {
+        var rect = aktif.getBoundingClientRect();
+        var altSinir = rect.bottom + (window.scrollY || 0);
+        h = Math.max(altSinir + 40, (aktif.offsetTop || 0) + aktif.scrollHeight + 40);
+      } else {
+        h = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      }
+      window.parent.postMessage({ tip: 'PORTAL_PAKET_YUKSEKLIK', yukseklik: Math.max(560, Math.ceil(h)) }, '*');
     } catch (e) {}
   }
   function kartGoster(id) {
@@ -7437,6 +7658,7 @@
     window.scrollTo(0, 0);
     setTimeout(yukseklikBildir, 40);
     setTimeout(yukseklikBildir, 220);
+    setTimeout(yukseklikBildir, 600);
   }
   window.addEventListener('message', function(ev) {
     var d = ev && ev.data;
@@ -7452,6 +7674,15 @@
     try { window.parent.postMessage({ tip: 'PORTAL_PAKET_SCROLL', y: window.scrollY || 0 }, '*'); } catch (e) {}
   }, { passive: true });
 
+  function icKaydirilabilirMi(el) {
+    var cur = el;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      var st = window.getComputedStyle(cur);
+      if (st && (st.overflowY === 'auto' || st.overflowY === 'scroll') && cur.scrollHeight > cur.clientHeight + 4) return true;
+      cur = cur.parentElement;
+    }
+    return false;
+  }
   var pinchAktif = false, tekParmakAktif = false;
   document.addEventListener('touchstart', function(ev) {
     if (ev.touches.length === 2) {
@@ -7459,6 +7690,8 @@
       var t1 = ev.touches[0], t2 = ev.touches[1];
       window.parent.postMessage({ tip: 'PORTAL_IFRAME_PINCH', phase: 'start', c1x: t1.clientX, c1y: t1.clientY, c2x: t2.clientX, c2y: t2.clientY }, '*');
     } else if (ev.touches.length === 1) {
+      var etkilesimli = ev.target && ev.target.closest && ev.target.closest('input, textarea, select, [role="slider"]');
+      if (etkilesimli || icKaydirilabilirMi(ev.target)) { tekParmakAktif = false; return; }
       tekParmakAktif = true;
       var t = ev.touches[0];
       window.parent.postMessage({ tip: 'PORTAL_IFRAME_PAN', phase: 'start', cx: t.clientX, cy: t.clientY }, '*');
@@ -7480,6 +7713,7 @@
   }, { passive: true });
 
   document.addEventListener('click', function() { setTimeout(yukseklikBildir, 60); setTimeout(yukseklikBildir, 280); });
+  window.addEventListener('load', function() { setTimeout(yukseklikBildir, 120); });
   if (typeof ResizeObserver !== 'undefined') { try { new ResizeObserver(function() { yukseklikBildir(); }).observe(document.body); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function() { kartGoster(aktifId); });
   else kartGoster(aktifId);
@@ -7588,6 +7822,7 @@
       if ($('btn-p-mode-temiz')) $('btn-p-mode-temiz').classList.toggle('active', !dersteModu);
 
       pCanvas.classList.toggle('passthrough', !kalemAktif);
+      pCanvas.classList.toggle('palm-scroll', Boolean(kalemAktif && APP.palmRejection && APP.userZoom <= 1.02));
       pCanvas.classList.toggle('eraser-mode', kalemAktif && APP.tool === 'eraser');
       pCanvas.classList.toggle('laser-mode', kalemAktif && APP.tool === 'laser');
       pCanvas.classList.toggle('lasso-mode', kalemAktif && APP.tool === 'lasso');
@@ -7676,7 +7911,9 @@
         APP.aktifPaketKartIndex = guvenliIdx;
         APP.tahtaModu = 'derste';
         APP.paketEtkilesimModu = true;
-        APP.paketStageHeight = 680;
+        APP.paketIcerikHeight = 680;
+        APP.paketEkAltBosluk = 0;
+        APP.paketStageHeight = 680 + VARSAYILAN_ALT_YAZIM_BOSLUGU;
         APP.paketIframeScrollY = 0;
         sahneYakinlastirmaSifirla(false);
 
@@ -7705,6 +7942,7 @@
 
       oynatmayiDurdur(); secimTemizle(false); geomInsaIptal(false); htsBalonunuGizle(); sahneYakinlastirmaSifirla(false);
       APP.aktifPaketKartIndex = index;
+      APP.paketEkAltBosluk = 0;
       APP.paketIframeScrollY = 0;
 
       const kart = APP.aktifPaket.kartlar[index];
@@ -7876,9 +8114,9 @@
       if (!d || typeof d !== 'object') return;
 
       if (d.tip === 'PORTAL_PAKET_YUKSEKLIK' && Number(d.yukseklik) > 200) {
-        const yeniH = Math.max(580, Math.min(4800, Math.ceil(Number(d.yukseklik))));
-        if (Math.abs((APP.paketStageHeight || 680) - yeniH) > 6) {
-          APP.paketStageHeight = yeniH;
+        const yeniH = Math.max(560, Math.min(4400, Math.ceil(Number(d.yukseklik))));
+        if (Math.abs((APP.paketIcerikHeight || 680) - yeniH) > 6) {
+          APP.paketIcerikHeight = yeniH;
           sahneDonusumunuUygula();
           requestAnimationFrame(paketCanvasBoyutlandir);
         }
@@ -7915,15 +8153,16 @@
         }, jitter);
       } else if (d.tip === 'PORTAL_IFRAME_PINCH') {
         const S = (APP.fitScale || 1) * (APP.userZoom || 1);
+        const curOffX = (APP.baseOffsetX || 0) + (APP.panX || 0);
         if (d.phase === 'start') {
-          const s1x = APP.panX + d.c1x * S, s1y = APP.panY + d.c1y * S, s2x = APP.panX + d.c2x * S, s2y = APP.panY + d.c2y * S;
+          const s1x = curOffX + d.c1x * S, s1y = APP.panY + d.c1y * S, s2x = curOffX + d.c2x * S, s2y = APP.panY + d.c2y * S;
           TOUCH_NAV.iframePinch = true; TOUCH_NAV.iframePan = false;
           TOUCH_NAV.startDist = Math.max(10, Math.hypot(s2x - s1x, s2y - s1y));
-          TOUCH_NAV.startZoom = APP.userZoom; TOUCH_NAV.startPanX = APP.panX; TOUCH_NAV.startPanY = APP.panY;
+          TOUCH_NAV.startZoom = APP.userZoom; TOUCH_NAV.startPanX = curOffX; TOUCH_NAV.startPanY = APP.panY;
           TOUCH_NAV.startMidX = (s1x + s2x) * 0.5; TOUCH_NAV.startMidY = (s1y + s2y) * 0.5;
           sahneDonusumunuUygula();
         } else if (d.phase === 'move' && TOUCH_NAV.iframePinch) {
-          const s1x = APP.panX + d.c1x * S, s1y = APP.panY + d.c1y * S, s2x = APP.panX + d.c2x * S, s2y = APP.panY + d.c2y * S;
+          const s1x = curOffX + d.c1x * S, s1y = APP.panY + d.c1y * S, s2x = curOffX + d.c2x * S, s2y = APP.panY + d.c2y * S;
           const curDist = Math.max(10, Math.hypot(s2x - s1x, s2y - s1y));
           const yeniZoom = Math.max(1, Math.min(3.0, TOUCH_NAV.startZoom * (curDist / TOUCH_NAV.startDist)));
           const oran = yeniZoom / Math.max(0.01, TOUCH_NAV.startZoom);
@@ -7933,15 +8172,51 @@
           sahneDonusumunuUygula();
         } else if (d.phase === 'end') { TOUCH_NAV.iframePinch = false; sahneDonusumunuUygula(); }
       } else if (d.tip === 'PORTAL_IFRAME_PAN') {
-        if (APP.userZoom <= 1.02) { TOUCH_NAV.iframePan = false; return; }
         const S = (APP.fitScale || 1) * (APP.userZoom || 1);
+        // Normal (%100) görünümde tablet/telefon ölçekli iframe üzerinden kesintisiz dikey sayfa kaydırma desteği
+        if (APP.userZoom <= 1.02) {
+          TOUCH_NAV.iframePan = false;
+          if (d.phase === 'start') {
+            TOUCH_NAV.scrollAnchorCy = Number(d.cy) || 0;
+            TOUCH_NAV.scrollStartCx = Number(d.cx) || 0;
+            TOUCH_NAV.scrollLockAxis = '';
+          } else if (d.phase === 'move') {
+            const curCy = Number(d.cy) || 0;
+            const curCx = Number(d.cx) || 0;
+            const hamDy = TOUCH_NAV.scrollAnchorCy - curCy;
+            const hamDx = TOUCH_NAV.scrollStartCx - curCx;
+            if (!TOUCH_NAV.scrollLockAxis && (Math.abs(hamDy) > 4 || Math.abs(hamDx) > 4)) {
+              TOUCH_NAV.scrollLockAxis = Math.abs(hamDy) >= Math.abs(hamDx) ? 'y' : 'x';
+            }
+            if (TOUCH_NAV.scrollLockAxis === 'y') {
+              const deltaPx = hamDy * S;
+              if (Math.abs(deltaPx) >= 2) {
+                const oncekiY = window.scrollY;
+                window.scrollBy(0, deltaPx);
+                if (Math.abs(window.scrollY - oncekiY) < 0.5) {
+                  TOUCH_NAV.scrollAnchorCy = curCy;
+                }
+              }
+            }
+          } else if (d.phase === 'end') {
+            TOUCH_NAV.scrollLockAxis = '';
+          }
+          return;
+        }
+        // Yakınlaştırılmış görünümde sahne içi 1 parmak gezdirme
         if (d.phase === 'start') {
-          TOUCH_NAV.iframePan = true; TOUCH_NAV.startPanX = APP.panX; TOUCH_NAV.startPanY = APP.panY;
-          TOUCH_NAV.startMidX = APP.panX + d.cx * S; TOUCH_NAV.startMidY = APP.panY + d.cy * S;
+          TOUCH_NAV.iframePan = true;
+          TOUCH_NAV.iframeStartCx = Number(d.cx) || 0;
+          TOUCH_NAV.iframeStartCy = Number(d.cy) || 0;
         } else if (d.phase === 'move' && TOUCH_NAV.iframePan) {
-          APP.panX = TOUCH_NAV.startPanX + (APP.panX + d.cx * S - TOUCH_NAV.startMidX);
-          APP.panY = TOUCH_NAV.startPanY + (APP.panY + d.cy * S - TOUCH_NAV.startMidY);
+          const dx = ((Number(d.cx) || 0) - TOUCH_NAV.iframeStartCx) * S;
+          const dy = ((Number(d.cy) || 0) - TOUCH_NAV.iframeStartCy) * S;
+          const oncekiX = APP.panX, oncekiY = APP.panY;
+          APP.panX += dx;
+          APP.panY += dy;
           sahneDonusumunuUygula();
+          if (Math.abs(APP.panX - oncekiX) < 0.5) TOUCH_NAV.iframeStartCx = Number(d.cx) || 0;
+          if (Math.abs(APP.panY - oncekiY) < 0.5) TOUCH_NAV.iframeStartCy = Number(d.cy) || 0;
         } else if (d.phase === 'end') { TOUCH_NAV.iframePan = false; }
       }
     });
@@ -8352,7 +8627,19 @@
           pAktifStroke.points = rdpSadelestir(pAktifStroke.points, ayar.rdpEps);
         }
       }
-      pAktifStroke = null; pHoldSnapped = false; paketTahtayiCiz();
+      pAktifStroke = null; pHoldSnapped = false;
+      if (!APP.scratchpadOpen) {
+        const oncekiH = APP.paketStageHeight || 680;
+        const yeniH = sahneToplamYukseklikHesapla(mobilDikeyGorunumAktifMi()).tabanH;
+        if (yeniH > oncekiH + 4) {
+          sahneDonusumunuUygula();
+          paketCanvasBoyutlandir();
+        } else {
+          paketTahtayiCiz();
+        }
+      } else {
+        paketTahtayiCiz();
+      }
 
       if (APP.scratchpadOpen) bosSayfaArayuzGuncelle();
       else if (APP.tahtaModu === 'temiz') await paketYerelTemizKopyaKaydet();
@@ -9599,6 +9886,12 @@
       oynatmayiDurdur(); await aktifPaketDegisikliginiKuyrugaAl();
       APP.tahtaModu = 'temiz'; APP.paketEtkilesimModu = false; paketTahtaModunuUygula();
     });
+
+    if ($('btn-p-fit-screen')) {
+      $('btn-p-fit-screen').addEventListener('click', () => {
+        if (typeof ekranaSigdirToggle === 'function') ekranaSigdirToggle();
+      });
+    }
 
     if ($('btn-p-goal-free')) {
       $('btn-p-goal-free').addEventListener('click', () => {
