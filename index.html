@@ -6205,7 +6205,7 @@ ${sepiaCss}
 
 /* === PARCA:04 BASLANGIC === */
     /* =========================================================================
-       MODÜL 6: v5.3 KALEM STİLLERİ, DÜZ FOSFOR, BEŞGEN/ALTIGEN TANIMA & BANT
+       MODÜL 6: v5.3.2 KALEM STİLLERİ, DÜZ FOSFOR, BEŞGEN/ALTIGEN & TAB S7 KALKANI
        ========================================================================= */
     const SABIT_SAHNE_GENISLIGI = 1200;
 
@@ -6744,7 +6744,6 @@ ${sepiaCss}
       // ÖNCELİKLİ BEŞGEN & ALTIGEN ANALİZİ (Çember testinden ÖNCE!)
       const besAltiAdaylar = [kOrta, kInce, kKalin].filter((k) => k.length === 5 || k.length === 6);
       if (besAltiAdaylar.length > 0) {
-        // En düşük kenar hatasına sahip 5 veya 6 köşeli adayı seç
         let enIyi = null;
         let enIyiHata = Infinity;
         for (const aday of besAltiAdaylar) {
@@ -6758,7 +6757,6 @@ ${sepiaCss}
             icAciCos.push((v1x * v2x + v1y * v2y) / Math.max(1e-6, Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y)));
           }
           const minK = Math.min.apply(null, kenarlar), maxK = Math.max.apply(null, kenarlar);
-          // Düzgün beşgen iç açısı 108° (cos ≈ -0.31), altıgen 120° (cos = -0.50); belirgin köşe aralığı: 70°..155° (cos: -0.91 .. +0.34)
           const belirginKoseSay = icAciCos.filter((c) => c > -0.92 && c < 0.42).length;
           const polyHata = cokgenKenarHatasi(points, aday);
 
@@ -6768,15 +6766,12 @@ ${sepiaCss}
           }
         }
 
-        // Çokgen kenar uyumu çemberden iyiyse (veya belirgin köşeli poligon hatası çok düşükse) Çember değil Beşgen/Altıgen!
         if (enIyi && (enIyiHata < cemberPxHata * 1.12 || enIyiHata < diag * 0.022)) {
           const m = enIyi.length;
           const turKod = m === 5 ? 'pentagon' : 'hexagon';
           const turAd = m === 5 ? 'Düzgün Beşgen' : 'Düzgün Altıgen';
-          // Kullanıcının çizdiği duruşu (yatay tabanlı mı, sivri tepeli mi) otomatik yakala
           let basAci = -Math.PI / 2 + (m % 2 === 0 ? Math.PI / m : 0);
           if (m === 6) {
-            // Altıgende yatay kenar baskınsa (düz tabanlı) 0°, dikey kenar baskınsa (sivri tepeli) -90°
             const yatayMi = bw >= bh * 0.96;
             basAci = yatayMi ? 0 : -Math.PI / 2;
           }
@@ -6788,10 +6783,8 @@ ${sepiaCss}
         }
       }
 
-      // 3 veya 4 köşeli belirgin şekilleri seç
       const koseler = (kOrta.length === 3 || kOrta.length === 4) ? kOrta : kKalin;
 
-      // ÜÇGENLER (Genel, Dik Üçgen 90° ± 8°)
       if (koseler.length === 3) {
         const k = koseler.map((p) => [p[0], p[1]]);
         let dikIdx = -1;
@@ -6813,7 +6806,6 @@ ${sepiaCss}
         return { tur: 'Üçgen', kategori: 'tri', bbox, points: [k[0], k[1], k[2], k[0]], fill: Boolean(APP.autoShapeFill) };
       }
 
-      // DÖRTGENLER (Kare, Dikdörtgen, Eşkenar Dörtgen, Paralelkenar, Yamuk)
       if (koseler.length === 4 && (cokgenKenarHatasi(points, koseler) < cemberPxHata * 1.15 || elipsHata > 0.085)) {
         const kenarUz = [], aciCos = [], vektorler = [];
         for (let i = 0; i < 4; i++) {
@@ -6845,7 +6837,6 @@ ${sepiaCss}
         return { tur: 'Dörtgen', kategori: 'quad', bbox, points: [koseler[0], koseler[1], koseler[2], koseler[3], koseler[0]], fill: Boolean(APP.autoShapeFill) };
       }
 
-      // ÇEMBER / ELİPS (Çokgenlerden sonra)
       if (elipsHata < 0.19) {
         const oran = rx / ry;
         const tamCember = oran > 0.80 && oran < 1.25;
@@ -7902,7 +7893,7 @@ ${sepiaCss}
       if ($('btn-dtb-palm')) {
         $('btn-dtb-palm').addEventListener('click', () => {
           APP.palmRejection = !APP.palmRejection; tahtaTercihleriniKaydet(); kalemDugmeleriniGuncelle();
-          showToast(APP.palmRejection ? 'Avuç İçi Reddi açık (Yalnızca Kalem).' : 'Avuç İçi Reddi kapatıldı.');
+          showToast(APP.palmRejection ? 'Avuç İçi Reddi açık (Kalem yazar, parmak kaydırır).' : 'Avuç İçi Reddi kapatıldı.');
         });
       }
       if ($('btn-dtb-rotate')) {
@@ -7968,7 +7959,7 @@ ${sepiaCss}
     }
 
     /* =========================================================================
-       MODÜL 7: HTML PAKET SAHNESİ, 2 PARMAK ZOOM & KAYDIRILABİLİR SAĞ SÜTUN
+       MODÜL 7: HTML PAKET SAHNESİ, 2 PARMAK ZOOM & TAB S7 KAYMA KALKANI
        ========================================================================= */
     const pCanvas = $('paket-canvas');
     const pCtx = pCanvas.getContext('2d');
@@ -8069,8 +8060,12 @@ ${sepiaCss}
       }, 480);
     }
 
+    // v5.3.2 Tab S7 S Pen Kayma Kalkanı: 650 ms avuç soğuma + kontrollü parmak sayfa kaydırması
+    const SPEN_AVUC_SOGUMA_MS = 650;
     const TOUCH_NAV = {
       pointers: new Map(), pinching: false, panning: false,
+      fingerScroll: false, fingerScrollId: null, fingerLastY: 0,
+      penActiveNow: false, lastPenUpMs: 0,
       startDist: 0, startZoom: 1, startPanX: 0, startPanY: 0, startMidX: 0, startMidY: 0,
       iframePinch: false, iframePan: false,
       scrollAnchorCy: 0, scrollStartCx: 0, scrollLockAxis: '', iframeStartCx: 0, iframeStartCy: 0
@@ -8183,6 +8178,7 @@ ${sepiaCss}
         if (altAlanEl) { altAlanEl.style.top = olcu.icerikH + 'px'; altAlanEl.classList.toggle('hidden', olcu.tabanH <= olcu.icerikH + 4); }
         stage.classList.remove('fit-screen-mode');
         if (resetPill) resetPill.classList.add('hidden');
+        if (pCanvas) pCanvas.classList.remove('palm-scroll');
         return;
       }
 
@@ -8206,10 +8202,8 @@ ${sepiaCss}
       stage.classList.toggle('user-zoomed', yakinMi);
       stage.classList.toggle('pinching', TOUCH_NAV.pinching || TOUCH_NAV.iframePinch);
       if (resetPill) { resetPill.classList.toggle('hidden', !yakinMi); if (yakinMi) resetPill.textContent = `↺ %${Math.round(APP.userZoom * 100)}`; }
-      if (pCanvas) {
-        const kalemAktif = cizimIzinliMi() && !APP.paketEtkilesimModu;
-        pCanvas.classList.toggle('palm-scroll', Boolean(kalemAktif && APP.palmRejection && !yakinMi));
-      }
+      // v5.3.2 Tab S7 Kalkanı: Çizim tuvalinde .palm-scroll (touch-action: pan-y) asla açılmaz
+      if (pCanvas) pCanvas.classList.remove('palm-scroll');
     }
 
     function ekranaSigdirToggle(zorla = null) {
@@ -8230,7 +8224,9 @@ ${sepiaCss}
 
     function sahneYakinlastirmaSifirla(bildir = false) {
       APP.userZoom = 1; APP.panX = 0; APP.panY = 0;
-      TOUCH_NAV.pinching = false; TOUCH_NAV.panning = false; TOUCH_NAV.iframePinch = false; TOUCH_NAV.iframePan = false;
+      TOUCH_NAV.pinching = false; TOUCH_NAV.panning = false;
+      TOUCH_NAV.fingerScroll = false; TOUCH_NAV.fingerScrollId = null;
+      TOUCH_NAV.iframePinch = false; TOUCH_NAV.iframePan = false;
       sahneDonusumunuUygula();
       if (bildir) showToast('Görünüm %100 olarak ortalandı.');
     }
@@ -8252,6 +8248,7 @@ ${sepiaCss}
       const sRect = stage.getBoundingClientRect();
       const x1 = p1x - sRect.left, y1 = p1y - sRect.top, x2 = p2x - sRect.left, y2 = p2y - sRect.top;
       TOUCH_NAV.pinching = true; TOUCH_NAV.panning = false;
+      TOUCH_NAV.fingerScroll = false; TOUCH_NAV.fingerScrollId = null;
       TOUCH_NAV.startDist = Math.max(10, Math.hypot(x2 - x1, y2 - y1));
       TOUCH_NAV.startZoom = APP.userZoom; TOUCH_NAV.startPanX = (APP.baseOffsetX || 0) + APP.panX; TOUCH_NAV.startPanY = APP.panY;
       TOUCH_NAV.startMidX = (x1 + x2) * 0.5; TOUCH_NAV.startMidY = (y1 + y2) * 0.5;
@@ -8864,7 +8861,8 @@ ${sepiaCss}
       if ($('btn-p-mode-temiz')) $('btn-p-mode-temiz').classList.toggle('active', !dersteModu);
 
       pCanvas.classList.toggle('passthrough', !kalemAktif);
-      pCanvas.classList.toggle('palm-scroll', Boolean(kalemAktif && APP.palmRejection && APP.userZoom <= 1.02));
+      // v5.3.2 Tab S7 Kalkanı: .palm-scroll (touch-action: pan-y) kaldırıldı; tuval daima touch-action: none kalır
+      pCanvas.classList.remove('palm-scroll');
       pCanvas.classList.toggle('eraser-mode', kalemAktif && APP.tool === 'eraser');
       pCanvas.classList.toggle('laser-mode', kalemAktif && APP.tool === 'laser');
       pCanvas.classList.toggle('lasso-mode', kalemAktif && APP.tool === 'lasso');
@@ -9263,22 +9261,44 @@ ${sepiaCss}
       if (!cizimIzinliMi() || APP.paketEtkilesimModu || APP.oynatiliyor) return;
       dtbPopoverKapat(); htsBalonunuGizle();
 
+      // v5.3.2 Tab S7 Kalkanı: Kalem teması başladığında avuç/parmak kaydırmasını hemen durdur
+      if (e.pointerType === 'pen') {
+        TOUCH_NAV.penActiveNow = true;
+        TOUCH_NAV.fingerScroll = false;
+        TOUCH_NAV.fingerScrollId = null;
+      }
+
       if (e.pointerType === 'touch') {
         TOUCH_NAV.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
         if (TOUCH_NAV.pointers.size >= 2) {
-          e.preventDefault(); yanlisliklaBaslayanParmakCiziminiIptalEt();
+          e.preventDefault();
+          TOUCH_NAV.fingerScroll = false;
+          TOUCH_NAV.fingerScrollId = null;
+          yanlisliklaBaslayanParmakCiziminiIptalEt();
           const pts = Array.from(TOUCH_NAV.pointers.values());
           ikiParmakPinchBaslat(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
           try { pCanvas.setPointerCapture(e.pointerId); } catch {}
           return;
         }
         if (APP.palmRejection) {
+          e.preventDefault();
+          const avucSogumada = TOUCH_NAV.penActiveNow || (TOUCH_NAV.lastPenUpMs > 0 && (performance.now() - TOUCH_NAV.lastPenUpMs) < SPEN_AVUC_SOGUMA_MS);
+          if (avucSogumada) return;
           if (APP.userZoom > 1.02) {
-            e.preventDefault();
             TOUCH_NAV.panning = true; TOUCH_NAV.startMidX = e.clientX; TOUCH_NAV.startMidY = e.clientY;
             TOUCH_NAV.startPanX = APP.panX; TOUCH_NAV.startPanY = APP.panY;
             try { pCanvas.setPointerCapture(e.pointerId); } catch {}
+          } else {
+            // S Pen uzaktayken tek parmakla kontrollü dikey sayfa kaydırması (touch-action:none korunur)
+            TOUCH_NAV.fingerScroll = true;
+            TOUCH_NAV.fingerScrollId = e.pointerId;
+            TOUCH_NAV.fingerLastY = e.clientY;
+            try { pCanvas.setPointerCapture(e.pointerId); } catch {}
           }
+          return;
+        } else if (TOUCH_NAV.penActiveNow) {
+          // Avuç reddi kapalı olsa bile kalem ekrana değiyorken gelen avuç temasını yok say
+          e.preventDefault();
           return;
         }
       }
@@ -9416,6 +9436,13 @@ ${sepiaCss}
           e.preventDefault(); const pts = Array.from(TOUCH_NAV.pointers.values());
           ikiParmakPinchGuncelle(pts[0].x, pts[0].y, pts[1].x, pts[1].y); return;
         }
+        if (TOUCH_NAV.fingerScroll && e.pointerId === TOUCH_NAV.fingerScrollId) {
+          e.preventDefault();
+          const dy = TOUCH_NAV.fingerLastY - e.clientY;
+          TOUCH_NAV.fingerLastY = e.clientY;
+          if (Math.abs(dy) >= 1) window.scrollBy(0, dy);
+          return;
+        }
         if (TOUCH_NAV.panning && APP.userZoom > 1.02) {
           e.preventDefault();
           APP.panX = TOUCH_NAV.startPanX + (e.clientX - TOUCH_NAV.startMidX);
@@ -9544,8 +9571,17 @@ ${sepiaCss}
 
     async function pCizimiBitir(e) {
       holdZamanlayiciIptal();
+      if (e && e.pointerType === 'pen') {
+        TOUCH_NAV.penActiveNow = false;
+        TOUCH_NAV.lastPenUpMs = performance.now();
+      }
       if (e && e.pointerType === 'touch') {
         TOUCH_NAV.pointers.delete(e.pointerId);
+        if (TOUCH_NAV.fingerScroll && e.pointerId === TOUCH_NAV.fingerScrollId) {
+          TOUCH_NAV.fingerScroll = false;
+          TOUCH_NAV.fingerScrollId = null;
+          return;
+        }
         if (TOUCH_NAV.pinching) { if (TOUCH_NAV.pointers.size < 2) { TOUCH_NAV.pinching = false; sahneDonusumunuUygula(); } return; }
         if (TOUCH_NAV.panning) { TOUCH_NAV.panning = false; sahneDonusumunuUygula(); return; }
       }
@@ -9816,7 +9852,7 @@ ${sepiaCss}
     bCanvas.addEventListener('pointerup', bCizimiBitir);
     bCanvas.addEventListener('pointercancel', bCizimiBitir);
 
-    // v5.3 Kaydırılabilir Kalem Çubuğunu Başlat
+    // v5.3.2 Kaydırılabilir Kalem Çubuğunu Başlat
     tasinabilirKalemCubugunuBaslat();
 /* === PARCA:04 SON === */
 
