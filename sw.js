@@ -1,5 +1,5 @@
-/* Ökkeş Boyraz Portalı — Service Worker v5.3 (Offline-First) */
-const SHELL_CACHE = 'okkes-portal-v53';
+/* Ökkeş Boyraz Portalı — Service Worker v5.3.2 (Offline-First) */
+const SHELL_CACHE = 'okkes-portal-v532';
 const PACK_CACHE = 'okkes-packs-v53';
 const SHELL_FILES = ['./', './index.html', './manifest.json'];
 

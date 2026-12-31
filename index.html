@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#1d4ed8" />
-  <title>Ökkeş Boyraz — Matematik &amp; Geometri Çalışma Portalı (v5.3.1)</title>
+  <title>Ökkeş Boyraz — Matematik &amp; Geometri Çalışma Portalı (v5.3.2)</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
 /* === PARCA:01 BASLANGIC === */
@@ -2197,13 +2197,6 @@
     }
 
 /* === PARCA:01 SON === */
-
-/* v5.3.1: Üstteki kalabalık bölüm/soru şeridini kaldır (sağ kaydırılabilir sütun yeterli) */
-#paket-workspace > .question-nav-bar, #paket-workspace .question-nav-bar { display: none !important; }
-#paket-workspace .board-controls-bar {
-  border-top: 1px solid var(--border);
-  border-radius: var(--radius) var(--radius) 0 0;
-}
   </style>
   <style id="portal-v531-overrides">
 /* v5.3.1: Üstteki kalabalık bölüm/soru şeridini kaldır (sağ kaydırılabilir sütun yeterli) */
@@ -2224,7 +2217,7 @@
       <div class="brand-mark">ÖB</div>
       <div>
         <div>Ökkeş Boyraz</div>
-        <div style="font-size: 0.74rem; font-weight: 600; color: var(--text-muted);">Matematik &amp; Geometri Çalışma Alanı · v5.3.1</div>
+        <div style="font-size: 0.74rem; font-weight: 600; color: var(--text-muted);">Matematik &amp; Geometri Çalışma Alanı · v5.3.2</div>
       </div>
     </div>
 
@@ -2319,7 +2312,7 @@
   </section>
 
   <!-- =========================================================================
-       EKRAN 4: 3 MODLU BİRLEŞİK ANASAYFA (v5.3)
+       EKRAN 4: 3 MODLU BİRLEŞİK ANASAYFA (v5.3.2)
        ========================================================================= -->
   <section id="view-home" class="container hidden">
     <div id="ios-home-tip" class="ios-tip-bar hidden">
@@ -2448,7 +2441,7 @@
   </section>
 
   <!-- =========================================================================
-       EKRAN 5: KONU ÇALIŞMA EKRANI (6 SEKME + HTML PAKET + TAHTA v5.3)
+       EKRAN 5: KONU ÇALIŞMA EKRANI (6 SEKME + HTML PAKET + TAHTA v5.3.2)
        ========================================================================= -->
   <section id="view-topic" class="container hidden">
     <div id="board-focus-bar" class="board-focus-bar no-print">
@@ -2487,12 +2480,17 @@
       <button class="tab-btn" id="tab-btn-Ek" data-tab="Ek">6. ✨ Ek Sekme</button>
     </div>
 
+    <!-- v5.3.2: Boş sekme kartı + mobilde tek dokunuşla konulara dönüş düğmesi -->
     <div id="topic-empty-state" class="card hidden" style="text-align: center; padding: 36px 20px;">
       <h3 style="margin-bottom: 6px;">Bu sekmede henüz içerik bulunmuyor</h3>
       <p id="topic-empty-desc" style="color: var(--text-muted); font-size: 0.9rem;"></p>
+      <div style="margin-top: 16px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="btn-empty-back-home" class="btn btn-sm" onclick="var b=document.getElementById('btn-back-home'); if(b) b.click();">← Konulara Dön</button>
+      </div>
     </div>
 
     <div id="paket-workspace" class="hidden">
+      <!-- v5.3.1+: Üst soru şeridi gizli (sağ kaydırılabilir sütun kullanılır) -->
       <div class="question-nav-bar hidden" style="display: none !important;">
         <div class="question-pills" id="paket-pills"></div>
         <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
@@ -2502,7 +2500,7 @@
         </div>
       </div>
 
-      <!-- v5.3 FERAH TEK SATIR TAHTA KONTROL ÇUBUĞU -->
+      <!-- v5.3.2 FERAH TEK SATIR TAHTA KONTROL ÇUBUĞU -->
       <div class="board-controls-bar">
         <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
           <div class="mode-switcher">
@@ -2513,7 +2511,8 @@
           <button type="button" class="btn btn-sm" id="btn-p-fit-screen" title="Uzun kural ve soru kartlarını tek ekrana sığdır (0 px çizim kayması)">⤢ Ekrana Sığdır</button>
           <button type="button" class="btn btn-sm" id="btn-p-scratchpad" title="Kayar Boş İşlem Sayfası (Ctrl+V / Fotoğraf destekli)">📄 Boş Sayfa</button>
           <button type="button" class="btn btn-sm" id="btn-p-formulas" title="Bu Soru, Bu Föy, Önkoşullar & TYT-AYT Formülleri">📐 Formüller</button>
-<button type="button" class="btn btn-sm" id="btn-p-offline-pack" title="Bu dersi ve tüm sekmelerini yedekle / çevrimdışı kullanım için cihaza indir">📥 Dersi Eşitle</button>
+          <button type="button" class="btn btn-sm hidden" id="btn-p-goal-free" title="Hedefi / Şıkları buzlu camla gizle (Goal-Free Geometri)">🙈 Hedefi Gizle</button>
+          <button type="button" class="btn btn-sm" id="btn-p-offline-pack" title="Bu dersi ve tüm sekmelerini yedekle / çevrimdışı kullanım için cihaza indir">📥 Dersi Eşitle</button>
           <button type="button" class="btn btn-anim btn-sm hidden" id="btn-p-gemini" title="Sadece Öğretmen: Soruyu Gemini ile çöz / farklı yol & fikir al (Sesli veya Yazılı)">
             <span id="gemini-btn-text">✨ Gemini'ye Sor</span>
             <span id="gemini-ready-badge" class="notif-pill hidden">1</span>
@@ -2992,7 +2991,7 @@
   <section id="view-teacher" class="container hidden">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
       <div>
-        <h2 style="font-size: 1.2rem;">Öğretmen Yönetim Paneli (v5.3)</h2>
+        <h2 style="font-size: 1.2rem;">Öğretmen Yönetim Paneli (v5.3.2)</h2>
         <p style="font-size: 0.86rem; color: var(--text-muted);">Çalışma grupları, tek adımda özel ders kurulumu, 6 sekmeli föy paketleri, 3 durumlu yayın ve hata analizleri.</p>
       </div>
       <button id="btn-teacher-back" class="btn">← Portal Görünümüne Dön</button>
@@ -3536,7 +3535,7 @@
   <script>
 /* === PARCA:03 BASLANGIC === */
     /* =========================================================================
-       MODÜL 1: YAPILANDIRMA, GÜVENLİ DEPOLAMA VE v5.3 DURUM NESNESİ
+       MODÜL 1: YAPILANDIRMA, GÜVENLİ DEPOLAMA VE v5.3.2 DURUM NESNESİ
        ========================================================================= */
     const VARSAYILAN_API_URL = 'https://script.google.com/macros/s/AKfycbwK5O3DwcpS0RgidsNQ38xwHRArfNs7glwdUXi4GRG2o5AI5ltf6VYeeexvC4Jatky1qA/exec';
     const PORTAL_CANLI_URL = 'https://byrzokkes-web.github.io/portal/';
@@ -4682,7 +4681,14 @@
       }
     }
 
+    // v5.3.2: Boş sekmedeyken odak moduna geçişi kilitle (mobilde çıkışsız kalma engeli)
     function odakModuDegistir(acikMi) {
+      const bosSekmedeMi = $('view-topic') && !$('view-topic').classList.contains('hidden')
+        && $('topic-empty-state') && !$('topic-empty-state').classList.contains('hidden');
+      if (acikMi && bosSekmedeMi) {
+        showToast('Bu sekmede henüz içerik bulunmadığı için odak modu açılamıyor.');
+        return;
+      }
       SafeStorage.set(STORAGE_KEYS.BOARD_MODE, acikMi ? 'on' : 'off');
       document.body.classList.remove('board-focus-expanded');
       if ($('btn-p-focus-settings')) $('btn-p-focus-settings').classList.remove('btn-active-toggle');
@@ -6168,7 +6174,12 @@ ${sepiaCss}
           return;
         }
 
+        // v5.3.2: Boş sekmeye odak modunda girilirse mobilde çıkışsız kalmamak için odak modunu otomatik kapat
         if (APP.sorular.length === 0) {
+          if (document.body.classList.contains('board-mode')) {
+            odakModuDegistir(false);
+            showToast('Bu sekmede henüz içerik olmadığı için odak modu otomatik kapatıldı.');
+          }
           $('topic-empty-state').classList.remove('hidden');
           $('current-item-type-badge').classList.add('hidden');
           $('topic-empty-desc').textContent = ogretmenMi
@@ -6178,9 +6189,15 @@ ${sepiaCss}
         }
 
         $('question-workspace').classList.remove('hidden');
+        if (document.body.classList.contains('board-mode')) {
+          document.body.classList.add('board-focus-expanded');
+        }
         const guvenliIdx = Math.max(0, Math.min(baslangicIndex, APP.sorular.length - 1));
         await soruyuGoster(guvenliIdx);
       } catch (err) {
+        if (document.body.classList.contains('board-mode')) {
+          odakModuDegistir(false);
+        }
         showToast(err.message || 'Konu yüklenirken hata oluştu.', 'error');
       }
     }
